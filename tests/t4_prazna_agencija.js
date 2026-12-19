@@ -43,10 +43,10 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL',
   await p.fill('#ac_k_rec', '1'); await p.click('#mok'); await p.waitForTimeout(300);
   ok('Adresa apartmana sačuvana', await p.evaluate(id => addrLine(id).includes('Ribnička'), a.id));
   // ugovor nova verzija
-  await p.evaluate(id => editContract(id), a.id); await p.waitForSelector('#k_pct'); await p.evaluate(() => kPick('rent')); await p.fill('#k_pct', '20'); await p.click('#mok'); await p.waitForTimeout(300);
-  ok('Nova verzija ugovora (Rent 20%) sačuvana', await p.evaluate(id => __rp7.S.contracts.filter(c => c.aptId === id).length === 2, a.id));
+  await p.evaluate(id => editContract(id), a.id); await p.waitForSelector('#k_pct'); await p.evaluate(() => kPick('rent')); await p.fill('#k_pct', '30'); await p.click('#mok'); await p.waitForTimeout(300);
+  ok('Nova verzija ugovora (Rent 30%) sačuvana', await p.evaluate(id => __rp7.S.contracts.filter(c => c.aptId === id).length === 2, a.id));
   // rezervacija preko dijaloga
-  await p.evaluate(() => go('rezervacije')); await p.click('text=＋ Brza rezervacija'); await p.waitForSelector('#b_apt');
+  await p.evaluate(() => go('rezervacije')); await p.click('button:has-text("Nova rezervacija")'); await p.waitForSelector('#b_apt');
   const od = await p.evaluate(() => addD(todayISO(), 10)), do_ = await p.evaluate(() => addD(todayISO(), 14));
   await p.selectOption('#b_apt', a.id); await p.fill('#b_from', od); await p.fill('#b_to', do_); await p.fill('#b_name', 'Marko M.');
   if (await p.$('#b_price')) await p.fill('#b_price', '320');
@@ -54,7 +54,7 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL',
   const br = await p.evaluate(() => __rp7.S.bookings.map(b => ({ code: b.code, g: b.guestName, price: b.price, st: b.status })));
   ok('Rezervacija uneta kroz dijalog', br.length === 1 && br[0].g === 'Marko M.' && br[0].code === 'R-0001', JSON.stringify(br));
   ok('Uz rezervaciju automatski planiran nalog čišćenja', await p.evaluate(() => __rp7.S.wos.length === 1 && __rp7.S.wos[0].type === 'ciscenje'));
-  await p.click('text=＋ Brza rezervacija'); await p.waitForSelector('#b_apt'); await p.selectOption('#b_apt', a.id); await p.fill('#b_from', od); await p.fill('#b_to', do_); await p.fill('#b_name', 'Drugi'); if (await p.$('#b_price')) await p.fill('#b_price', '100'); await p.click('#mok'); await p.waitForTimeout(400);
+  await p.click('button:has-text("Nova rezervacija")'); await p.waitForSelector('#b_apt'); await p.selectOption('#b_apt', a.id); await p.fill('#b_from', od); await p.fill('#b_to', do_); await p.fill('#b_name', 'Drugi'); if (await p.$('#b_price')) await p.fill('#b_price', '100'); await p.click('#mok'); await p.waitForTimeout(400);
   const merr = await p.textContent('#merr').catch(() => '');
   ok('Preklapanje odbijeno već u dijalogu (pre slanja)', /zauzet|preklap|termin/i.test(merr), merr.slice(0, 80)); await p.evaluate(() => closeM());
   await p.waitForFunction(() => Cloud._stanje().pend === 0, null, { timeout: 10000 });

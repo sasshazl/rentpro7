@@ -1,0 +1,72 @@
+[
+ {
+  "t": "Ugovor: procenat ispod 30% je odbijen",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Ugovor: procenat po dogovoru 40% prihvaćen",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Cenovnik: Rent ispod 30% odbijen",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Cene: radni dan 85 €, petak 110 €, primenjeno na ceo objekat",
+  "r": "PASS",
+  "det": "{\"pon\":8500,\"pet\":11000,\"isti\":true}"
+ },
+ {
+  "t": "Cene su sačuvane na serveru",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Kalendar: cene vidljive na slobodnim danima",
+  "r": "PASS",
+  "det": "24"
+ },
+ {
+  "t": "Kalendar: trake obojene po kanalu",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Kalendar apartmana: cene u danima",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nova rezervacija: cena izračunata iz kalendara (3 noći)",
+  "r": "PASS",
+  "det": "305 €"
+ },
+ {
+  "t": "Rezervacije: kartice grupisane po mesecima",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Rezervacije: filter kanala (Airbnb)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Rezervacije: klik otvara rezervaciju",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Rezervacije na telefonu: bez horizontalnog pomeranja",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nema grešaka u kodu",
+  "r": "PASS",
+  "det": ""
+ }
+]

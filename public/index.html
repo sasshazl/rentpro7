@@ -700,6 +700,48 @@ fieldset.etf{border:1px solid var(--bd);border-radius:12px;padding:8px 12px 12px
 input,select,textarea{font-size:16px} /* iPhone ne uvećava ekran pri unosu */
 @media(min-width:701px){input,select,textarea{font-size:inherit}}
 .phone,.main{padding-bottom:env(safe-area-inset-bottom)}
+
+/* ===== kanali (Booking / Airbnb / Direktno / gost vlasnika) ===== */
+.bb.ch-booking,.fbar.ch-booking,i.ch-booking{background:linear-gradient(135deg,#3b82c9,#245c8f)}
+.bb.ch-airbnb,.fbar.ch-airbnb,i.ch-airbnb{background:linear-gradient(135deg,#ee6a6e,#c7434a)}
+.bb.ch-direkt,.fbar.ch-direkt,i.ch-direkt{background:linear-gradient(135deg,#27a07f,#17604d)}
+.bb.ch-vlasnik,.fbar.ch-vlasnik,i.ch-vlasnik{background:linear-gradient(135deg,#c79a3c,#96701f)}
+i.own{background:linear-gradient(135deg,#e6d3a6,#D8BE86)}i.mnt{background:linear-gradient(135deg,#8a9a94,#6b7a74)}
+.bb{top:6px;height:34px;border-radius:10px;box-shadow:0 2px 8px rgba(16,44,37,.22)}
+.bb b{font-weight:700}.bb span{opacity:.9}
+.bct{background-image:linear-gradient(to right,var(--bd) 1px,transparent 1px)!important}
+.bpr{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600;color:#1f7a5e;pointer-events:none;letter-spacing:-.01em}
+.bpr small{font-size:9px;margin-left:1px;opacity:.7}
+.bpr.pol{font-size:10.5px;justify-content:flex-start;padding-left:3px;white-space:nowrap}.bpr.pol small{display:none}
+:root[data-theme="dark"] .bpr{color:#7fd3b5}
+.chlg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 14px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--bd);background:var(--card)}
+.chlg span{display:inline-flex;align-items:center;gap:6px}.chlg i{width:14px;height:10px;border-radius:3px;display:inline-block}
+.bprl{color:#1f7a5e;font-size:12px}
+.fpr{position:absolute;right:6px;bottom:4px;font-size:11.5px;font-weight:700;color:#1f7a5e;background:rgba(33,134,107,.09);padding:1px 6px;border-radius:6px}
+:root[data-theme="dark"] .fpr{color:#7fd3b5;background:rgba(127,211,181,.12)}
+.lg i.ch-booking,.lg i.ch-airbnb,.lg i.ch-direkt,.lg i.ch-vlasnik{display:inline-block}
+/* ===== rezervacije – nov izgled ===== */
+.rzk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:900px){.rzk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rzf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pill-tabs.sm button{min-height:32px;padding:4px 10px;font-size:12.5px}
+.rzg{margin-top:14px}
+.rzh{display:flex;align-items:baseline;gap:10px;padding:6px 4px 8px;border-bottom:2px solid var(--bd);margin-bottom:8px}
+.rzh b{font-size:16px;text-transform:capitalize}.rzh span{color:var(--mu);font-size:13px}
+.rz{display:grid;grid-template-columns:56px minmax(0,1fr) 130px 130px 120px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;box-shadow:var(--sh);transition:transform .1s,box-shadow .1s}
+.rz:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(16,44,37,.12)}
+.rz.ch-booking{border-left-color:#2f6fb0}.rz.ch-airbnb{border-left-color:#d9534f}.rz.ch-direkt{border-left-color:#21866B}.rz.ch-vlasnik{border-left-color:#b8892f}.rz.own{border-left-color:#D8BE86}.rz.mnt{border-left-color:#8a9a94}.rz.upit{border-left-style:dashed;border-left-color:#21866B}
+.rz.off{opacity:.55}.rz.off .rz-m b{text-decoration:line-through}
+.rz-d{text-align:center;background:var(--bg);border-radius:10px;padding:6px 0;line-height:1.05}
+.rz-d b{display:block;font-size:22px;color:var(--p)}.rz-d span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+:root[data-theme="dark"] .rz-d b{color:var(--g)}
+.rz-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rz-t b{font-size:15px}
+.rz-s{font-size:12.5px;color:var(--mu);margin-top:3px}
+.rz-c{text-align:right}.rz-c b{font-size:15px}.rz-c .pp{font-size:11px}
+.rz-st{text-align:right}
+.chb{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff}
+.chb.ch-booking{background:#2f6fb0}.chb.ch-airbnb{background:#d9534f}.chb.ch-direkt{background:#21866B}.chb.ch-vlasnik{background:#b8892f}
+@media(max-width:760px){.rz{grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:'d m c' 'd k st';row-gap:6px;padding:10px}.rz-d{grid-area:d}.rz-m{grid-area:m}.rz-c{grid-area:c}.rz-k{grid-area:k}.rz-st{grid-area:st}.rz-d b{font-size:19px}}
 .side nav .inst-side{margin-top:10px;border:1px dashed rgba(216,190,134,.6)!important;color:var(--g)!important}
 </style>
 </head>

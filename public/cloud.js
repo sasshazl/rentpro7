@@ -70,6 +70,7 @@
     if (!Array.isArray(S.rates) || !S.rates.length) S.rates = defRates();
     if (!Array.isArray(S.extras)) S.extras = defExtras();
     if (S.bseq == null) S.bseq = 0;
+    if (S.settings.pk && S.settings.pk.rent < 30) S.settings.pk.rent = 30;   // procenat po dogovoru, najmanje 30%
     S.accGeo = 1;
   }
 
