@@ -1,0 +1,177 @@
+[
+ {
+  "t": "Registracija agencije i ulazak u admin panel",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Uvoz test podataka",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Pozivnica za zaposlenog (dijalog sa porukom za slanje)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Pozivnica za vlasnika sa strane Vlasnici",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (vlasnik@zpm.rs)",
+  "r": "PASS",
+  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+ },
+ {
+  "t": "Vlasnik ulazi u svoj portal",
+  "r": "PASS",
+  "det": "apartmana 2"
+ },
+ {
+  "t": "Vlasnik vidi samo svoje apartmane",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Vlasnik ne vidi druge vlasnike ni revizijski log",
+  "r": "PASS",
+  "det": "vlasnika 1, log 0"
+ },
+ {
+  "t": "Vlasnik vidi samo rezervacije svojih apartmana",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Server odbija vlasnikovu izmenu cene i vraća pravu vrednost",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (clean@zpm.rs)",
+  "r": "PASS",
+  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+ },
+ {
+  "t": "Clean servis ulazi u svoje naloge",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Clean ne vidi finansije (obračune, troškove, vlasnike)",
+  "r": "PASS",
+  "det": "obračuna 0, troškova 0"
+ },
+ {
+  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (recepcija@zpm.rs)",
+  "r": "PASS",
+  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+ },
+ {
+  "t": "Recepcija ulazi u svoj prikaz",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Clean dobija dodeljen nalog uživo (bez osvežavanja)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Agencija vidi da je čišćenje završeno",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Recepcija: dolazak gosta vidi agencija uživo",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Isti administrator prijavljen na drugom uređaju",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Dve istovremene rezervacije istog termina: sačuvana samo jedna",
+  "r": "PASS",
+  "det": "uređaj 1: Gost B · uređaj 2: Gost B"
+ },
+ {
+  "t": "Bez interneta: traka pokazuje OFFLINE i izmenu na čekanju",
+  "r": "PASS",
+  "det": "● OFFLINE · izmene se čuvaju na uređaju · 1 čeka slanje · sinhronizovano 21:23"
+ },
+ {
+  "t": "Bez interneta: rezervacija označena „čeka potvrdu servera\"",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Posle povratka interneta offline rezervacija je potvrđena na serveru",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Offline rezervacija u sukobu je odbijena (nema dvostrukog bukiranja)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Druga kartica (tablet) dobija offline rezervaciju uživo",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Posle osvežavanja: korisnik ostaje prijavljen i podaci su isti",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Posle osvežavanja: ostaje na istoj strani",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Ručni backup napravljen i prikazan",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Provera backupa: ispravan",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Povratak iz backupa vraća obrisane podatke",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Vlasnik sa ukinutim pristupom više ne vidi podatke",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Admin na telefonu: nema horizontalnog pomeranja stranice",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Vlasnik na malom telefonu (360×640): nema horizontalnog pomeranja",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Odjava vraća na prijavu",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nema grešaka u kodu (JavaScript) ni u jednom prozoru",
+  "r": "PASS",
+  "det": ""
+ }
+]

@@ -1,0 +1,14 @@
+// Pokreće sve automatske testove (lokalni server + test baza u pregledaču).
+// Napomena: ovi testovi NE diraju pravu bazu – koriste tests/fake-supabase.js.
+const { spawn } = require('child_process');
+const path = require('path');
+const http = require('http'); const fs = require('fs');
+const root = path.join(__dirname, '..', 'public');
+const tipovi = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end() } else { r.writeHead(200, { 'Content-Type': tipovi[path.extname(f)] || 'application/octet-stream' }); r.end(d) } }) });
+const pokreni = t => new Promise(ok => { console.log('\n=== ' + t + ' ==='); spawn(process.execPath, [path.join(__dirname, t)], { stdio: 'inherit' }).on('exit', k => ok(k)) });
+srv.listen(8090, async () => {
+  let greske = 0;
+  for (const t of ['t1_admin.js', 't2_uloge.js', 't3_obracuni.js']) if (await pokreni(t)) greske++;
+  srv.close(); console.log(greske ? `\n${greske} test fajl(ova) NIJE prošlo.` : '\nSvi testovi su prošli.'); process.exit(greske ? 1 : 0);
+});

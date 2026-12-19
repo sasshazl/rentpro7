@@ -1,0 +1,52 @@
+[
+ {
+  "t": "Mesečni obračun identičan originalu (180 obračuna: 30 apartmana × 6 meseci)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Snimljeni obračuni vlasnicima identični (150 obračuna, „Vlasniku za uplatu\")",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Isplate vlasnicima identične (120 isplata)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Primer 038 / novembar 2026 (Full Management 35%)",
+  "r": "PASS",
+  "det": "{\"gross\":120000,\"plat\":12000,\"agency\":42000,\"clean\":0,\"maint\":3000,\"payable\":63000}"
+ },
+ {
+  "t": "Ponovno pokretanje mesečnog obračuna (novembar) daje iste iznose kao original",
+  "r": "PASS",
+  "det": "30 obračuna"
+ },
+ {
+  "t": "Svi iznosi u bazi su celi brojevi u centima",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Fotografija zapisnika je u skladištu kao WebP, ne kao Base64 u bazi",
+  "r": "PASS",
+  "det": "ub2355df91a28ffa3b63/a038/zap-imxuv8d8jojts1-1sg7t6r1s41m72.webp"
+ },
+ {
+  "t": "Mesečni izveštaj vlasniku se otvara",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Obračun (dokument) se otvara",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nema grešaka u kodu",
+  "r": "PASS",
+  "det": ""
+ }
+]

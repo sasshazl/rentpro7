@@ -1,0 +1,25 @@
+SQL test prava i zaštite – izvršen 19.12.2026. na Supabase projektu (u transakciji, test podaci poništeni)
+A upis osnovnih ................................ ok (9/9)
+Preklapanje odbijeno ........................... PREKLAPANJE: apartman je već rezervisan (R-1 · 2027-01-01 – 2027-01-05)
+Dolazak na dan odlaska dozvoljen ............... ok
+Otkazana ne blokira ............................ ok
+Konflikt verzije ............................... sukob (ispravno odbijeno)
+Ispravna verzija ............................... ok v2
+Profil vlasnika (pozivnica) .................... vlasnik/o1
+Vlasnik vidi ................................... apts:1 bookings:3 owners:1 stanje:1 statements:1 (samo svoje)
+Vlasnik menja cenu ............................. ZABRANJENO
+Vlasnik menja eTurista status .................. ok
+Vlasnik zahtev za tuđi apartman ................ odbijeno
+Vlasnik zahtev za svoj apartman ................ ok
+Vlasnik briše rezervaciju ...................... nema (odbijeno)
+Vlasnik backup / sistem info ................... NEMA_PRISTUPA
+Clean vidi ..................................... apts:2 bookings:4 stanje:1 (bez finansija i vlasnika)
+Clean trošak van čišćenja ...................... odbijeno
+Clean upis naloga .............................. ok
+Druga agencija vidi zapisa ..................... 0
+Druga agencija menja tuđe ...................... odbijeno
+Druga agencija super admin ..................... NE
+Admin backup / provera ......................... 13 zapisa / ispravan
+Admin briše apartman, vraća backup ............. vraćeno 13, sigurnosna kopija napravljena, apartmana 2
+Sistem info .................................... 13 zapisa
+Ukidanje pristupa vlasniku ..................... posle ukidanja vidi 0 zapisa

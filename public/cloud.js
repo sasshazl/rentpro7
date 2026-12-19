@@ -1,0 +1,793 @@
+/* =========================================================
+   RENT PRO 7 CLOUD v1.0 · sloj za cloud (Supabase)
+   Aplikacija (app.js) radi nepromenjeno nad objektom S.
+   Ovaj sloj: prijava, učitavanje, sinhronizacija izmena,
+   rad bez interneta, izmene drugih korisnika uživo,
+   fotografije u privatnom skladištu, backup i sistem.
+   ========================================================= */
+'use strict';
+(function () {
+  const SB_URL = 'https://vuwnbdsyagtmtnduzjgp.supabase.co';
+  const SB_KEY = 'sb_publishable_6FSbhAvBaYDRr-tid-XJ-A_rbdv_P7Y'; // javni ključ – podatke štite pravila u bazi
+  const VERZIJA = '1.0.0';
+  const ARR = ['owners', 'apts', 'contracts', 'bookings', 'wos', 'expenses', 'statements', 'payouts', 'outbox', 'audit', 'jobs', 'requests', 'incidents', 'devices', 'notifs', 'zap'];
+  const MAPS = ['keys', 'etg', 'prep', 'etAcc', 'acc'];
+  const DESC = ['audit', 'jobs', 'notifs'];
+  const LOKALNO = ['theme', 'cur'];          // tema i valuta su lično podešavanje svakog korisnika
+  const NEAKTIVNOST_MS = 8 * 3600e3;         // automatska odjava posle 8 h neaktivnosti
+  const RM = { admin: 'admin', vlasnik: 'owner', ciscenje: 'clean', recepcija: 'recepcija', osoblje: 'recepcija' };
+  const ULOGA_TXT = { admin: 'Administrator agencije', vlasnik: 'Vlasnik', ciscenje: 'Clean servis', recepcija: 'Recepcija / operativa', osoblje: 'Recepcija / operativa' };
+  const LIMIT = { baza: 500 * 1024 * 1024, fajlovi: 1024 * 1024 * 1024, mau: 50000 };
+
+  let sb = null, ses = null, prof = null, ag = null, korisnici = [];
+  const base = new Map();      // ključ -> {v: verzija, h: otisak sadržaja, apt, own}
+  const urlMap = new Map();    // prikazni URL / data URL -> 'sb:putanja'
+  const pathUrl = new Map();   // putanja -> potpisani URL
+  let pend = new Set(), online = navigator.onLine, poslednjaSinh = null, sinhronizacija = false, jos = false, tajmer = null;
+  let kanal = null, rtOk = false, greska = '', faza = 'uvod', ucitano = false, ucitavanje = null, seqT = 0, poslednjiPregled = null;
+  let neuspesnePrijave = 0, zakljucanoDo = 0, oporavak = false;
+
+  const C = window.Cloud = { VERZIJA };
+
+  /* ---------- pomoćne ---------- */
+  const k_ = (v, id) => v + '/' + id;
+  function otisak(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677) } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) }
+  const ser = o => JSON.stringify(o, (k, v) => (typeof v === 'string' && urlMap.has(v)) ? urlMap.get(v) : v);
+  C.noviId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const isAdmin = () => prof && prof.uloga === 'admin';
+  const vreme = d => d ? new Date(d).toLocaleString('sr-RS', { timeZone: 'Europe/Belgrade', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const MB = b => (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 2 : 1).replace('.', ',') + ' MB';
+  function prevedi(e) {
+    const m = String(e?.message || e || '').toLowerCase();
+    if (m.includes('invalid login')) return 'Pogrešan email ili lozinka.';
+    if (m.includes('email not confirmed')) return 'Email još nije potvrđen. Otvorite link iz poruke koju smo poslali.';
+    if (m.includes('already registered') || m.includes('already been registered')) return 'Ovaj email je već registrovan – prijavite se.';
+    if (m.includes('password should be') || m.includes('at least 6')) return 'Lozinka mora imati najmanje 8 znakova.';
+    if (m.includes('rate limit') || m.includes('security purposes') || m.includes('too many')) return 'Previše pokušaja. Sačekajte minut pa pokušajte ponovo.';
+    if (m.includes('invalid format') || m.includes('unable to validate email')) return 'Email adresa nije ispravna.';
+    if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'Nema veze sa serverom. Proverite internet.';
+    if (m.includes('nema_pristupa')) return 'Nemate pravo na ovu radnju.';
+    if (m.includes('pozivnica') || m.includes('database error saving new user')) return 'Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije.';
+    if (m.includes('email_address_not_authorized') || m.includes('not authorized')) return 'Slanje emaila na ovu adresu još nije omogućeno (podešavanje email servisa). Javite se agenciji.';
+    if (m.includes('vec_postoje_podaci')) return 'Agencija već ima podatke. Uvoz bi ih zamenio – označite potvrdu zamene.';
+    return e?.message || 'Došlo je do greške.';
+  }
+  C.prevedi = prevedi;
+  const mrezna = e => /failed to fetch|network|load failed|fetch/i.test(String(e?.message || e));
+
+  /* ---------- prazno stanje nove agencije ---------- */
+  function prazno() {
+    const s = { v: 4, seq: 1000, seedDate: todayISO(), settings: defSettings(), owners: [], apts: [], contracts: [], bookings: [], wos: [], expenses: [], statements: [], payouts: [], outbox: [], audit: [], jobs: [], requests: [], incidents: [], devices: [], users: [], keys: {}, notifs: [], rates: defRates(), extras: defExtras(), bseq: 0, etg: {}, prep: {}, etAcc: {}, acc: {}, zap: [], accGeo: 1 };
+    s.settings.btaksa = 150;
+    return s;
+  }
+  function dopuni() {
+    ['notifs', 'zap'].forEach(k => { if (!Array.isArray(S[k])) S[k] = [] });
+    ARR.forEach(k => { if (!Array.isArray(S[k])) S[k] = [] });
+    MAPS.forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {} });
+    S.settings = Object.assign(defSettings(), S.settings || {});
+    if (S.settings.btaksa == null) S.settings.btaksa = 150;
+    if (!Array.isArray(S.rates) || !S.rates.length) S.rates = defRates();
+    if (!Array.isArray(S.extras)) S.extras = defExtras();
+    if (S.bseq == null) S.bseq = 0;
+    S.accGeo = 1;
+  }
+
+  /* ---------- S -> zapisi ---------- */
+  function zapisi() {
+    const m = new Map();
+    const put = (vrsta, id, podaci, apt, own) => m.set(k_(vrsta, id), { vrsta, id: String(id), apt_id: apt ?? null, owner_id: own ?? null, podaci });
+    const st = {};
+    for (const k of Object.keys(S)) if (!ARR.includes(k) && !MAPS.includes(k) && k !== 'users') st[k] = S[k];
+    st.settings = Object.assign({}, S.settings); LOKALNO.forEach(k => delete st.settings[k]);
+    put('stanje', 'glavno', st);
+    const stmt = id => S.statements.find(s => s.id === id);
+    for (const v of ARR) {
+      (S[v] || []).forEach(x => {
+        if (!x || typeof x !== 'object' || x._stub) return;
+        if (!x.id) x.id = C.noviId();
+        if (x._t == null) x._t = Date.now() + (seqT++ % 1000) / 1000;
+        let apt = x.aptId || null, own = null;
+        if (v === 'apts') { apt = x.id; own = x.ownerId || null }
+        else if (v === 'owners') own = x.id;
+        else if (v === 'statements' || v === 'requests') own = x.ownerId || null;
+        else if (v === 'payouts') { const s = stmt(x.stmtId); if (s) { apt = s.aptId; own = s.ownerId } }
+        else if (v === 'outbox') { const s = x.stmtId && stmt(x.stmtId); apt = s ? s.aptId : null }
+        put(v, x.id, x, apt, own);
+      });
+    }
+    for (const v of MAPS) {
+      const o = S[v] || {};
+      for (const key of Object.keys(o)) {
+        let apt = null, own = null;
+        if (v === 'keys' || v === 'prep' || v === 'acc') apt = key;
+        else if (v === 'etg') { const b = S.bookings.find(b => b.id === key); apt = b ? b.aptId : null }
+        else if (v === 'etAcc') own = key;
+        put(v, key, { v: o[key] }, apt, own);
+      }
+    }
+    return m;
+  }
+  function razlike() {
+    const m = zapisi(), ch = [], del = [];
+    for (const [k, r] of m) {
+      if (!isAdmin() && r.vrsta === 'stanje') continue;
+      const j = ser(r.podaci), b = base.get(k);
+      if (!b || b.h !== otisak(j) || b.apt !== r.apt_id || b.own !== r.owner_id) ch.push({ k, r, j, v: b ? b.v : 0 });
+    }
+    if (isAdmin()) for (const [k, b] of base) if (!m.has(k)) del.push({ k, v: b.v });
+    pend = new Set([...ch.map(c => c.k), ...del.map(d => d.k)]);
+    return { ch, del };
+  }
+  C.cekaPotvrdu = k => pend.has(k);
+  C.brojNaCekanju = () => pend.size;
+
+  /* ---------- fotografije: data URL -> privatno skladište (WebP) ---------- */
+  function setajStringove(o, fn) {
+    if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === 'string') { const n = fn(o[i]); if (n !== undefined) o[i] = n } else if (o[i] && typeof o[i] === 'object') setajStringove(o[i], fn) } }
+    else if (o && typeof o === 'object') { for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string') { const n = fn(v); if (n !== undefined) o[k] = n } else if (v && typeof v === 'object') setajStringove(v, fn) } }
+  }
+  async function uWebp(dataUrl) {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = dataUrl });
+    const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/webp', 0.72));
+    if (blob && blob.type === 'image/webp') return { blob, ext: 'webp', type: 'image/webp' };
+    const j = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.72));   // stariji Safari ne pravi WebP
+    return { blob: j, ext: 'jpg', type: 'image/jpeg' };
+  }
+  async function posaljiSlike(promene) {
+    for (const c of promene) {
+      const nadjene = [];
+      setajStringove(c.r.podaci, s => { if (s.startsWith('data:image/') && s.length > 1500 && !urlMap.has(s)) nadjene.push(s) });
+      for (const d of nadjene) {
+        const { blob, ext, type } = await uWebp(d);
+        const path = `${ag.id}/${c.r.apt_id || 'opste'}/${c.r.vrsta}-${c.r.id}-${otisak(d)}.${ext}`;
+        const { error } = await sb.storage.from('dokumenti').upload(path, blob, { contentType: type, upsert: true });
+        if (error && !/exists|duplicate/i.test(error.message)) throw error;
+        urlMap.set(d, 'sb:' + path);
+      }
+      if (nadjene.length) c.j = ser(c.r.podaci);
+    }
+  }
+  C.posaljiFajl = async (file, aptId, naziv) => {
+    if (!sb || !ag) throw new Error('Niste prijavljeni');
+    const safe = String(naziv || file.name).replace(/[^A-Za-z0-9._-]/g, '_').slice(-60);
+    const path = `${ag.id}/${aptId || 'opste'}/fajl-${C.noviId()}-${safe}`;
+    const { error } = await sb.storage.from('dokumenti').upload(path, file, { contentType: file.type || 'application/octet-stream' });
+    if (error) throw error;
+    return path;
+  };
+  C.otvoriFajl = async path => {
+    const { data, error } = await sb.storage.from('dokumenti').createSignedUrl(path, 300);
+    if (error) { toast(prevedi(error)); return }
+    window.open(data.signedUrl, '_blank', 'noopener');
+  };
+  async function potpisi(rows) {
+    const putanje = new Set();
+    rows.forEach(r => setajStringove({ x: r.podaci }, s => { if (s.startsWith('sb:') && !pathUrl.has(s.slice(3))) putanje.add(s.slice(3)) }));
+    const lista = [...putanje];
+    for (let i = 0; i < lista.length; i += 100) {
+      const deo = lista.slice(i, i + 100);
+      try {
+        const { data } = await sb.storage.from('dokumenti').createSignedUrls(deo, 7 * 24 * 3600);
+        (data || []).forEach(d => { if (d.signedUrl) { pathUrl.set(d.path, d.signedUrl); urlMap.set(d.signedUrl, 'sb:' + d.path) } });
+      } catch (e) { /* bez interneta – slike se prikazuju kad se veza vrati */ }
+    }
+  }
+  const zaPrikaz = podaci => JSON.parse(JSON.stringify(podaci), (k, v) => (typeof v === 'string' && v.startsWith('sb:') && pathUrl.has(v.slice(3))) ? pathUrl.get(v.slice(3)) : v);
+
+  /* ---------- zapis sa servera -> S ---------- */
+  function primeni(r) {
+    const k = k_(r.vrsta, r.id), p = zaPrikaz(r.podaci);
+    if (r.vrsta === 'stanje') {
+      const lok = {}; LOKALNO.forEach(x => { if (S.settings && S.settings[x] != null) lok[x] = S.settings[x] });
+      Object.keys(p).forEach(x => { S[x] = p[x] });
+      S.settings = Object.assign(defSettings(), p.settings || {}, lok);
+    } else if (ARR.includes(r.vrsta)) {
+      const a = S[r.vrsta], i = a.findIndex(x => x.id === r.id);
+      if (i >= 0) a[i] = p; else a.push(p);
+    } else if (MAPS.includes(r.vrsta)) S[r.vrsta][r.id] = p.v;
+    base.set(k, { v: r.verzija, h: otisak(JSON.stringify(r.podaci)), apt: r.apt_id ?? null, own: r.owner_id ?? null });
+  }
+  function ukloni(vrsta, id) {
+    base.delete(k_(vrsta, id));
+    if (ARR.includes(vrsta)) { const a = S[vrsta], i = a.findIndex(x => x.id === id); if (i >= 0) a.splice(i, 1) }
+    else if (MAPS.includes(vrsta)) delete S[vrsta][id];
+  }
+  function poredaj() {
+    ARR.forEach(v => { const d = DESC.includes(v); S[v].sort((a, b) => ((a._t || 0) - (b._t || 0)) * (d ? -1 : 1)) });
+  }
+  function dopuniZaUlogu() {
+    if (isAdmin()) return;
+    // osoblje ne vidi vlasnike ni ugovore – prikaz dobija samo neutralne zamene (ne šalju se serveru)
+    S.apts.forEach(a => { if (a.ownerId && !S.owners.find(o => o.id === a.ownerId)) S.owners.push({ id: a.ownerId, name: 'Vlasnik', email: '', phone: '', active: true, _stub: true }) });
+  }
+  async function svi(upit) {
+    const out = []; let od = 0; const N = 1000;
+    for (;;) {
+      const { data, error } = await upit().range(od, od + N - 1);
+      if (error) throw error;
+      out.push(...data); if (data.length < N) break; od += N;
+    }
+    return out;
+  }
+
+  /* ---------- lokalna kopija (rad bez interneta) – IndexedDB, bez limita od 5 MB ---------- */
+  let idb = null;
+  function idbOtvori() {
+    if (idb) return idb;
+    idb = new Promise((ok, no) => { try { const r = indexedDB.open('rentpro7', 1); r.onupgradeneeded = () => r.result.createObjectStore('kes'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) } catch (e) { no(e) } });
+    return idb;
+  }
+  async function idbSet(k, v) { const d = await idbOtvori(); return new Promise((ok, no) => { const t = d.transaction('kes', 'readwrite'); t.objectStore('kes').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error) }) }
+  async function idbGet(k) { const d = await idbOtvori(); return new Promise((ok, no) => { const r = d.transaction('kes').objectStore('kes').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }) }
+  async function idbDel(k) { try { const d = await idbOtvori(); d.transaction('kes', 'readwrite').objectStore('kes').delete(k) } catch (e) { } }
+  const kesKljuc = () => 'rp7c_' + (prof ? prof.id : 'x');
+  let kesT = null;
+  function sacuvajKes() { clearTimeout(kesT); kesT = setTimeout(sacuvajKesSada, 400) }
+  async function sacuvajKesSada() {
+    if (!prof || !S) return;
+    try {
+      const b = {}; base.forEach((v, k) => { b[k] = v });
+      const u = {}; urlMap.forEach((v, k) => { if (!k.startsWith('data:')) u[k] = v });
+      await idbSet(kesKljuc(), JSON.stringify({ at: Date.now(), prof, ag, korisnici, S, base: b, urlMap: u, poslednjaSinh }));
+    } catch (e) { /* bez lokalne kopije – aplikacija radi i dalje dok ima interneta */ }
+  }
+  async function ucitajKes(uid) {
+    try {
+      const c = JSON.parse((await idbGet('rp7c_' + uid)) || 'null'); if (!c) return false;
+      prof = c.prof; ag = c.ag; korisnici = c.korisnici || []; S = c.S; base.clear();
+      Object.keys(c.base || {}).forEach(k => base.set(k, c.base[k]));
+      Object.keys(c.urlMap || {}).forEach(k => { urlMap.set(k, c.urlMap[k]); pathUrl.set(c.urlMap[k].slice(3), k) });
+      poslednjaSinh = c.poslednjaSinh ? new Date(c.poslednjaSinh) : null;
+      return true;
+    } catch (e) { return false }
+  }
+  function lokalnaPodesavanja(cuvaj) {
+    const kk = 'rp7_lok_' + (prof ? prof.id : 'x');
+    try {
+      if (cuvaj) { localStorage.setItem(kk, JSON.stringify({ theme: S.settings.theme, cur: S.settings.cur })); return }
+      const l = JSON.parse(localStorage.getItem(kk) || 'null'); if (l) Object.assign(S.settings, l);
+    } catch (e) { }
+  }
+
+  /* ---------- učitavanje posle prijave ---------- */
+  async function ucitajSve() {
+    const uid = ses.user.id;
+    const { data: p, error: e1 } = await sb.from('profili').select('*').eq('id', uid).maybeSingle();
+    if (e1) throw e1;
+    prof = p;
+    if (!prof) return 'bezprofila';
+    if (!prof.aktivan) return 'iskljucen';
+    const { data: a } = await sb.from('agencije').select('*').eq('id', prof.agencija_id).maybeSingle();
+    ag = a;
+    if (!ag || !ag.aktivna) return 'agencijaIskljucena';
+    const { data: ku } = await sb.rpc('korisnici_agencije'); korisnici = ku || [];
+    const rows = await svi(() => sb.from('zapisi').select('vrsta,id,apt_id,owner_id,podaci,verzija,izmenjeno').order('vrsta').order('id'));
+    await potpisi(rows);
+    S = prazno(); base.clear();
+    rows.forEach(primeni);
+    poslednjiPregled = rows.reduce((m, r) => r.izmenjeno > m ? r.izmenjeno : m, '1970-01-01');
+    dopuni(); poredaj(); lokalnaPodesavanja(false); postaviKorisnike(); dopuniZaUlogu();
+    poslednjaSinh = new Date(); online = true; greska = '';
+    sacuvajKes();
+    sb.from('prijave').insert({ agencija_id: ag.id, uredjaj: navigator.userAgent.slice(0, 200) }).then(() => { });
+    return 'ok';
+  }
+  function postaviKorisnike() {
+    S.users = korisnici.map(u => ({ id: u.id, name: u.ime || 'Korisnik', role: RM[u.uloga] || 'recepcija', ownerId: u.vlasnik_id || undefined, active: u.aktivan }));
+    if (prof && !S.users.find(u => u.id === prof.id)) S.users.push({ id: prof.id, name: prof.ime || prof.email, role: RM[prof.uloga], ownerId: prof.vlasnik_id || undefined });
+  }
+  function postaviUlogu() {
+    let staro = null; try { staro = JSON.parse(sessionStorage.getItem('rp7_u') || 'null') } catch (e) { }
+    U.role = RM[prof.uloga]; U.userId = prof.id; U.ownerId = prof.uloga === 'vlasnik' ? prof.vlasnik_id : null;
+    if (staro && staro.userId === prof.id) { U.view = staro.view || 'pregled'; U.tab = staro.tab || 'home'; U.aptSel = staro.aptSel || null }
+    else { U.view = 'pregled'; U.tab = 'home'; U.aptSel = null }
+    if (U.role === 'owner') {
+      const moji = S.apts.filter(a => a.ownerId === U.ownerId);
+      if (!O(U.ownerId) || !moji.length) { faza = 'vlasnikBezApartmana'; return false }
+      if (!moji.find(a => a.id === U.aptSel)) U.aptSel = moji[0].id;
+    }
+    return true;
+  }
+
+  /* ---------- slanje izmena ---------- */
+  C.changed = () => { lokalnaPodesavanja(true); clearTimeout(tajmer); tajmer = setTimeout(posalji, 500); razlike(); traka() };
+  async function posalji() {
+    if (!ses || !S || !prof || faza !== 'app') return;
+    if (sinhronizacija) { jos = true; return }
+    const { ch, del } = razlike();
+    if (!ch.length && !del.length) { sacuvajKes(); traka(); return }
+    if (!navigator.onLine) { online = false; sacuvajKes(); traka(); return }
+    sinhronizacija = true; traka();
+    try {
+      await posaljiSlike(ch);
+      const paket = [...ch.map(c => ({ vrsta: c.r.vrsta, id: c.r.id, apt_id: c.r.apt_id, owner_id: c.r.owner_id, podaci: JSON.parse(c.j), verzija: c.v })),
+                     ...del.map(d => { const i = d.k.indexOf('/'); return { vrsta: d.k.slice(0, i), id: d.k.slice(i + 1), obrisi: true, verzija: d.v } })];
+      const rez = [];
+      for (let i = 0; i < paket.length; i += 300) {
+        const { data, error } = await sb.rpc('sacuvaj_zapise', { promene: paket.slice(i, i + 300) });
+        if (error) throw error; rez.push(...data);
+      }
+      const problemi = [];
+      rez.forEach((r, i) => {
+        const p = paket[i], k = k_(p.vrsta, p.id);
+        if (r.status === 'ok') { if (p.obrisi) base.delete(k); else base.set(k, { v: r.verzija, h: otisak(JSON.stringify(p.podaci)), apt: p.apt_id ?? null, own: p.owner_id ?? null }) }
+        else if (r.status === 'nema' && p.obrisi) base.delete(k);
+        else problemi.push({ k, r, p });
+      });
+      if (problemi.length) await razresi(problemi);
+      online = true; greska = ''; poslednjaSinh = new Date();
+    } catch (e) {
+      if (mrezna(e)) online = false; else greska = prevedi(e);
+    } finally {
+      sinhronizacija = false; razlike(); sacuvajKes(); traka();
+      if (jos) { jos = false; clearTimeout(tajmer); tajmer = setTimeout(posalji, 300) }
+    }
+  }
+  async function razresi(problemi) {
+    const poVrsti = {};
+    problemi.forEach(x => { (poVrsti[x.p.vrsta] = poVrsti[x.p.vrsta] || []).push(x.p.id) });
+    const sa = new Map();
+    for (const v of Object.keys(poVrsti)) {
+      const ids = poVrsti[v];
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data } = await sb.from('zapisi').select('vrsta,id,apt_id,owner_id,podaci,verzija').eq('vrsta', v).in('id', ids.slice(i, i + 100));
+        (data || []).forEach(r => sa.set(k_(r.vrsta, r.id), r));
+      }
+    }
+    await potpisi([...sa.values()]);
+    const poruke = new Set();
+    problemi.forEach(({ k, r, p }) => {
+      const srv = sa.get(k);
+      if (srv) primeni(srv); else if (!p.obrisi) ukloni(p.vrsta, p.id);
+      const m = r.poruka || '';
+      if (/PREKLAPANJE/.test(m)) poruke.add('Rezervacija nije sačuvana – ' + m.replace('PREKLAPANJE: ', '') + '. Proverite kalendar.');
+      else if (/ZABRANJENO/.test(m) || (r.status === 'greska' && !m)) poruke.add('Nemate pravo na tu izmenu – vraćeno je stanje sa servera.');
+      else if (r.status === 'sukob') poruke.add('Podatak je u međuvremenu izmenio drugi korisnik – prikazana je najnovija verzija.');
+      else if (m) poruke.add('Izmena nije sačuvana: ' + m);
+    });
+    poredaj(); dopuniZaUlogu();
+    poruke.forEach(m => toast(m));
+    crtajUskoro();
+  }
+
+  /* ---------- izmene drugih korisnika uživo ---------- */
+  function prijaviUzivo() {
+    if (kanal) { try { sb.removeChannel(kanal) } catch (e) { } }
+    kanal = sb.channel('rp7-' + ag.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'zapisi', filter: 'agencija_id=eq.' + ag.id }, uzivo)
+      .subscribe(st => { rtOk = st === 'SUBSCRIBED'; traka() });
+  }
+  const red = [];
+  function uzivo(pl) { red.push(pl); obradiRed() }
+  function zauzet() { return !!document.getElementById('modal')?.innerHTML || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) }
+  let redT = null;
+  async function obradiRed() {
+    clearTimeout(redT);
+    if (zauzet()) { redT = setTimeout(obradiRed, 800); return }
+    const deo = red.splice(0);
+    for (const pl of deo) await uzivo1(pl);
+  }
+  async function uzivo1(pl) {
+    if (!S || faza !== 'app') return;
+    if (pl.eventType === 'DELETE') { const o = pl.old || {}; if (o.vrsta && base.has(k_(o.vrsta, o.id))) { ukloni(o.vrsta, o.id); crtajUskoro() } return }
+    const r = pl.new; if (!r || !r.vrsta) return;
+    const b = base.get(k_(r.vrsta, r.id));
+    if (b && b.v >= r.verzija) return;            // naša sopstvena izmena
+    await potpisi([r]); primeni(r); if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno;
+    poredaj(); dopuniZaUlogu(); poslednjaSinh = new Date(); sacuvajKes(); crtajUskoro();
+  }
+  async function dopunskiPregled() {   // kad nema veze uživo ili posle povratka interneta
+    if (!ses || faza !== 'app' || !navigator.onLine) return;
+    try {
+      const rows = await svi(() => sb.from('zapisi').select('vrsta,id,apt_id,owner_id,podaci,verzija,izmenjeno').gt('izmenjeno', poslednjiPregled || '1970-01-01').order('izmenjeno'));
+      let promena = false;
+      if (rows.length) await potpisi(rows);
+      if (zauzet()) return;
+      rows.forEach(r => { const b = base.get(k_(r.vrsta, r.id)); if (!b || b.v < r.verzija) { primeni(r); promena = true } if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno });
+      online = true; poslednjaSinh = new Date();
+      if (promena) { poredaj(); dopuniZaUlogu(); sacuvajKes(); crtajUskoro() }
+      traka();
+    } catch (e) { if (mrezna(e)) { online = false; traka() } }
+  }
+  let crtajT = null;
+  function crtajUskoro() {
+    clearTimeout(crtajT);
+    crtajT = setTimeout(() => {
+      if (zauzet() || U.zp) { crtajUskoro(); return }
+      if (faza === 'app' && U.role) render();
+    }, 700);
+  }
+
+  /* ---------- statusna traka ONLINE / OFFLINE ---------- */
+  C.bar = () => `<div class="cbar" role="status">${trakaHtml()}</div>`;
+  function trakaHtml() {
+    const n = pend.size;
+    const st = !online ? `<b class="cb-off">● OFFLINE</b> · izmene se čuvaju na uređaju${n ? ` · <b>${n}</b> čeka slanje` : ''}`
+      : sinhronizacija ? `<b class="cb-on">● ONLINE</b> · šaljem izmene…`
+      : greska ? `<b class="cb-err">● GREŠKA</b> · ${esc(greska)}`
+      : `<b class="cb-on">● ONLINE</b> · ${n ? `${n} čeka slanje` : 'sve sačuvano'}`;
+    const t = poslednjaSinh ? ` · sinhronizovano ${poslednjaSinh.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' })}` : '';
+    return `${st}${t}${rtOk || !online ? '' : ' · uživo: povezujem…'}`;
+  }
+  function traka() { document.querySelectorAll('.cbar').forEach(e => { e.innerHTML = trakaHtml(); e.classList.toggle('off', !online) }) }
+  setInterval(traka, 30000);
+  window.addEventListener('online', () => { online = true; traka(); posalji().then(dopunskiPregled) });
+  window.addEventListener('offline', () => { online = false; traka() });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { posalji(); dopunskiPregled() } else sacuvajKesSada() });
+  window.addEventListener('pagehide', () => { sacuvajKesSada() });
+  setInterval(() => { if (!rtOk) dopunskiPregled() }, 60000);
+
+  /* ---------- neaktivnost ---------- */
+  const aktivan = () => { try { localStorage.setItem('rp7_akt', String(Date.now())) } catch (e) { } };
+  ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, aktivan, { passive: true }));
+  setInterval(() => { const t = +(localStorage.getItem('rp7_akt') || Date.now()); if (ses && Date.now() - t > NEAKTIVNOST_MS) { toast('Odjavljeni ste zbog neaktivnosti.'); C.logout() } }, 60000);
+
+  /* ---------- POČETAK ---------- */
+  C.start = function () {
+    try { sb = window.__rp7Client || supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) }
+    catch (e) { sb = null }
+    S = prazno();
+    document.documentElement.setAttribute('data-theme', 'light');
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+    if (sb) {
+      sb.auth.onAuthStateChange((dog, s) => {
+        if (dog === 'PASSWORD_RECOVERY') { oporavak = true; ses = s; if (faza !== 'uvod') novaLozinka() }
+        if (dog === 'TOKEN_REFRESHED' || dog === 'SIGNED_IN') ses = s;
+        if (dog === 'SIGNED_OUT') { ses = null }
+      });
+      ucitavanje = (async () => {
+        const t = +(localStorage.getItem('rp7_akt') || 0);
+        const { data } = await sb.auth.getSession();
+        ses = data.session;
+        if (ses && t && Date.now() - t > NEAKTIVNOST_MS) { await sb.auth.signOut(); ses = null }
+        return ses ? await pripremi() : 'login';
+      })().catch(e => { greska = prevedi(e); return 'login' });
+    }
+    crtaj();
+  };
+  async function pripremi() {
+    try { return await ucitajSve() }
+    catch (e) {
+      if (mrezna(e) && await ucitajKes(ses.user.id)) { online = false; dopuni(); postaviKorisnike(); dopuniZaUlogu(); return 'ok' }
+      throw e;
+    }
+  }
+  async function udji() {
+    if (faza === 'spremno') {
+      if (!postaviUlogu()) { crtaj(); return }
+      faza = 'app'; aktivan(); render(); prijaviUzivo(); razlike(); traka();
+      if (U.role === 'admin' || U.role === 'recepcija') setTimeout(() => { try { loginSummary() } catch (e) { } }, 400);
+      if (oporavak) novaLozinka();
+      posalji();
+      return;
+    }
+    crtaj();
+  }
+  C.kreni = async () => {
+    aktivan();
+    if (faza !== 'uvod') return;
+    faza = 'ucitavanje'; crtaj();
+    let st = 'login'; try { st = ucitavanje ? await ucitavanje : 'login' } catch (e) { st = 'login' }
+    faza = st === 'ok' ? 'spremno' : st;
+    ucitano = true; udji();
+  };
+  function crtaj() {
+    const app = document.getElementById('app');
+    document.body.classList.remove('mob');
+    if (faza === 'uvod') { app.innerHTML = vUvod(); talasi(); return }
+    if (faza === 'ucitavanje') { app.innerHTML = `<div class="login"><div class="brand"><img src="${LOGO}" alt="" class="lg-logo"><div class="t">RENT PRO <span>7</span></div></div><p>Učitavam podatke…</p></div>`; return }
+    if (faza === 'login') { app.innerHTML = vPrijava(); return }
+    const poruke = {
+      bezprofila: ['Nalog nije povezan', 'Vaš nalog nije povezan ni sa jednom agencijom. Obratite se agenciji koja vas je pozvala.'],
+      iskljucen: ['Pristup je isključen', 'Agencija je isključila vaš nalog. Obratite se agenciji.'],
+      agencijaIskljucena: ['Agencija nije aktivna', 'Nalog agencije je privremeno isključen. Obratite se administratoru sistema.'],
+      vlasnikBezApartmana: ['Još nema apartmana', 'Vaš nalog je napravljen, ali agencija vam još nije dodelila apartman ili je pristup ukinut. Obratite se agenciji.']
+    };
+    const p = poruke[faza];
+    if (p) app.innerHTML = `<div class="login"><div class="brand"><img src="${LOGO}" alt="" class="lg-logo"><div class="t">RENT PRO <span>7</span></div></div><div class="rc lg-card"><h3>${p[0]}</h3><p>${p[1]}</p><button class="btn gold" onclick="Cloud.logout()">Odjava</button></div></div>`;
+  }
+
+  /* ---------- uvodni ekran sa linijama koje se njišu ---------- */
+  function vUvod() {
+    return `<div class="uvod"><canvas id="uvod-c"></canvas><div class="uvod-in"><img src="${LOGO}" alt="Zlatibor Property Management" class="uvod-logo"><div class="uvod-t">RENT PRO <span>7</span></div><div class="uvod-s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="uvod-q">Vaša nekretnina. Naša briga.</div><button class="btn gold uvod-b" id="uvod-kreni" onclick="Cloud.kreni()">KRENI</button></div><div class="uvod-v">Cloud v${VERZIJA}</div></div>`;
+  }
+  let talasT = null;
+  function talasi() {
+    const c = document.getElementById('uvod-c'); if (!c) return;
+    const g = c.getContext('2d'), mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h;
+    const vel = () => { const d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0) };
+    vel(); addEventListener('resize', vel);
+    const N = 24;
+    const korak = t => {
+      if (!document.getElementById('uvod-c')) { cancelAnimationFrame(talasT); removeEventListener('resize', vel); return }
+      const s = t / 1000; g.clearRect(0, 0, w, h);
+      for (let i = 0; i < N; i++) {
+        const k = i / (N - 1), y0 = h * (0.45 + k * 0.5), amp = h * (0.045 + 0.065 * Math.sin(k * Math.PI)), zl = i % 6 === 0;
+        g.beginPath();
+        for (let x = -10; x <= w + 10; x += 8) {
+          const u = x / w, y = y0 + Math.sin(u * 5 + s * 0.55 + k * 2.4) * amp + Math.sin(u * 11 - s * 0.35 + k * 5) * amp * 0.28;
+          x === -10 ? g.moveTo(x, y) : g.lineTo(x, y);
+        }
+        g.strokeStyle = zl ? `rgba(216,190,134,${0.32 + 0.3 * Math.sin(k * Math.PI)})` : `rgba(150,205,185,${0.06 + 0.15 * Math.sin(k * Math.PI)})`;
+        g.lineWidth = zl ? 1.4 : 1; g.stroke();
+      }
+      if (!mirno) talasT = requestAnimationFrame(korak);
+    };
+    talasT = requestAnimationFrame(korak);
+    setTimeout(() => document.getElementById('uvod-kreni')?.focus(), 50);
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && faza === 'uvod') C.kreni() });
+
+  /* ---------- prijava / registracija / lozinka ---------- */
+  let ekran = 'prijava', poruka = '', porukaTip = 'err';
+  function vPrijava() {
+    const inv = ekran === 'pozivnica';
+    const msg = poruka ? `<div class="${porukaTip === 'ok' ? 'lg-ok' : 'err'}">${esc(poruka)}</div>` : '';
+    const tabs = `<div class="lg-tabs"><button class="${ekran === 'prijava' ? 'on' : ''}" onclick="Cloud.ekran('prijava')">Prijava</button><button class="${ekran === 'agencija' || inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Registracija</button></div>`;
+    let telo;
+    if (ekran === 'prijava') telo = `<form onsubmit="event.preventDefault();Cloud.prijava()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="current-password" placeholder="Lozinka" required>${msg}<button class="btn gold" type="submit">Prijava</button></form><button class="lg-link" onclick="Cloud.ekran('lozinka')">Zaboravljena lozinka?</button>`;
+    else if (ekran === 'lozinka') telo = `<p>Upišite email naloga. Poslaćemo vam link za novu lozinku.</p><form onsubmit="event.preventDefault();Cloud.zaboravljena()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required>${msg}<button class="btn gold" type="submit">Pošalji link</button></form><button class="lg-link" onclick="Cloud.ekran('prijava')">← Nazad na prijavu</button>`;
+    else telo = `<div class="lg-tabs sub"><button class="${!inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Nova agencija</button><button class="${inv ? 'on' : ''}" onclick="Cloud.ekran('pozivnica')">Imam pozivnicu</button></div>
+      <p>${inv ? 'Vlasnik ili zaposleni: upišite email na koji vam je agencija poslala pozivnicu. Nalog se automatski povezuje sa agencijom i vašim apartmanima.' : 'Otvaranje naloga za novu agenciju. Vi postajete administrator agencije.'}</p>
+      <form onsubmit="event.preventDefault();Cloud.registracija(${inv})">${inv ? '<input id="lg_k" placeholder="Kod pozivnice (iz poruke agencije)" required autocomplete="off" style="text-transform:uppercase">' : '<input id="lg_a" placeholder="Naziv agencije" required>'}<input id="lg_i" placeholder="Ime i prezime" required autocomplete="name"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="new-password" placeholder="Lozinka (najmanje 8 znakova)" required><input id="lg_p2" type="password" autocomplete="new-password" placeholder="Ponovite lozinku" required>${msg}<button class="btn gold" type="submit">Registruj se</button></form>`;
+    return `<div class="login">${C.bar()}<div class="brand"><img src="${LOGO}" alt="Zlatibor Property Management" class="lg-logo"><div class="t">RENT PRO <span>7</span></div><div class="s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="q">Vaša nekretnina. Naša briga.</div></div>
+      <div class="rc lg-card">${ekran === 'lozinka' ? '<h3>Nova lozinka</h3>' : tabs}${telo}</div>
+      <p class="sm lg-note">Vlasnici i zaposleni se registruju samo na poziv agencije. Svaki korisnik vidi samo podatke za koje ima pravo.</p></div>`;
+  }
+  C.ekran = e => { ekran = e; poruka = ''; crtaj(); setTimeout(() => document.querySelector('.lg-card input')?.focus(), 30) };
+  const P = id => (document.getElementById(id)?.value || '').trim();
+  const javi = (m, tip = 'err') => {
+    poruka = m; porukaTip = tip;
+    const vr = {}; document.querySelectorAll('.lg-card input').forEach(i => { vr[i.id] = i.value });   // uneti podaci ostaju posle poruke
+    crtaj();
+    Object.keys(vr).forEach(id => { const i = document.getElementById(id); if (i) i.value = vr[id] });
+  };
+  C.prijava = async () => {
+    if (Date.now() < zakljucanoDo) return javi(`Previše neuspešnih pokušaja. Pokušajte ponovo za ${Math.ceil((zakljucanoDo - Date.now()) / 1000)} s.`);
+    const m = P('lg_m'), p = document.getElementById('lg_p').value;
+    poruka = 'Prijavljujem…'; porukaTip = 'ok';
+    const { data, error } = await sb.auth.signInWithPassword({ email: m, password: p });
+    if (error) { neuspesnePrijave++; if (neuspesnePrijave >= 5) { zakljucanoDo = Date.now() + 60000 * Math.min(5, neuspesnePrijave - 4) } return javi(prevedi(error)) }
+    neuspesnePrijave = 0; ses = data.session; aktivan(); faza = 'ucitavanje'; crtaj();
+    let st; try { st = await pripremi() } catch (e) { faza = 'login'; return javi(prevedi(e)) }
+    faza = st === 'ok' ? 'spremno' : st; ucitano = true; udji();
+  };
+  C.registracija = async inv => {
+    const m = P('lg_m'), p = document.getElementById('lg_p').value, p2 = document.getElementById('lg_p2').value, ime = P('lg_i'), agn = inv ? '' : P('lg_a');
+    if (p.length < 8) return javi('Lozinka mora imati najmanje 8 znakova.');
+    if (p !== p2) return javi('Lozinke se ne poklapaju.');
+    if (!inv && agn.length < 2) return javi('Upišite naziv agencije.');
+    const kod = inv ? P('lg_k').toUpperCase() : '';
+    if (inv && kod.length < 6) return javi('Upišite kod pozivnice iz poruke koju ste dobili od agencije.');
+    const opt = { data: inv ? { ime, kod } : { ime, agencija: agn } };
+    if (location.protocol.startsWith('http')) opt.emailRedirectTo = location.origin + location.pathname;
+    const { data, error } = await sb.auth.signUp({ email: m, password: p, options: opt });
+    if (error) return javi(prevedi(error));
+    if (data.session) { ses = data.session; faza = 'ucitavanje'; crtaj(); let st; try { st = await pripremi() } catch (e) { faza = 'login'; return javi(prevedi(e)) } faza = st === 'ok' ? 'spremno' : st; ucitano = true; return udji() }
+    ekran = 'prijava'; javi(`Poslali smo link za potvrdu na ${m}. Otvorite ga, pa se prijavite. Ako ne vidite poruku, pogledajte i „Spam".`, 'ok');
+  };
+  C.zaboravljena = async () => {
+    const m = P('lg_m');
+    const { error } = await sb.auth.resetPasswordForEmail(m, location.protocol.startsWith('http') ? { redirectTo: location.origin + location.pathname } : {});
+    if (error) return javi(prevedi(error));
+    javi(`Ako nalog postoji, link za novu lozinku je poslat na ${m}.`, 'ok');
+  };
+  function novaLozinka() {
+    oporavak = false;
+    modal('Postavite novu lozinku', `<div class="grid g2"><label class="f">Nova lozinka<input id="nl1" type="password" autocomplete="new-password"></label><label class="f">Ponovite lozinku<input id="nl2" type="password" autocomplete="new-password"></label></div>`, () => {
+      const a = V('nl1'), b = V('nl2'); if (a.length < 8) return 'Lozinka mora imati najmanje 8 znakova.'; if (a !== b) return 'Lozinke se ne poklapaju.';
+      sb.auth.updateUser({ password: a }).then(({ error }) => toast(error ? prevedi(error) : 'Lozinka je promenjena.'));
+    }, { ok: 'Sačuvaj lozinku' });
+  }
+  C.promeniLozinku = novaLozinka;
+  C.logout = async () => {
+    try { await posalji() } catch (e) { }
+    try { if (kanal) sb.removeChannel(kanal) } catch (e) { }
+    try { await sb.auth.signOut() } catch (e) { }
+    try { if (prof) idbDel('rp7c_' + prof.id); sessionStorage.removeItem('rp7_u') } catch (e) { }
+    ses = null; prof = null; ag = null; base.clear(); pend = new Set(); S = prazno();
+    U.role = null; U.userId = null; U.ownerId = null; faza = 'login'; ekran = 'prijava'; poruka = ''; crtaj();
+  };
+
+  /* ---------- pozivnice (vlasnici i zaposleni) ---------- */
+  const linkReg = () => (location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://www.rentpro7.site.rs/');
+  C.pozovi = async (email, ime, uloga, vlasnikId) => {
+    if (!isAdmin()) return toast('Samo administrator agencije šalje pozivnice.');
+    email = String(email || '').trim().toLowerCase();
+    await sb.from('pozivnice').delete().eq('agencija_id', ag.id).ilike('email', email).eq('iskoriscena', false);
+    const { data: pz, error } = await sb.from('pozivnice').insert({ agencija_id: ag.id, email, ime: ime || '', uloga, vlasnik_id: vlasnikId || null, kreirao: prof.id }).select('kod').single();
+    if (error) { toast(navigator.onLine ? prevedi(error) : 'Pozivnica nije sačuvana – nema interneta. Pokušajte ponovo kad se veza vrati.'); return false }
+    const l = linkReg(), txt = `Pozvani ste u RENT PRO 7 (${ag.naziv}). Otvorite ${l} → KRENI → Registracija → „Imam pozivnicu". Upišite email ${email} i kod pozivnice: ${pz.kod}`;
+    setTimeout(() => modal('Pozivnica je sačuvana', `<p>Kod pozivnice: <b style="font-size:20px;letter-spacing:.12em">${esc(pz.kod)}</b></p><p>Pošaljite korisniku ovu poruku (Viber, SMS ili email). Kada se registruje emailom <b>${esc(email)}</b> i ovim kodom, automatski dobija ulogu <b>${esc(ULOGA_TXT[uloga])}</b>${vlasnikId ? ' i pristup svojim apartmanima' : ''}.</p><textarea id="poz_txt" class="inp" rows="4" style="width:100%">${esc(txt)}</textarea><p class="xs muted">Automatsko slanje emaila još nije povezano – poruku šaljete vi.</p>`, () => { }, { ok: 'U redu', extra: `<button class="btn" style="margin-right:auto" onclick="Cloud.kopiraj('poz_txt')">📋 Kopiraj poruku</button>` }), 50);
+    return true;
+  };
+  C.kopiraj = id => { const e = document.getElementById(id); if (!e) return; e.select(); try { navigator.clipboard.writeText(e.value).then(() => toast('Kopirano.')) } catch (x) { document.execCommand('copy'); toast('Kopirano.') } };
+
+  /* ---------- kartice u Podešavanjima ---------- */
+  C.podKartice = () => {
+    if (!isAdmin()) return '';
+    return `<div class="card" id="cz-zap"><h3>👥 Zaposleni i nalozi</h3><div id="cz-zap-b" class="sm muted">Učitavam…</div><div class="row" style="margin-top:10px"><button class="btn pr" onclick="Cloud.noviZaposleni()">＋ Pozovi zaposlenog</button></div><p class="xs muted">Vlasnike pozivate na strani Vlasnici („Pozovi vlasnika" / „Pošalji poziv").</p></div>
+      <div class="card" id="cz-bk"><h3>🛟 Rezervne kopije (backup)</h3><div id="cz-bk-b" class="sm muted">Učitavam…</div>
+        <div class="row" style="margin-top:10px"><button class="btn pr" onclick="Cloud.backup()">Napravi backup sada</button><button class="btn" onclick="Cloud.izvozJson()">⬇ Izvoz JSON</button><button class="btn" onclick="Cloud.izvozCsvDijalog()">⬇ Izvoz CSV (Excel)</button></div>
+        <p class="xs muted">Automatski backup svake noći oko 04:15 (čuva se 7 poslednjih). Povratak uvek prvo napravi sigurnosnu kopiju trenutnog stanja.</p></div>
+      <div class="card" id="cz-uv"><h3>📥 Uvoz podataka</h3><p class="sm">Prenos postojećih podataka u cloud bez dupliranja zapisa.</p>
+        <div class="row"><button class="btn" onclick="Cloud.uvozPregledac()">Iz ovog pregledača (demo verzija)</button><label class="btn">Iz JSON fajla<input type="file" accept=".json,application/json" style="display:none" onchange="Cloud.uvozFajl(this)"></label></div>
+        <p class="xs muted">Uvoz u agenciju koja već ima podatke zahteva potvrdu zamene i pre toga automatski pravi backup.</p></div>
+      <div class="card" id="cz-sis"><h3>🖥 Sistem i hosting</h3><div id="cz-sis-b" class="sm muted">Učitavam…</div></div>
+      ${prof.super_admin ? `<div class="card" id="cz-sup" style="grid-column:1/-1"><h3>👑 Super administrator · agencije</h3><div id="cz-sup-b" class="sm muted">Učitavam…</div></div>` : ''}`;
+  };
+  C.podIntegracije = () => [['Supabase (baza, prijava, zaštita podataka)', 'Povezano', 'ok'], ['Cloudflare Pages (hosting, HTTPS)', 'Povezano', 'ok'], ['Email servis (pozivi, izveštaji)', 'Nije povezan – poruke šaljete ručno', 'off'], ['Mesečni obračun', 'Ručno pokretanje (Finansije)', 'off'], ['Booking / Airbnb', 'Ručni unos', 'off'], ['eTurista', 'Ručna evidencija', 'off'], ['SMART uređaji', 'Nije povezan', 'off']]
+    .map(x => `<div class="li"><span class="sp">${x[0]}</span>${tag(x[1], x[2])}</div>`).join('');
+  C.posleCrtanja = () => {
+    if (!(U.role === 'admin' && U.view === 'podesavanja')) return;
+    if (document.getElementById('cz-zap-b')?.dataset.on) return;
+    ['cz-zap-b', 'cz-bk-b', 'cz-sis-b', 'cz-sup-b'].forEach(i => { const e = document.getElementById(i); if (e) e.dataset.on = '1' });
+    zaposleni(); backupi(); sistem(); if (prof.super_admin) superAg();
+  };
+  async function zaposleni() {
+    const el = document.getElementById('cz-zap-b'); if (!el) return;
+    const [{ data: pr, error }, { data: pz }] = await Promise.all([sb.from('profili').select('*').order('kreirano'), sb.from('pozivnice').select('*').eq('iskoriscena', false).order('kreirano', { ascending: false })]);
+    if (error) { el.innerHTML = `<span class="err">${esc(prevedi(error))}</span>`; return }
+    el.innerHTML = `<div class="tw"><table><thead><tr><th>Ime</th><th>Uloga</th><th>Status</th><th></th></tr></thead><tbody>${(pr || []).map(p => `<tr><td class="sm"><b>${esc(p.ime || '—')}</b><br><span class="xs muted">${esc(p.email)}</span></td><td class="sm">${esc(ULOGA_TXT[p.uloga] || p.uloga)}${p.super_admin ? ' · 👑' : ''}</td><td>${p.aktivan ? tag('Aktivan', 'ok') : tag('Isključen', 'bad')}</td><td class="r">${p.id === prof.id ? '<span class="xs muted">vi</span>' : `<button class="btn sm" onclick="Cloud.izmeniNalog('${p.id}')">Izmeni</button>`}</td></tr>`).join('')}</tbody></table></div>
+      ${(pz || []).length ? `<h3 style="margin-top:12px;font-size:14px">Pozivnice na čekanju</h3>${pz.map(z => `<div class="li sm"><span class="sp">${esc(z.ime || '')} · ${esc(z.email)} · ${esc(ULOGA_TXT[z.uloga])} · kod <b>${esc(z.kod || '')}</b></span><button class="btn sm dan" onclick="Cloud.ponistiPoziv('${z.id}')">Poništi</button></div>`).join('')}` : ''}`;
+    C._profili = pr || [];
+  }
+  C.noviZaposleni = () => modal('Pozovi zaposlenog', `<div class="grid g2"><label class="f">Ime i prezime<input id="nz_i"></label><label class="f">Email<input id="nz_m" type="email"></label><label class="f">Uloga<select id="nz_u"><option value="ciscenje">Clean servis</option><option value="recepcija">Recepcija / operativa</option><option value="admin">Administrator agencije</option></select></label></div><p class="xs muted">Clean servis vidi samo dodeljene naloge, bez finansija. Recepcija vidi dolaske, odlaske, ključeve i probleme.</p>`, () => {
+    const i = V('nz_i').trim(), m = V('nz_m').trim(); if (i.length < 2) return 'Unesite ime i prezime.'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return 'Unesite ispravan email.';
+    C.pozovi(m, i, V('nz_u')).then(ok => { if (ok) { const e = document.getElementById('cz-zap-b'); if (e) zaposleni() } });
+  }, { ok: 'Sačuvaj pozivnicu' });
+  C.izmeniNalog = id => {
+    const p = (C._profili || []).find(x => x.id === id); if (!p) return;
+    modal(`Nalog · ${p.ime || p.email}`, `<p class="sm">${esc(p.email)}</p><div class="grid g2"><label class="f">Ime i prezime<input id="in_i" value="${esc(p.ime || '')}"></label><label class="f">Uloga<select id="in_u">${['admin', 'ciscenje', 'recepcija', 'vlasnik'].map(u => `<option value="${u}" ${p.uloga === u ? 'selected' : ''}>${ULOGA_TXT[u]}</option>`).join('')}</select></label></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="in_a" ${p.aktivan ? 'checked' : ''}><span class="sp">Nalog je aktivan (isključen korisnik ne može da uđe)</span></label>`, () => {
+      const u = V('in_u'); if (u === 'vlasnik' && !p.vlasnik_id) return 'Ulogu vlasnika dobija se preko pozivnice sa strane Vlasnici (da bi nalog bio povezan sa apartmanima).';
+      sb.from('profili').update({ ime: V('in_i').trim(), uloga: u, aktivan: document.getElementById('in_a').checked }).eq('id', id).then(({ error }) => { toast(error ? prevedi(error) : 'Nalog je sačuvan.'); log('Nalog korisnika izmenjen', `${p.email} · ${ULOGA_TXT[u]}`); save(false); zaposleni() });
+    }, { ok: 'Sačuvaj' });
+  };
+  C.ponistiPoziv = id => modal('Poništi pozivnicu', '<p>Pozivnica više neće važiti.</p>', () => { sb.from('pozivnice').delete().eq('id', id).then(({ error }) => { toast(error ? prevedi(error) : 'Pozivnica poništena.'); zaposleni() }) }, { ok: 'Poništi' });
+
+  async function backupi() {
+    const el = document.getElementById('cz-bk-b'); if (!el) return;
+    const { data, error } = await sb.from('backupi').select('id,napravljeno,napravio,vrsta,opis,broj_zapisa,velicina').order('napravljeno', { ascending: false }).limit(12);
+    if (error) { el.innerHTML = `<span class="err">${esc(prevedi(error))}</span>`; return }
+    const VR = { rucni: 'Ručni', automatski: 'Automatski', pre_vracanja: 'Sigurnosni', uvoz: 'Uvoz' };
+    el.innerHTML = (data || []).length ? `<p class="sm">Poslednji uspešan backup: <b>${vreme(data[0].napravljeno)}</b></p><div class="tw" style="max-height:260px"><table><tbody>${data.map(b => `<tr><td class="xs nw">${vreme(b.napravljeno)}</td><td class="xs">${VR[b.vrsta] || b.vrsta}<br><span class="muted">${esc(b.opis || '')}</span></td><td class="xs r">${b.broj_zapisa} zap.<br>${MB(b.velicina)}</td><td class="r nw"><button class="btn sm" onclick="Cloud.proveriBackup(${b.id})">Proveri</button> <button class="btn sm" onclick="Cloud.preuzmiBackup(${b.id})">⬇</button> <button class="btn sm dan" onclick="Cloud.vratiBackup(${b.id})">Vrati</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="sm">Još nema rezervnih kopija.</p>';
+  }
+  C.backup = async () => {
+    await posalji();
+    const { data, error } = await sb.rpc('napravi_backup', { opis: 'Ručni backup' });
+    if (error) return toast(prevedi(error));
+    toast(`Backup napravljen: ${data.broj_zapisa} zapisa.`); log('Backup napravljen', `${data.broj_zapisa} zapisa`); save(false); backupi(); sistem();
+  };
+  C.proveriBackup = async id => {
+    const { data, error } = await sb.rpc('proveri_backup', { bid: id });
+    if (error) return toast(prevedi(error));
+    modal('Provera rezervne kopije', `<p>${data.ispravan ? '✅ Kopija je ispravna – kontrolni zbir se poklapa.' : '❌ Kopija NIJE ispravna.'}</p><p class="sm">Zapisa: <b>${data.broj_zapisa}</b></p><div class="sm">${Object.entries(data.vrste || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(' · ')}</div>`, () => { }, { ok: 'U redu' });
+  };
+  C.preuzmiBackup = async id => {
+    const { data, error } = await sb.from('backupi').select('*').eq('id', id).single();
+    if (error) return toast(prevedi(error));
+    preuzmi(`RENT_PRO_7_backup_${data.napravljeno.slice(0, 10)}_${id}.json`, JSON.stringify({ format: 'rp7-backup', verzija: VERZIJA, agencija: ag.naziv, napravljeno: data.napravljeno, kontrola: data.kontrola, zapisi: data.podaci }, null, 1), 'application/json');
+  };
+  C.vratiBackup = id => modal('Povratak podataka iz backupa', `<p><b>Pažnja:</b> svi trenutni podaci agencije biće zamenjeni sadržajem ove rezervne kopije. Pre toga se automatski pravi sigurnosna kopija trenutnog stanja.</p><label class="f">Za potvrdu upišite VRATI<input id="vb_p" autocomplete="off"></label>`, () => {
+    if (V('vb_p').trim() !== 'VRATI') return 'Upišite VRATI velikim slovima.';
+    sb.rpc('vrati_backup', { bid: id, potvrda: 'VRATI' }).then(async ({ data, error }) => {
+      if (error) return toast(prevedi(error));
+      toast(`Vraćeno ${data.vraceno} zapisa. Sigurnosna kopija #${data.sigurnosna_kopija} je napravljena.`);
+      await osvezi();
+    });
+  }, { ok: 'Vrati podatke' });
+  async function osvezi() { const st = await ucitajSve(); if (st !== 'ok') { faza = st; crtaj(); return } postaviUlogu(); prijaviUzivo(); razlike(); traka(); render() }
+  C.osvezi = osvezi;
+
+  function preuzmi(ime, sadrzaj, tip) {
+    const b = new Blob([sadrzaj], { type: tip }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = ime; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
+  }
+  C.izvozJson = () => {
+    const z = [...zapisi().values()].map(r => ({ vrsta: r.vrsta, id: r.id, apt_id: r.apt_id, owner_id: r.owner_id, podaci: JSON.parse(ser(r.podaci)) }));
+    preuzmi(`RENT_PRO_7_izvoz_${todayISO()}.json`, JSON.stringify({ format: 'rp7-backup', verzija: VERZIJA, agencija: ag.naziv, napravljeno: new Date().toISOString(), zapisi: z }, null, 1), 'application/json');
+    log('Izvoz podataka (JSON)', `${z.length} zapisa`); save(false);
+  };
+  const CSV = {
+    apts: ['Apartmani', a => ({ Sifra: a.code, Objekat: a.building, m2: a.m2, Kapacitet: a.cap, Vlasnik: O(a.ownerId)?.name || '', Status: a.status })],
+    owners: ['Vlasnici', o => ({ Ime: o.name, Email: o.email, Telefon: o.phone, Racun: o.bank?.acct || '', Banka: o.bank?.bank || '', Aktivan: o.active ? 'da' : 'ne' })],
+    bookings: ['Rezervacije', b => ({ Sifra: b.code, Apartman: A(b.aptId)?.code || '', Dolazak: b.from, Odlazak: b.to, Kanal: b.channel, Gost: b.guestName, Gostiju: b.guests, Cena_EUR: (b.price / 100).toFixed(2), Provizija_platforme_EUR: ((b.platformFee || 0) / 100).toFixed(2), Placeno_EUR: ((b.paid || 0) / 100).toFixed(2), Status: b.status, Tip: b.type })],
+    expenses: ['Troskovi', e => ({ Datum: e.date, Apartman: A(e.aptId)?.code || '', Opis: e.desc, Iznos_EUR: (e.amount / 100).toFixed(2), Racun: e.receipt ? 'da' : 'ne', Status: e.status, Izvor: e.source })],
+    statements: ['Obracuni', s => ({ Broj: s.no, Period: s.period, Apartman: A(s.aptId)?.code || '', Vlasnik: O(s.ownerId)?.name || '', Status: s.status, Za_isplatu_EUR: (s.snap.payable / 100).toFixed(2), Prihod_EUR: ((s.snap.gross + (s.snap.direct || 0)) / 100).toFixed(2), Naknada_agencije_EUR: (s.snap.agency / 100).toFixed(2) })],
+    payouts: ['Isplate', p => ({ Datum: p.date, Obracun: S.statements.find(s => s.id === p.stmtId)?.no || '', Iznos_EUR: (p.amount / 100).toFixed(2), Isplatio: p.by })],
+    wos: ['Radni_nalozi', w => ({ Datum: w.date, Vreme: w.time, Apartman: A(w.aptId)?.code || '', Vrsta: w.type, Status: w.status, Izvrsilac: S.users.find(u => u.id === w.workerId)?.name || '', Cena_EUR: ((w.price || 0) / 100).toFixed(2) })]
+  };
+  C.izvozCsvDijalog = () => modal('Izvoz tabele (CSV za Excel)', `<label class="f">Tabela<select id="cv_t">${Object.entries(CSV).map(([k, v]) => `<option value="${k}">${v[0].replace('_', ' ')}</option>`).join('')}</select></label><p class="xs muted">Fajl se otvara u Excelu (razdvojeno tačka-zarezom, srpska slova).</p>`, () => { izvozCsv(V('cv_t')) }, { ok: 'Preuzmi' });
+  function izvozCsv(v) {
+    const [ime, f] = CSV[v], rows = (S[v] || []).map(f); if (!rows.length) { toast('Tabela je prazna.'); return }
+    const kol = Object.keys(rows[0]), q = x => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s };
+    preuzmi(`RENT_PRO_7_${ime}_${todayISO()}.csv`, '\ufeff' + [kol.join(';'), ...rows.map(r => kol.map(k => q(r[k])).join(';'))].join('\r\n'), 'text/csv;charset=utf-8');
+    log('Izvoz tabele (CSV)', ime); save(false);
+  }
+
+  async function uveziS(novo, opis) {
+    const staro = S; S = novo; dopuni(); poredaj();
+    const z = [...zapisi().values()];      // sinhrono – S je odmah vraćen
+    S = staro;
+    toast('Pripremam uvoz…');
+    try { await posaljiSlike(z.map(r => ({ r, j: '' }))) } catch (e) { return toast('Fotografije nisu poslate: ' + prevedi(e)) }
+    const lista = z.map(r => ({ vrsta: r.vrsta, id: r.id, apt_id: r.apt_id, owner_id: r.owner_id, podaci: JSON.parse(ser(r.podaci)) }));
+    await uveziZapise(lista, opis);
+  }
+  async function uveziZapise(lista, opis) {
+    let { data, error } = await sb.rpc('uvezi_podatke', { zapisi_: lista, zameni: false });
+    if (error && /VEC_POSTOJE/.test(error.message)) {
+      modal('Agencija već ima podatke', `<p>${esc(prevedi(error))}</p><p>Uvoz će <b>zameniti</b> sve postojeće podatke. Pre toga se automatski pravi backup trenutnog stanja.</p><label class="f">Za potvrdu upišite ZAMENI<input id="uz_p" autocomplete="off"></label>`, () => {
+        if (V('uz_p').trim() !== 'ZAMENI') return 'Upišite ZAMENI velikim slovima.';
+        sb.rpc('uvezi_podatke', { zapisi_: lista, zameni: true }).then(async r => { if (r.error) return toast(prevedi(r.error)); toast(`Uvezeno ${r.data.uvezeno} zapisa (${opis}).`); await osvezi() });
+      }, { ok: 'Zameni podatke' });
+      return;
+    }
+    if (error) return toast(prevedi(error));
+    toast(`Uvezeno ${data.uvezeno} zapisa (${opis}).`); await osvezi();
+  }
+  C.uvozPregledac = () => {
+    let d = null; try { d = JSON.parse(localStorage.getItem('rentpro7_demo_v1') || 'null') } catch (e) { }
+    if (!d || !Array.isArray(d.apts)) return toast('U ovom pregledaču nema podataka demo verzije (otvorite cloud verziju u istom pregledaču u kom ste koristili demo).');
+    modal('Uvoz iz pregledača', `<p>Pronađeni podaci demo verzije: <b>${d.apts.length}</b> apartmana, <b>${(d.owners || []).length}</b> vlasnika, <b>${(d.bookings || []).length}</b> rezervacija.</p><p class="sm muted">Podaci se prenose bez izmena (isti obračuni, isti brojevi). Postojeći zapisi se ne dupliraju.</p>`, () => { uveziS(d, 'iz pregledača') }, { ok: 'Uvezi' });
+  };
+  C.uvozFajl = inp => {
+    const f = inp.files[0]; inp.value = ''; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try { d = JSON.parse(r.result) } catch (e) { return toast('Fajl nije ispravan JSON.') }
+      if (d && d.format === 'rp7-backup' && Array.isArray(d.zapisi)) modal('Uvoz iz backup fajla', `<p>${esc(d.agencija || '')} · ${esc(String(d.napravljeno || '').slice(0, 16).replace('T', ' '))} · <b>${d.zapisi.length}</b> zapisa</p>`, () => { uveziZapise(d.zapisi, 'iz fajla') }, { ok: 'Uvezi' });
+      else if (d && Array.isArray(d.apts)) modal('Uvoz demo podataka iz fajla', `<p><b>${d.apts.length}</b> apartmana, <b>${(d.owners || []).length}</b> vlasnika.</p>`, () => { uveziS(d, 'iz fajla') }, { ok: 'Uvezi' });
+      else toast('Fajl nije prepoznat kao RENT PRO 7 podaci.');
+    };
+    r.readAsText(f);
+  };
+  C.uvozDemo = () => modal('Demo podaci za probu', `<p>Učitava 30 izmišljenih apartmana i 24 vlasnika iz demo verzije, da biste probali sve funkcije.</p><p class="sm"><b>Ne koristite za prave podatke</b> – kasnije ih zamenite pravim uvozom ili povratkom backupa.</p>`, () => {
+    const staro = S, su = U.role, uid = U.userId; let d;
+    try { S = null; seed(); S.notifs = S.notifs || []; S.etg = {}; S.prep = {}; S.etAcc = {}; S.acc = {}; seedAcc(); zpSeed(); d = S }
+    catch (e) { toast('Demo podaci nisu napravljeni: ' + e.message); return }
+    finally { S = staro; U.role = su; U.userId = uid }
+    d.audit = [{ ts: nowStamp(), user: userName(), role: 'admin', action: 'Demo podaci učitani', detail: '30 apartmana, 24 vlasnika. Brojevi su izmišljeni.' }];
+    uveziS(d, 'demo podaci');
+  }, { ok: 'Učitaj demo podatke' });
+
+  async function sistem() {
+    const el = document.getElementById('cz-sis-b'); if (!el) return;
+    const { data: d, error } = await sb.rpc('sistem_info');
+    if (error) { el.innerHTML = `<span class="err">${esc(prevedi(error))}</span>`; return }
+    const proc = (x, max) => Math.round(x / max * 1000) / 10;
+    const red = (lbl, x, max, opis) => { const p = proc(x, max), c = p >= 95 ? 'bad' : p >= 85 ? 'warn' : p >= 70 ? 'warn' : 'ok'; return `<div class="li sm"><span class="sp">${lbl}<br><span class="xs muted">${opis}</span></span><span class="r"><b>${MB(x)}</b> / ${MB(max)}<br>${tag(String(p).replace('.', ',') + '%', c)}${p >= 70 ? ` <span class="xs" style="color:var(--red)">${p >= 95 ? 'kritično – pređite na plaćeni paket' : p >= 85 ? 'blizu limita' : 'pratite rast'}</span>` : ''}</span></div>` };
+    el.innerHTML = `${red('Baza podataka (ceo projekat)', d.baza_ukupno_bajta, LIMIT.baza, `vaši zapisi ${MB(d.agencija_zapisi_bajta)} · rezervne kopije ${MB(d.backupi_bajta)}`)}
+      ${red('Prostor za fotografije i dokumente', d.fotografije_ukupno_bajta, LIMIT.fajlovi, `${d.fotografija} fajlova vaše agencije · ${MB(d.fotografije_bajta)}`)}
+      <div class="li sm"><span class="sp">Aktivnih korisnika agencije</span><b>${d.korisnika_aktivnih}</b><span class="xs muted">&nbsp;· prijavljenih u 30 dana: ${d.prijava_30_dana}</span></div>
+      <div class="li sm"><span class="sp">Apartmana · rezervacija · ukupno zapisa</span><b>${d.apartmana} · ${d.rezervacija} · ${d.zapisa}</b></div>
+      <div class="li sm"><span class="sp">Sinhronizacija</span><span>${online ? tag('ONLINE', 'ok') : tag('OFFLINE', 'bad')} ${rtOk ? tag('uživo', 'ok') : tag('uživo: ne', 'off')} · ${pend.size} na čekanju · poslednja ${poslednjaSinh ? vreme(poslednjaSinh) : '—'}</span></div>
+      <div class="li sm"><span class="sp">Poslednji backup · automatski</span><span>${vreme(d.poslednji_backup)} · ${vreme(d.poslednji_auto_backup)}</span></div>
+      <div class="li sm"><span class="sp">Broj serverskih zahteva</span><span class="xs">nije dostupan preko besplatnog API-ja · <a href="https://supabase.com/dashboard/project/vuwnbdsyagtmtnduzjgp/reports/api-overview" target="_blank" rel="noopener">Supabase panel</a> · <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare panel</a></span></div>
+      <div class="li sm"><span class="sp">Paket agencije</span>${tag(d.agencija.paket, 'info')}</div>
+      <p class="xs muted">Besplatni limiti (Supabase Free): baza 500 MB, fajlovi 1 GB, 50.000 aktivnih korisnika mesečno, 5 GB prenosa. Upozorenja na 70%, 85% i 95%. Verzija aplikacije ${VERZIJA}.</p>`;
+  }
+  async function superAg() {
+    const el = document.getElementById('cz-sup-b'); if (!el) return;
+    const { data, error } = await sb.rpc('super_agencije');
+    if (error) { el.innerHTML = `<span class="err">${esc(prevedi(error))}</span>`; return }
+    C._ag = data;
+    el.innerHTML = `<div class="tw"><table><thead><tr><th>Agencija</th><th>Korisnika</th><th>Apartmana</th><th>Rezervacija</th><th>Poslednja prijava</th><th>Paket</th><th>Status</th><th></th></tr></thead><tbody>${data.map(a => `<tr><td class="sm"><b>${esc(a.naziv)}</b><br><span class="xs muted">${esc(a.email || '')}</span></td><td class="sm">${a.korisnika}</td><td class="sm">${a.apartmana}</td><td class="sm">${a.rezervacija}</td><td class="xs">${vreme(a.poslednja_prijava)}</td><td class="sm">${esc(a.paket)}</td><td>${a.aktivna ? tag('Aktivna', 'ok') : tag('Isključena', 'bad')}</td><td class="r"><button class="btn sm" onclick="Cloud.superIzmeni('${a.id}')">Izmeni</button></td></tr>`).join('')}</tbody></table></div><p class="xs muted">Pretplate i naplata nisu aktivirane – paket je samo oznaka za buduće licence.</p>`;
+  }
+  C.superIzmeni = id => {
+    const a = (C._ag || []).find(x => x.id === id); if (!a) return;
+    modal(`Agencija · ${a.naziv}`, `<label class="f">Paket licence<select id="sa_p">${['DEMO', 'BASIC', 'PROFESSIONAL', 'BUSINESS', 'ENTERPRISE'].map(p => `<option ${p === a.paket ? 'selected' : ''}>${p}</option>`).join('')}</select></label><label class="chk" style="margin-top:10px"><input type="checkbox" id="sa_a" ${a.aktivna ? 'checked' : ''}><span class="sp">Agencija je aktivna (isključena agencija ne može da se prijavi)</span></label>`, () => {
+      sb.rpc('super_postavi_agenciju', { aid: id, aktivna_: document.getElementById('sa_a').checked, paket_: V('sa_p') }).then(({ error }) => { toast(error ? prevedi(error) : 'Sačuvano.'); superAg() });
+    }, { ok: 'Sačuvaj' });
+  };
+
+  /* ---------- test pristup ---------- */
+  C._stanje = () => ({ faza, online, pend: pend.size, base: base.size, rtOk, greska, prof });
+  C._posalji = posalji;
+})();

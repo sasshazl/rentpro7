@@ -1,26 +1,18 @@
-# RENT PRO 7
+# RENT PRO 7 CLOUD v1.0 · Zlatibor Property Management
 
-Aplikacija za upravljanje apartmanima – Zlatibor Property Management.
-React + Vite + Supabase.
+Upravljanje apartmanima: vlasnici, apartmani, ugovori (Clean & Host / Rent / Full Management), kalendar, rezervacije, clean servis, recepcija, zapisnici, eTurista evidencija, mesečni obračuni i izveštaji vlasnicima.
 
-## Pokretanje
-```
-npm install
-npm run dev        # razvoj
-npm run build      # gotov sajt u folderu dist/
-SINGLE=1 npm run build   # jedan HTML fajl u dist-single/
-```
+- **Adresa:** https://www.rentpro7.site.rs (i https://rentpro7.pages.dev)
+- **Hosting:** Cloudflare Pages (besplatno) · **Baza, prijava, fotografije:** Supabase (besplatno)
+- Poslovna logika, obračuni i izgled su **isti kao u DEMO v1.0** (`tests/original/RENT_PRO_7_demonew.html`, rezervna kopija originala).
 
-## Faze
-- [x] Faza 1 – prijava, registracija agencije, uloge (admin / vlasnik / osoblje), pozivnice, podaci agencije, moj profil
-- [ ] Faza 2 – apartmani (m², Full Management 35% / Clean & Host)
-- [ ] Faza 3 – rezervacije i gosti
-- [ ] Faza 4 – smene i čišćenje
-- [ ] Faza 5 – izveštaji vlasnicima i PDF
-- [ ] Faza 6 – eTurista za vlasnike
-- [ ] Faza 7 – PWA instalacija sa sajta
+## Struktura
+| Folder | Sadržaj |
+|---|---|
+| `public/` | aplikacija spremna za objavljivanje (index.html, app.js, cloud.js, PWA manifest, service worker, ikonice) |
+| `supabase/migrations/` | SQL struktura baze i migracije 001–005 |
+| `tests/` | automatski testovi (`npm test`) + rezultat SQL testa |
+| `docs/` | uputstva na srpskom, izveštaj o testiranju, troškovi |
+| `scripts/` | Windows skripte 01–05 |
 
-## Baza
-Supabase projekat `vuwnbdsyagtmtnduzjgp`. Tabele: `agencije`, `profili`, `pozivnice`.
-Svaka agencija vidi samo svoje podatke (RLS). Novi korisnik bez pozivnice otvara agenciju kao admin;
-korisnik sa pozivnicom ulazi u agenciju sa ulogom iz pozivnice.
+Uputstva: `docs/01_UPUTSTVO_INSTALACIJA.md` · `docs/02_UPUTSTVO_DOMEN.md` · `docs/03_UPUTSTVO_AZURIRANJE.md` · `docs/04_TROSKOVI_I_KAPACITET.md` · `docs/05_ARHITEKTURA.md` · `docs/06_IZVESTAJ_TESTIRANJA.md`
