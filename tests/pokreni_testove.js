@@ -9,6 +9,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
 const pokreni = t => new Promise(ok => { console.log('\n=== ' + t + ' ==='); spawn(process.execPath, [path.join(__dirname, t)], { stdio: 'inherit' }).on('exit', k => ok(k)) });
 srv.listen(8090, async () => {
   let greske = 0;
-  for (const t of ['t1_admin.js', 't2_uloge.js', 't3_obracuni.js', 't4_prazna_agencija.js', 't5_cene_kalendar.js', 't6_obavestenja.js']) if (await pokreni(t)) greske++;
+  const lista = process.argv.slice(2).length ? process.argv.slice(2) : ['t1_admin.js', 't2_uloge.js', 't3_obracuni.js', 't4_prazna_agencija.js', 't5_cene_kalendar.js', 't6_obavestenja.js'];
+  for (const t of lista) if (await pokreni(t)) greske++;
   srv.close(); console.log(greske ? `\n${greske} test fajl(ova) NIJE prošlo.` : '\nSvi testovi su prošli.'); process.exit(greske ? 1 : 0);
 });

@@ -412,7 +412,7 @@ function avPregled(){
  <div class="grid sec" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
  <div class="card"><h3>Zadaci koji zahtevaju pažnju (${att.length})</h3>${att.length?att.slice(0,14).map(i=>`<div class="li" style="cursor:pointer" onclick="${i[2]}"><span class="tag ${i[0]}">●</span><span class="sp">${esc(i[1])}</span><span class="muted">›</span></div>`).join(''):'<p class="muted">Nema otvorenih zadataka.</p>'}${att.length>14?`<p class="muted sm">+ još ${att.length-14}</p>`:''}</div>
  <div class="card"><h3>Brze radnje</h3><div class="grid">
-  <button class="btn pr" onclick="editBooking()">＋ Nova rezervacija</button><button class="btn" onclick="newManualWO()">＋ Ručni radni nalog</button><button class="btn" onclick="jobDialog()">▶ Mesečni obračun (Cron)</button><button class="btn" onclick="go('finansije')">💶 Obračuni i isplate</button></div>
+  <button class="btn pr" onclick="editBooking()">＋ Nova rezervacija</button><button class="btn" onclick="newManualWO()">＋ Ručni radni nalog</button><button class="btn" onclick="jobDialog()">▶ Mesečni obračun (Cron)</button><button class="btn" onclick="go('finansije')">💵 Obračuni i isplate</button></div>
   <p class="xs muted" style="margin-top:12px">Automatski: priprema posle ponoći 1. u mesecu, slanje u 08:00 po vremenu Europe/Belgrade. Za sada se pokreće ručno.</p></div></div>`;
 }
 
@@ -421,7 +421,7 @@ function avKalendar(){return `<div class="card"><h3>Kalendar zauzetosti</h3><p c
 /* ---------- Kalendar preko celog ekrana (admin) ---------- */
 function closeBigCal(){U.view='pregled';render()}
 function bigCalMonth(n){U.calMonth=n===0?perOf(todayISO()):perAdd(U.calMonth||perOf(todayISO()),n);U.calScroll=1;render()}
-function bigCalClick(e,aptId){if(e.target.closest('.bb'))return;const W=+e.currentTarget.dataset.w,st=e.currentTarget.dataset.start,x=e.clientX-e.currentTarget.getBoundingClientRect().left,i=Math.max(0,Math.floor(x/W));calNew(aptId,addD(st,i))}
+function bigCalClick(e,aptId){if(e.target.closest('.bb'))return;const W=+e.currentTarget.dataset.w,st=e.currentTarget.dataset.start,x=e.clientX-e.currentTarget.getBoundingClientRect().left,i=Math.max(0,Math.floor(x/W));danMeni(aptId,addD(st,i))}
 function vBigCal(){
  const T=todayISO();if(!U.calMonth)U.calMonth=perOf(T);const per=U.calMonth,start=perStart(per),end=perEnd(per),n=diffD(start,end);
  const W=innerWidth<700?46:58,L=innerWidth<700?96:160,fb=U.calB||'',fs=U.calS||'';
@@ -434,7 +434,7 @@ function vBigCal(){
  const row=a=>{const k=aptStatus(a.id),bs=S.bookings.filter(b=>b.aptId===a.id&&(ACTIVE.includes(b.status)||b.status==='upit')&&b.from<end&&b.to>start&&(!fs||b.status===fs||(fs==='vlasnik'&&b.type==='vlasnik')));
   const bars=bs.map(b=>{const si=diffD(start,b.from),ei=diffD(start,b.to),l=si<0?0:(si+.5)*W,r=ei>=n?n*W:(ei+.5)*W,w=r-l,ps=payState(b),nm=b.type==='gost'?b.guestName:b.type==='vlasnik'?'Vlasnik':'Održavanje';
    const cls=(b.type==='vlasnik'?'own':b.type==='odrzavanje'?'mnt':b.status==='upit'?'upit':'ch-'+chKl(b.channel))+(ps?' p-'+ps.k:'')+(si<0?' cl':'')+(ei>=n?' cr':'');
-   return `<div class="bb ${cls}" style="left:${l.toFixed(1)}px;width:${(w-3).toFixed(1)}px" onclick="editBooking('${b.id}')" title="${esc(b.code+' · '+nm+' · ulazak '+fd(b.from)+' 14:00 → izlazak '+fd(b.to)+' 10:00'+(ps?' · '+ps.l:''))}">${w>64?`<b>${esc(nm)}</b>${b.type==='gost'&&w>110?`<span>${b.guests} · ${esc(b.channel==='Vlasnik šalje'?'vaš gost':b.channel)}</span>`:''}`:`<b>${esc(nm.slice(0,1))}</b>`}</div>`}).join('');
+   return `<div class="bb ${cls}" style="left:${l.toFixed(1)}px;width:${(w-3).toFixed(1)}px" onclick="editBooking('${b.id}')" title="${esc(b.code+' · '+nm+' · ulazak '+fd(b.from)+' 14:00 → izlazak '+fd(b.to)+' 10:00'+(ps?' · '+ps.l:''))}">${w>64?`<b>${esc(nm)}</b>${b.type==='gost'&&w>(innerWidth<700?170:110)?`<span>${b.guests} · ${esc(b.channel==='Vlasnik šalje'?'vaš gost':b.channel)}</span>`:''}`:`<b>${esc(nm.slice(0,1))}</b>`}</div>`}).join('');
   const zauzeto=new Set();bs.filter(b=>b.status!=='upit').forEach(b=>{for(let d=b.from;d<b.to;d=addD(d,1))zauzeto.add(d)});
   const cene=days.map((d,i)=>{const c=cenaDan(a.id,d);const pol=i>0&&zauzeto.has(days[i-1]);return c!=null&&!zauzeto.has(d)&&d>=T?`<em class="bpr${pol?' pol':''}" style="left:${i*W+(pol?W/2:0)}px;width:${pol?W/2:W}px">${cenaKr(c).replace(' €','')}<small>€</small></em>`:''}).join('');
   return `<div class="bcr"><div class="bcl" style="width:${L}px;--c:${bcol(a.building)}" onclick="openFC('${a.id}')" title="${esc(a.building)} · ${AST[k][0]} – otvori kalendar apartmana"><i style="background:${AST[k][2]}"></i><b>${a.code}</b><small>${a.m2} m²</small></div>
@@ -447,10 +447,10 @@ function vBigCal(){
  <div class="bcbar"><div class="kcs"><div class="kc" style="--k:#21866B"><b>${occT}/${S.apts.length}</b><span>zauzeto večeras</span></div><div class="kc" style="--k:#2f6fb0"><b>${arr}</b><span>dolazaka danas</span></div><div class="kc" style="--k:#d9822b"><b>${dep}</b><span>odlazaka danas</span></div><div class="kc" style="--k:#8a6a1f"><b>${S.apts.length-occT}</b><span>slobodno večeras</span></div><div class="kc" style="--k:#123D32"><b>${mOcc}%</b><span>popunjenost meseca</span></div></div>
   <span class="sp"></span><select class="inp" onchange="U.calB=this.value;render()"><option value="">Svi objekti</option>${order.filter(b=>S.apts.some(a=>a.building===b)).map(b=>`<option ${b===fb?'selected':''}>${esc(b)}</option>`).join('')}</select>
   <select class="inp" onchange="U.calS=this.value;render()"><option value="">Svi statusi</option>${['upit','potvrdjena','prijavljen','odjavljen'].map(x=>`<option value="${x}" ${x===fs?'selected':''}>${BST[x][0]}</option>`).join('')}<option value="vlasnik" ${fs==='vlasnik'?'selected':''}>Boravak vlasnika</option></select>
-  <button class="btn" onclick="editCene(null,todayISO(),addD(todayISO(),30))" title="Cene po noći">💶<span class="hm"> Cene</span></button><button class="btn pr" onclick="editBooking()" title="Nova rezervacija">＋<span class="hm"> Rezervacija</span></button></div>
+  <button class="btn" onclick="editCene(null,todayISO(),addD(todayISO(),30))" title="Cene po noći">💵<span class="hm"> Cene</span></button><button class="btn pr" onclick="editBooking()" title="Nova rezervacija">＋<span class="hm"> Rezervacija</span></button></div>
  <div class="chlg"><span><i class="ch-booking"></i>Booking</span><span><i class="ch-airbnb"></i>Airbnb</span><span><i class="ch-direkt"></i>Direktno</span><span><i class="ch-vlasnik"></i>Gost vlasnika</span><span><i class="own"></i>Boravak vlasnika</span><span><i class="mnt"></i>Održavanje</span><span><b class="bprl">85€</b> cena po noći (slobodno)</span></div>
  <div class="bcs" id="bcs" style="--L:${L}px">${head}${body}${ti>=0?`<div class="bcnow" style="left:${L+(ti+.5)*W}px;height:${48+blds.length*31+S.apts.filter(a=>blds.includes(a.building)).length*47}px"></div>`:''}</div>
- <details class="bclg"><summary>Legenda</summary><span><i class="g"></i>Gost</span><span><i class="o"></i>Vlasnik</span><span><i class="m"></i>Održavanje</span><span><i class="u"></i>Upit</span><span class="sep">Ivica trake = plaćanje:</span><span><i class="pk" style="background:#5ee0a8"></i>plaćeno</span><span><i class="pk" style="background:#ffc94d"></i>delimično</span><span><i class="pk" style="background:#ff6b5e"></i>nije plaćeno</span><span><i class="pk" style="background:#8ec5ff"></i>platforma</span><span class="sep">Tačka uz apartman = trenutni status · traka počinje u 14:00 (ulazak), završava u 10:00 (izlazak) · klik na prazno = nova rezervacija</span></details>
+ <details class="bclg"><summary>Legenda</summary><span><i class="g"></i>Gost</span><span><i class="o"></i>Vlasnik</span><span><i class="m"></i>Održavanje</span><span><i class="u"></i>Upit</span><span class="sep">Ivica trake = plaćanje:</span><span><i class="pk" style="background:#5ee0a8"></i>plaćeno</span><span><i class="pk" style="background:#ffc94d"></i>delimično</span><span><i class="pk" style="background:#ff6b5e"></i>nije plaćeno</span><span><i class="pk" style="background:#8ec5ff"></i>platforma</span><span class="sep">Tačka uz apartman = trenutni status · traka počinje u 14:00 (ulazak), završava u 10:00 (izlazak) · klik na dan = meni dana (cena, nova rezervacija, boravak vlasnika)</span></details>
  </div>`;
 }
 /* --- Cene po danu (cena po noći) – čuvaju se uz apartman (acc.cene) --- */
@@ -460,7 +460,7 @@ const cenaKr=c=>{const e=c/100;return (Number.isInteger(e)?String(e):e.toFixed(2
 function editCene(aptId,from,to){
  if(!S.apts.length){toast('Prvo dodajte apartman.');return}
  aptId=aptId||S.apts[0].id;from=from||todayISO();to=to||addD(from,6);const a=A(aptId),blds=[...new Set(S.apts.map(x=>x.building))];
- modal('💶 Cene po noći',`<div class="grid g2"><label class="f">Apartman<select id="ce_a">${blds.map(bn=>`<optgroup label="${esc(bn)}">${S.apts.filter(x=>x.building===bn).map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${x.code} · ${esc(bn)} · ${x.m2} m²</option>`).join('')}</optgroup>`).join('')}</select></label>
+ modal('💵 Cene po noći',`<div class="grid g2"><label class="f">Apartman<select id="ce_a">${blds.map(bn=>`<optgroup label="${esc(bn)}">${S.apts.filter(x=>x.building===bn).map(x=>`<option value="${x.id}" ${x.id===aptId?'selected':''}>${x.code} · ${esc(bn)} · ${x.m2} m²</option>`).join('')}</optgroup>`).join('')}</select></label>
  <label class="f"><span><input type="checkbox" id="ce_sve"> Primeni na sve apartmane u istom objektu</span></label>
  <label class="f">Od (prva noć)<input type="date" id="ce_od" value="${from}"></label><label class="f">Do (poslednja noć, uključeno)<input type="date" id="ce_do" value="${to}"></label>
  <label class="f">Cena po noći (€)<input id="ce_c" inputmode="decimal" placeholder="npr. 85"></label><label class="f">Vikend – petak i subota (€, prazno = ista cena)<input id="ce_v" inputmode="decimal" placeholder="npr. 100"></label></div>
@@ -481,6 +481,31 @@ function bCena(force){const el=document.getElementById('b_price'),h=document.get
  if(!r){h.innerHTML=V('b_from')&&V('b_to')>V('b_from')?'Za ovaj period nisu unete sve cene u kalendaru.':'';return}
  h.innerHTML=`Po cenama iz kalendara: ${r.n} ${r.n===1?'noć':'noći'} = <b>${cenaKr(r.t)}</b> <button type="button" class="btn sm" onclick="bCena(true)">Upiši</button>`;
  if(force||el.dataset.auto==='1'||!toCents(el.value)){el.value=c2in(r.t);el.dataset.auto='1'}}
+/* --- Meni dana u kalendaru: cena (padajući meni + ručni unos) i brze radnje --- */
+const DANI_PUNO=['ponedeljak','utorak','sreda','četvrtak','petak','subota','nedelja'];
+function danMeni(aptId,d){
+ const a=A(aptId);if(!a)return;const c=cenaDan(aptId,d),T=todayISO();
+ const zauz=S.bookings.find(b=>b.aptId===aptId&&(ACTIVE.includes(b.status)||b.status==='upit')&&b.from<=d&&d<b.to);
+ const kor=new Set();Object.values(S.acc||{}).forEach(k=>Object.values((k&&k.cene)||{}).forEach(v=>kor.add(v)));
+ for(let e=30;e<=250;e+=(e<100?5:10))kor.add(e*100);
+ const opc=[...kor].sort((x,y)=>x-y).map(v=>`<option value="${v}" ${v===c?'selected':''}>${cenaKr(v)}</option>`).join('');
+ modal(`${a.code} · ${DANI_PUNO[dow(d)]} ${fd(d)}`,`${d<T?'<p class="xs muted">Ovaj dan je prošao.</p>':''}
+ ${zauz?`<div class="dm-z" onclick="closeM();editBooking('${zauz.id}')"><b>${esc(zauz.code)}</b> ${esc(zauz.type==='gost'?zauz.guestName:zauz.type==='vlasnik'?'Boravak vlasnika':'Održavanje')} · ${fd(zauz.from)}–${fd(zauz.to)} <span>Otvori ›</span></div>`:''}
+ <div class="dm-c"><div class="dm-t">💵 Cena za noć</div><div class="dm-n">${c!=null?cenaKr(c):'<span class="muted">nije uneta</span>'}</div>
+ <div class="grid g2"><label class="f">Izaberi iz menija<select id="dm_s" onchange="if(this.value)document.getElementById('dm_c').value=c2in(+this.value)"><option value="">— izaberi cenu —</option>${opc}</select></label>
+ <label class="f">ili upiši ručno (€)<input id="dm_c" inputmode="decimal" placeholder="npr. 85" value="${c!=null?c2in(c):''}"></label>
+ <label class="f">Važi do (poslednja noć, uključeno)<input type="date" id="dm_do" value="${d}" min="${d}"></label>
+ <label class="dm-chk"><input type="checkbox" id="dm_sve"><span>Ista cena za sve apartmane u objektu <b>${esc(a.building)}</b></span></label></div></div>
+ <div class="dm-a"><button class="btn" onclick="closeM();calNew('${aptId}','${d}')">＋ Rezervacija od ovog dana</button><button class="btn" onclick="closeM();editBooking(null,{aptId:'${aptId}',from:'${d}',to:addD('${d}',2),type:'vlasnik',guests:0,price:0})">🏠 Boravak vlasnika</button><button class="btn" onclick="closeM();editCene('${aptId}','${d}',addD('${d}',6))">💵 Cene za period…</button><button class="btn" onclick="closeM();openFC('${aptId}')">📅 Kalendar apartmana</button></div>`,()=>{
+  const v=toCents(V('dm_c')),dd=V('dm_do')||d;
+  if(isNaN(v)||v<=0)return 'Izaberite cenu iz menija ili je upišite ručno (npr. 85).';if(dd<d)return 'Datum „važi do" ne može biti pre izabranog dana.';if(diffD(d,dd)>730)return 'Najviše 2 godine odjednom.';
+  const cilj=document.getElementById('dm_sve').checked?S.apts.filter(x=>x.building===a.building):[a];let n=0;
+  cilj.forEach(x=>{const k=acc(x.id);k.cene=k.cene||{};for(let q=d;q<=dd;q=addD(q,1)){k.cene[q]=v;n++}});
+  log('Cena po noći promenjena',`${cilj.map(x=>x.code).join(', ')} · ${fd(d)}${dd>d?'–'+fd(dd):''} · ${cenaKr(v)}`);toast(`Cena ${cenaKr(v)} sačuvana (${n} ${n===1?'noć':'noći'}).`);
+ },{ok:'Sačuvaj cenu',extra:c!=null?`<button class="btn dan" style="margin-right:auto" onclick="danObrisi('${aptId}','${d}')">Obriši cenu</button>`:''});
+}
+function danObrisi(aptId,d){const dd=V('dm_do')||d,a=A(aptId),cilj=document.getElementById('dm_sve')?.checked?S.apts.filter(x=>x.building===a.building):[a];
+ cilj.forEach(x=>{const k=acc(x.id);if(k.cene)for(let q=d;q<=dd;q=addD(q,1))delete k.cene[q]});log('Cena po noći obrisana',`${cilj.map(x=>x.code).join(', ')} · ${fd(d)}${dd>d?'–'+fd(dd):''}`);toast('Cena obrisana.');closeM();save()}
 function calNew(aptId,d){editBooking(null,{aptId,from:d,to:addD(d,3)})}
 
 /* --- Pun kalendar jednog apartmana (preko celog ekrana) --- */
@@ -525,11 +550,11 @@ function vFC(){
  let sel='';
  if(f.selA){const n=f.selB?diffD(f.selA,f.selB):0;const cf=f.selB&&conflict(a.id,f.selA,f.selB);
   sel=`<div class="fsel"><span class="ic">📅</span><div><b>${fd(f.selA)} → ${f.selB?fd(f.selB):'…'}</b><div class="xs muted">${f.selB?`${n} ${n===1?'noć':'noći'} · dolazak 14:00, odlazak 10:00`:'Izaberite dan odlaska'}</div>${cf?`<div class="xs" style="color:var(--red)">⚠ Termin zauzet (${cf.code} · ${fd(cf.from)}–${fd(cf.to)})</div>`:''}</div>
-  <button class="btn sm" onclick="editCene('${a.id}','${f.selA}',${f.selB?`'${addD(f.selB,-1)}'`:`'${f.selA}'`})">💶 Cena</button><button class="xbtn" title="Poništi izbor" onclick="fcClear()">❌</button><button class="btn pr okbtn" id="fcok" ${!f.selB||cf?'disabled':''} onclick="fcNew()">✅ Unesi goste</button></div>`}
+  <button class="btn sm" onclick="editCene('${a.id}','${f.selA}',${f.selB?`'${addD(f.selB,-1)}'`:`'${f.selA}'`})">💵 Cena</button><button class="xbtn" title="Poništi izbor" onclick="fcClear()">❌</button><button class="btn pr okbtn" id="fcok" ${!f.selB||cf?'disabled':''} onclick="fcNew()">✅ Unesi goste</button></div>`}
  return `<div class="fc" role="dialog" aria-label="Kalendar apartmana ${a.code}">
  <header class="fch"><div class="tt"><b>${a.code} · ${esc(a.building)}</b><small>${a.m2} m² · ${capIco(a.cap,'lt')} · ${esc(O(a.ownerId)?.name||'')}</small></div><span class="sp"></span>
  <select onchange="fcApt(this.value)" title="Objekat / apartman">${blds.map(bn=>`<optgroup label="${esc(bn)}">${S.apts.filter(x=>x.building===bn).map(x=>`<option value="${x.id}" ${x.id===a.id?'selected':''}>${x.code} · ${esc(bn)}</option>`).join('')}</optgroup>`).join('')}</select>
- <button class="hb" onclick="editCene('${a.id}',U.fc.selA||(perStart(U.fc.month)<todayISO()?todayISO():perStart(U.fc.month)),U.fc.selB?addD(U.fc.selB,-1):addD(perEnd(U.fc.month),-1))">💶 Cene</button><button class="hb" onclick="fcNew()">＋ Novi gosti</button><button class="hb" onclick="openRep(['${a.id}'],U.fc.month)" title="Mesečni izveštaj za ovaj mesec">📄 Izveštaj</button>${bellBtn('hb',a.id)}<button class="xl" title="Zatvori kalendar" onclick="closeFC()">❌</button></header>
+ <button class="hb" onclick="editCene('${a.id}',U.fc.selA||(perStart(U.fc.month)<todayISO()?todayISO():perStart(U.fc.month)),U.fc.selB?addD(U.fc.selB,-1):addD(perEnd(U.fc.month),-1))">💵 Cene</button><button class="hb" onclick="fcNew()">＋ Novi gosti</button><button class="hb" onclick="openRep(['${a.id}'],U.fc.month)" title="Mesečni izveštaj za ovaj mesec">📄 Izveštaj</button>${bellBtn('hb',a.id)}<button class="xl" title="Zatvori kalendar" onclick="closeFC()">❌</button></header>
  <div class="fcb"><div class="fmon"><div class="fmh"><button class="btn sm" onclick="fcMonth(-1)">‹</button><h2>${perName(per)}</h2><button class="btn sm" onclick="fcMonth(1)">›</button><button class="btn sm" onclick="fcMonth(0)">Danas</button><span class="sp"></span>
   <span class="lg"><i class="ch-booking"></i>Booking</span><span class="lg"><i class="ch-airbnb"></i>Airbnb</span><span class="lg"><i class="ch-direkt"></i>Direktno</span><span class="lg"><i class="ch-vlasnik"></i>Gost vlasnika</span><span class="lg"><i style="background:#D8BE86"></i>Vlasnik</span><span class="lg"><i style="background:#7a8a84"></i>Održavanje</span><span class="lg"><i style="background:repeating-linear-gradient(45deg,#21866b,#21866b 3px,#5fb59d 3px,#5fb59d 6px)"></i>Upit</span>
   <span class="fio in" style="cursor:default">${IC_IN(14)}<em>Ulazak</em></span><span class="fio out" style="cursor:default">${IC_OUT(14)}<em>Izlazak</em></span>
@@ -1819,7 +1844,7 @@ function ownBriga(){
  ${pend.length?`<div class="card sec"><h3>Popravke koje čekaju vaše odobrenje</h3>${pend.map(e=>`<div class="li"><span class="sp">${esc(e.desc)}<br><span class="xs muted">${fd(e.date)} · procena ${eur(e.amount)}</span></span><button class="btn sm" onclick="ownerApprove('${e.id}',false)">Odbij</button><button class="btn sm pr" onclick="ownerApprove('${e.id}',true)">Odobri</button></div>`).join('')}</div>`:''}
  <div class="card sec"><h3>Pametno upravljanje</h3>${S.devices.filter(d=>d.aptId===a.id).map(d=>`<div class="li"><span class="sp">${d.type}</span>${tag('Nije povezan','off')}</div>`).join('')}
  <button class="btn full" style="margin-top:10px" onclick="modal('Istorija ulazaka','<p>Nema podataka – pametna brava nije povezana. Istorija ulazaka biće dostupna tek kada se poveže podržan uređaj.</p>',null,{ok:'U redu'})">POGLEDAJ ISTORIJU ULAZAKA</button>
- <p class="xs muted" style="margin-top:8px">Kontrola bez video-nadzora. Status se prikazuje samo za stvarno povezane uređaje.</p></div>`;
+ <p class="xs muted" style="margin-top:8px">Kontrola bez video-nadzora. Status se prikazuje samo za stvarno povezane uređaje.</p></div>${Cloud.obavestenjaKartica()}`;
 }
 function ownerApprove(id,ok){const e=S.expenses.find(x=>x.id===id&&A(x.aptId).ownerId===U.ownerId);if(!e)return;modal(ok?'Odobrenje popravke':'Odbijanje popravke',`<p>${esc(e.desc)} · ${eur(e.amount)}</p><p class="sm muted">${ok?'Trošak će biti uključen u obračun nakon priloženog računa.':'Agencija će biti obaveštena.'}</p>`,()=>{e.status=ok?'odobren':'odbijen';e.ownerDecision=nowStamp();log(ok?'Vlasnik odobrio popravku':'Vlasnik odbio popravku',`${A(e.aptId).code} · ${e.desc} · ${eur(e.amount)}`)},{ok:ok?'Odobri':'Odbij'})}
 

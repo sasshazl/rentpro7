@@ -20,7 +20,7 @@ const racunaj = (per) => { const S = __rp7.S, o = {}; S.apts.forEach(a => per.fo
   await p.reload(); await p.click('#uvod-kreni'); await p.waitForFunction(() => Cloud._stanje().faza === 'app' && __rp7.S.apts.length === 30, null, { timeout: 15000 });
   const cl = await p.evaluate(racunaj, PER); console.log('cloud ok');
   let razl = []; for (const k of Object.keys(orig.o)) { if (JSON.stringify(orig.o[k]) !== JSON.stringify(cl.o[k])) razl.push(k) }
-  ok(`Mesečni obračun identičan originalu (${Object.keys(orig.o).length} obračuna: 30 apartmana × 6 meseci)`, razl.length === 0 && Object.keys(cl.o).length === Object.keys(orig.o).length, razl.slice(0, 5).join(', '));
+  ok(`Mesečni obračun identičan originalu (${Object.keys(orig.o).length} obračuna: 30 apartmana × 6 meseci)`, razl.length === 0 && Object.keys(cl.o).length === Object.keys(orig.o).length, razl.slice(0, 5).map(k => k + ' O=' + JSON.stringify(orig.o[k]) + ' C=' + JSON.stringify(cl.o[k])).join(', '));
   const stR = Object.keys(orig.st).filter(k => JSON.stringify(orig.st[k]) !== JSON.stringify(cl.st[k]));
   ok(`Snimljeni obračuni vlasnicima identični (${Object.keys(orig.st).length} obračuna, „Vlasniku za uplatu")`, stR.length === 0 && Object.keys(cl.st).length === Object.keys(orig.st).length, stR.slice(0, 5).join(', '));
   ok(`Isplate vlasnicima identične (${orig.isp.length} isplata)`, JSON.stringify(orig.isp) === JSON.stringify(cl.isp));

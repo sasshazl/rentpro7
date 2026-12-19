@@ -194,7 +194,7 @@
   };
   window.__rp7Client = {
     auth, rpc, from: query, storage, functions,
-    channel() { const ch = { on(_, __, cb) { ch.cb = cb; return ch }, subscribe(s) { listeners.push(m => ch.cb && ch.cb(m)); setTimeout(() => s && s('SUBSCRIBED'), 10); return ch } }; return ch },
+    channel() { const ch = { on(_, __, cb) { ch.cb = cb; return ch }, subscribe(s) { listeners.push(m => { if (!ch.cb) return; if (m.new && m.new.vrsta) { const db = load(), p = me(db); if (!p || !vidi(db, p, m.new)) return } ch.cb(m) }); setTimeout(() => s && s('SUBSCRIBED'), 10); return ch } }; return ch },
     removeChannel() { }
   };
 })();
