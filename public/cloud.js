@@ -532,12 +532,11 @@
     let telo;
     if (ekran === 'prijava') telo = `<form onsubmit="event.preventDefault();Cloud.prijava()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="current-password" placeholder="Lozinka" required>${msg}<button class="btn gold" type="submit">Prijava</button></form><button class="lg-link" onclick="Cloud.ekran('lozinka')">Zaboravljena lozinka?</button>`;
     else if (ekran === 'lozinka') telo = `<p>Upišite email naloga. Poslaćemo vam link za novu lozinku.</p><form onsubmit="event.preventDefault();Cloud.zaboravljena()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required>${msg}<button class="btn gold" type="submit">Pošalji link</button></form><button class="lg-link" onclick="Cloud.ekran('prijava')">← Nazad na prijavu</button>`;
-    else telo = `<div class="lg-tabs sub"><button class="${!inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Nova agencija</button><button class="${inv ? 'on' : ''}" onclick="Cloud.ekran('pozivnica')">Imam pozivnicu</button></div>
-      <p>${inv ? 'Vlasnik ili zaposleni: upišite email na koji vam je agencija poslala pozivnicu. Nalog se automatski povezuje sa agencijom i vašim apartmanima.' : 'Otvaranje naloga za novu agenciju. Vi postajete administrator agencije.'}</p>
+    else telo = `<p>${inv ? 'Upišite email i kod iz pozivnice koju ste dobili od agencije.' : '<b>Samo za otvaranje nove agencije.</b> Vlasnici, zaposleni i drugi administratori ne registruju se ovde – nalog im pravi agencija, a oni se samo prijave.'}</p>
       <form onsubmit="event.preventDefault();Cloud.registracija(${inv})">${inv ? '<input id="lg_k" placeholder="Kod pozivnice (iz poruke agencije)" required autocomplete="off" style="text-transform:uppercase">' : '<input id="lg_a" placeholder="Naziv agencije" required>'}<input id="lg_i" placeholder="Ime i prezime" required autocomplete="name"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="new-password" placeholder="Lozinka (najmanje 8 znakova)" required><input id="lg_p2" type="password" autocomplete="new-password" placeholder="Ponovite lozinku" required>${msg}<button class="btn gold" type="submit">Registruj se</button></form>`;
     return `<div class="login">${C.bar()}<div class="brand"><img src="${LOGO}" alt="Zlatibor Property Management" class="lg-logo"><div class="t">RENT PRO <span>7</span></div><div class="s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="q">Vaša nekretnina. Naša briga.</div></div>
       <div class="rc lg-card">${ekran === 'lozinka' ? '<h3>Nova lozinka</h3>' : tabs}${telo}</div>
-      <p class="sm lg-note">Vlasnici i zaposleni se registruju samo na poziv agencije. Svaki korisnik vidi samo podatke za koje ima pravo.</p></div>`;
+      <p class="sm lg-note">Vlasnici i zaposleni: email i lozinku dobijate od agencije – samo kliknite „Prijava". Svaki korisnik vidi samo podatke za koje ima pravo.</p></div>`;
   }
   C.ekran = e => { ekran = e; poruka = ''; crtaj(); setTimeout(() => document.querySelector('.lg-card input')?.focus(), 30) };
   const P = id => (document.getElementById(id)?.value || '').trim();
@@ -608,10 +607,55 @@
   };
   C.kopiraj = id => { const e = document.getElementById(id); if (!e) return; e.select(); try { navigator.clipboard.writeText(e.value).then(() => toast('Kopirano.')) } catch (x) { document.execCommand('copy'); toast('Kopirano.') } };
 
+  /* ---------- nalozi: admin pravi email + lozinku (serverska funkcija „nalozi") ---------- */
+  C.novaLozinkaPredlog = () => { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; const n = new Uint32Array(10); crypto.getRandomValues(n); n.forEach(x => r += a[x % a.length]); return r };
+  async function funkcija(telo) {
+    if (!navigator.onLine) throw new Error('Nema interneta – nalog se pravi kad se veza vrati.');
+    const { data, error } = await sb.functions.invoke('nalozi', { body: telo });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.greska || m } catch (e) { } throw new Error(m) }
+    if (data && data.greska) throw new Error(data.greska);
+    return data;
+  }
+  function porukaNaloga(ime, email, lozinka, uloga) {
+    const l = linkReg(), txt = `Zdravo${ime ? ' ' + ime.split(' ')[0] : ''}, napravljen je vaš nalog u aplikaciji RENT PRO 7 (${ag.naziv}).\nOtvorite ${l} → KRENI → Prijava\nEmail: ${email}\nLozinka: ${lozinka}\nLozinku možete promeniti u aplikaciji.`;
+    setTimeout(() => modal('Nalog je napravljen', `<p><b>${esc(ime || email)}</b> · ${esc(ULOGA_TXT[uloga])}</p><p>Pošaljite ovu poruku (Viber, SMS ili email):</p><textarea id="nal_txt" class="inp" rows="6" style="width:100%">${esc(txt)}</textarea>`, () => { }, { ok: 'U redu', extra: `<button class="btn" style="margin-right:auto" onclick="Cloud.kopiraj('nal_txt')">📋 Kopiraj poruku</button>` }), 60);
+  }
+  C.napraviNalog = async (email, ime, uloga, vlasnikId, lozinka) => {
+    if (!isAdmin()) { toast('Samo administrator agencije pravi naloge.'); return false }
+    try {
+      await funkcija({ akcija: 'napravi', email, ime, uloga, vlasnik_id: vlasnikId || '', lozinka });
+      log('Nalog napravljen', `${email} · ${ULOGA_TXT[uloga]}`); save(false);
+      try { const { data: ku } = await sb.rpc('korisnici_agencije'); korisnici = ku || korisnici; postaviKorisnike() } catch (e) { }
+      porukaNaloga(ime, email, lozinka, uloga); zaposleni(); return true;
+    } catch (e) {
+      if (/POSTOJI/.test(e.message)) toast('Nalog sa ovim emailom već postoji. Za novu lozinku: Podešavanja → Zaposleni i nalozi → Nova lozinka.');
+      else toast('Nalog nije napravljen: ' + prevedi(e));
+      return false;
+    }
+  };
+  C.nalogVlasnika = async (ownerId, lozinka) => {
+    await posalji();                       // vlasnik mora prvo biti sačuvan na serveru
+    const o = O(ownerId); if (!o) return;
+    return C.napraviNalog(o.email, o.name, 'vlasnik', o.id, lozinka);
+  };
+  C.nalogVlasnikaDijalog = async ownerId => {
+    const o = O(ownerId); if (!o) return;
+    let p = null; try { const r = await sb.from('profili').select('id,aktivan').ilike('email', o.email).maybeSingle(); p = r.data } catch (e) { }
+    if (p) return C.novaLozinka(p.id, o.name, o.email, 'vlasnik');
+    modal(`Nalog za prijavu · ${o.name}`, `<p class="sm">Email za prijavu: <b>${esc(o.email)}</b></p><label class="f">Lozinka (najmanje 8 znakova)<input id="nv_l" value="${C.novaLozinkaPredlog()}" autocomplete="off"></label><p class="xs muted">Vlasnik vidi samo svoje apartmane, rezervacije, prihode i obračune.</p>`, () => {
+      const l = V('nv_l').trim(); if (l.length < 8) return 'Lozinka mora imati najmanje 8 znakova.';
+      C.nalogVlasnika(o.id, l);
+    }, { ok: 'Napravi nalog' });
+  };
+  C.novaLozinka = (id, ime, email, uloga) => modal(`Nova lozinka · ${ime || email}`, `<p class="sm">${esc(email || '')}</p><label class="f">Nova lozinka (najmanje 8 znakova)<input id="nl_l" value="${C.novaLozinkaPredlog()}" autocomplete="off"></label><p class="xs muted">Stara lozinka prestaje da važi odmah.</p>`, () => {
+    const l = V('nl_l').trim(); if (l.length < 8) return 'Lozinka mora imati najmanje 8 znakova.';
+    funkcija({ akcija: 'lozinka', id, lozinka: l }).then(() => { log('Nova lozinka postavljena', email || ime); save(false); setTimeout(() => modal('Lozinka je promenjena', `<p>Pošaljite korisniku:</p><textarea id="nl_txt" class="inp" rows="4" style="width:100%">${esc(`RENT PRO 7 – nova lozinka za ${email}: ${l}`)}</textarea>`, () => { }, { ok: 'U redu', extra: `<button class="btn" style="margin-right:auto" onclick="Cloud.kopiraj('nl_txt')">📋 Kopiraj</button>` }), 60) }).catch(e => toast(prevedi(e)));
+  }, { ok: 'Postavi lozinku' });
+
   /* ---------- kartice u Podešavanjima ---------- */
   C.podKartice = () => {
     if (!isAdmin()) return '';
-    return `<div class="card" id="cz-zap"><h3>👥 Zaposleni i nalozi</h3><div id="cz-zap-b" class="sm muted">Učitavam…</div><div class="row" style="margin-top:10px"><button class="btn pr" onclick="Cloud.noviZaposleni()">＋ Pozovi zaposlenog</button></div><p class="xs muted">Vlasnike pozivate na strani Vlasnici („Pozovi vlasnika" / „Pošalji poziv").</p></div>
+    return `<div class="card" id="cz-zap"><h3>👥 Zaposleni i nalozi</h3><div id="cz-zap-b" class="sm muted">Učitavam…</div><div class="row" style="margin-top:10px"><button class="btn pr" onclick="Cloud.noviZaposleni()">＋ Napravi nalog</button></div><p class="xs muted">Supruga / drugi administrator, clean servis i recepcija. Naloge za vlasnike pravite na strani Vlasnici (pri dodavanju vlasnika ili „🔑 Nalog za prijavu").</p></div>
       <div class="card" id="cz-bk"><h3>🛟 Rezervne kopije (backup)</h3><div id="cz-bk-b" class="sm muted">Učitavam…</div>
         <div class="row" style="margin-top:10px"><button class="btn pr" onclick="Cloud.backup()">Napravi backup sada</button><button class="btn" onclick="Cloud.izvozJson()">⬇ Izvoz JSON</button><button class="btn" onclick="Cloud.izvozCsvDijalog()">⬇ Izvoz CSV (Excel)</button></div>
         <p class="xs muted">Automatski backup svake noći oko 04:15 (čuva se 7 poslednjih). Povratak uvek prvo napravi sigurnosnu kopiju trenutnog stanja.</p></div>
@@ -633,14 +677,14 @@
     const el = document.getElementById('cz-zap-b'); if (!el) return;
     const [{ data: pr, error }, { data: pz }] = await Promise.all([sb.from('profili').select('*').order('kreirano'), sb.from('pozivnice').select('*').eq('iskoriscena', false).order('kreirano', { ascending: false })]);
     if (error) { el.innerHTML = `<span class="err">${esc(prevedi(error))}</span>`; return }
-    el.innerHTML = `<div class="tw"><table><thead><tr><th>Ime</th><th>Uloga</th><th>Status</th><th></th></tr></thead><tbody>${(pr || []).map(p => `<tr><td class="sm"><b>${esc(p.ime || '—')}</b><br><span class="xs muted">${esc(p.email)}</span></td><td class="sm">${esc(ULOGA_TXT[p.uloga] || p.uloga)}${p.super_admin ? ' · 👑' : ''}</td><td>${p.aktivan ? tag('Aktivan', 'ok') : tag('Isključen', 'bad')}</td><td class="r">${p.id === prof.id ? '<span class="xs muted">vi</span>' : `<button class="btn sm" onclick="Cloud.izmeniNalog('${p.id}')">Izmeni</button>`}</td></tr>`).join('')}</tbody></table></div>
+    el.innerHTML = `<div class="tw"><table><thead><tr><th>Ime</th><th>Uloga</th><th>Status</th><th></th></tr></thead><tbody>${(pr || []).map(p => `<tr><td class="sm"><b>${esc(p.ime || '—')}</b><br><span class="xs muted">${esc(p.email)}</span></td><td class="sm">${esc(ULOGA_TXT[p.uloga] || p.uloga)}${p.super_admin ? ' · 👑' : ''}</td><td>${p.aktivan ? tag('Aktivan', 'ok') : tag('Isključen', 'bad')}</td><td class="r nw">${p.id === prof.id ? '<span class="xs muted">vi</span>' : `<button class="btn sm" onclick="Cloud.izmeniNalog('${p.id}')">Izmeni</button> <button class="btn sm" onclick="Cloud.novaLozinka('${p.id}','${esc(p.ime || '')}','${esc(p.email)}')">🔑 Nova lozinka</button>`}</td></tr>`).join('')}</tbody></table></div>
       ${(pz || []).length ? `<h3 style="margin-top:12px;font-size:14px">Pozivnice na čekanju</h3>${pz.map(z => `<div class="li sm"><span class="sp">${esc(z.ime || '')} · ${esc(z.email)} · ${esc(ULOGA_TXT[z.uloga])} · kod <b>${esc(z.kod || '')}</b></span><button class="btn sm dan" onclick="Cloud.ponistiPoziv('${z.id}')">Poništi</button></div>`).join('')}` : ''}`;
     C._profili = pr || [];
   }
-  C.noviZaposleni = () => modal('Pozovi zaposlenog', `<div class="grid g2"><label class="f">Ime i prezime<input id="nz_i"></label><label class="f">Email<input id="nz_m" type="email"></label><label class="f">Uloga<select id="nz_u"><option value="ciscenje">Clean servis</option><option value="recepcija">Recepcija / operativa</option><option value="admin">Administrator agencije</option></select></label></div><p class="xs muted">Clean servis vidi samo dodeljene naloge, bez finansija. Recepcija vidi dolaske, odlaske, ključeve i probleme.</p>`, () => {
-    const i = V('nz_i').trim(), m = V('nz_m').trim(); if (i.length < 2) return 'Unesite ime i prezime.'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return 'Unesite ispravan email.';
-    C.pozovi(m, i, V('nz_u')).then(ok => { if (ok) { const e = document.getElementById('cz-zap-b'); if (e) zaposleni() } });
-  }, { ok: 'Sačuvaj pozivnicu' });
+  C.noviZaposleni = () => modal('Napravi nalog', `<div class="grid g2"><label class="f">Ime i prezime<input id="nz_i"></label><label class="f">Email<input id="nz_m" type="email"></label><label class="f">Uloga<select id="nz_u"><option value="admin">Administrator agencije (npr. supruga)</option><option value="ciscenje">Clean servis</option><option value="recepcija">Recepcija / operativa</option></select></label><label class="f">Lozinka (najmanje 8 znakova)<input id="nz_l" value="${C.novaLozinkaPredlog()}" autocomplete="off"></label></div><p class="xs muted">Administrator vidi i menja sve. Clean servis vidi samo dodeljene naloge, bez finansija. Recepcija vidi dolaske, odlaske, ključeve i probleme.</p>`, () => {
+    const i = V('nz_i').trim(), m = V('nz_m').trim(), l = V('nz_l').trim(); if (i.length < 2) return 'Unesite ime i prezime.'; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return 'Unesite ispravan email.'; if (l.length < 8) return 'Lozinka mora imati najmanje 8 znakova.';
+    C.napraviNalog(m, i, V('nz_u'), null, l);
+  }, { ok: 'Napravi nalog' });
   C.izmeniNalog = id => {
     const p = (C._profili || []).find(x => x.id === id); if (!p) return;
     modal(`Nalog · ${p.ime || p.email}`, `<p class="sm">${esc(p.email)}</p><div class="grid g2"><label class="f">Ime i prezime<input id="in_i" value="${esc(p.ime || '')}"></label><label class="f">Uloga<select id="in_u">${['admin', 'ciscenje', 'recepcija', 'vlasnik'].map(u => `<option value="${u}" ${p.uloga === u ? 'selected' : ''}>${ULOGA_TXT[u]}</option>`).join('')}</select></label></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="in_a" ${p.aktivan ? 'checked' : ''}><span class="sp">Nalog je aktivan (isključen korisnik ne može da uđe)</span></label>`, () => {

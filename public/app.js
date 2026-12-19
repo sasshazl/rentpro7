@@ -25,7 +25,7 @@ tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9Z"/><circle cx="8" cy="8" r="
 bellc:'<path d="M4 18h16M5.5 18a6.5 6.5 0 0 1 13 0M12 9.5V8M10.5 8h3"/>',
 wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1"/>',
 folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2.5h8A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/>',
-gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 alert:'<path d="M12 3.5 21.5 20h-19Z"/><path d="M12 10v4.5M12 17.2v.3"/>',
 wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z"/>',
 lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>',
@@ -583,7 +583,8 @@ function cancelBooking(id){
 /* --- Vlasnici --- */
 /* boje objekata i avatara */
 const BCOL={'Hedonik Residence':'#21866B','Zlatiborski konak':'#2f6fb0','Vila Ribnica':'#8a5cc2','Kraljev konak':'#c0712b','Tornik View':'#c23b5a'};
-const bcol=b=>BCOL[b]||'#5d6d66';
+const BPAL=['#21866B','#2f6fb0','#8a5cc2','#c0712b','#c23b5a','#3a8f9e','#9a7b2c','#5b6fb5'];
+const bcol=b=>BCOL[b]||BPAL[[...String(b||'')].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%BPAL.length];
 const AVC=['#21866B','#2f6fb0','#8a5cc2','#c0712b','#c23b5a','#0f7c8c','#7a6a1f','#3d5a50'];
 const avc=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
 const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -595,7 +596,7 @@ function avVlasnici(){
  const lp=perAdd(perOf(todayISO()),-1);
  const totPay=sum(S.apts,a=>{const s=curStmt(a.id,lp);return s?Math.max(0,s.snap.payable-paidFor(s)):0});
  return `<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="lbl">Vlasnika</div><div class="val">${S.owners.length}</div><div class="sm muted">${S.owners.filter(o=>o.active).length} sa aktivnim pristupom</div></div><div class="card kpi"><div class="lbl">Apartmana</div><div class="val">${S.apts.length}</div><div class="sm muted">${Object.keys(BCOL).length} objekata</div></div><div class="card kpi"><div class="lbl">Za isplatu · ${MES[Number(lp.slice(5))-1]}</div><div class="val">${money(totPay)}</div><div class="sm muted">prema završenim obračunima</div></div><div class="card kpi"><div class="lbl">Izveštaji</div><div class="val" style="font-size:20px">📄 Mesečni</div><div class="sm muted">na kartici svakog vlasnika</div></div></div>
- <div class="row" style="margin-bottom:14px"><input class="inp" style="max-width:340px" placeholder="🔍 Pretraga: ime, email, telefon, apartman…" oninput="filterCards(this.value,'.ocard')"><span class="muted sm">Registracija vlasnika je samo na poziv emailom.</span><span class="sp"></span><button class="btn pr" onclick="newOwner()">＋ Pozovi vlasnika</button></div>
+ <div class="row" style="margin-bottom:14px"><input class="inp" style="max-width:340px" placeholder="🔍 Pretraga: ime, email, telefon, apartman…" oninput="filterCards(this.value,'.ocard')"><span class="muted sm">Vlasnik dobija email i lozinku za prijavu od agencije.</span><span class="sp"></span><button class="btn pr" onclick="newOwner()">＋ Novi vlasnik</button></div>
  <div class="ogrid">${S.owners.map(o=>{const ap=S.apts.filter(a=>a.ownerId===o.id);const c=avc(o.name);
   const stats=ap.map(a=>{const s=curStmt(a.id,lp);return s?s.snap:calc(a.id,lp)});const inc=sum(stats,r=>incomeOf(r)),pay=sum(ap,a=>{const s=curStmt(a.id,lp);return s?s.snap.payable-paidFor(s):0});
   const sts=ap.map(a=>curStmt(a.id,lp)?.status||'nema');const stl=sts.every(s=>s==='isplacen')?['Isplaćeno','ok']:sts.some(s=>s==='preliminarni')?['Preliminarno','warn']:sts.some(s=>s==='zavrsen')?['Čeka isplatu','info']:['Bez obračuna',''];
@@ -606,7 +607,7 @@ function avVlasnici(){
   <div class="orow"><span class="oi" style="background:#e3f3ec;color:#0f6b4c">🏦</span><span class="ov"><b class="sm" style="letter-spacing:.02em">${esc(o.bank?o.bank.acct:'Račun nije unet')}</b><br><span class="xs muted">${esc(o.bank?o.bank.bank:'')}</span></span></div>
   <div class="orow"><span class="oi" style="background:#f4ead3;color:#7a5b18">🏢</span><span class="ov">${ap.map(a=>aptChip(a)+' '+pkBadge(contractFor(a.id,todayISO()),true)).join('<br>')||'<span class="muted">—</span>'}</span></div>
   <div class="ost"><div><span>Prihod vlasnika · ${MES_K[Number(lp.slice(5))-1]}</span><b>${money(inc)}</b></div><div><span>${pay<0?'Duguje agenciji':'Vlasniku za uplatu'}</span><b style="color:${pay<0?'var(--red)':'var(--s)'}">${money(Math.abs(pay))}</b></div><div><span>Obračun</span>${tag(...stl)}</div></div>
-  <div class="row" style="gap:6px;margin-top:10px"><button class="btn gold sm" onclick="openRep(${esc(JSON.stringify(ap.map(a=>a.id)))},'${lp}')" ${ap.length?'':'disabled'}>📄 Mesečni izveštaj</button><button class="btn sm" onclick="editOwner('${o.id}')">✏️ Izmeni</button><button class="btn sm" onclick="inviteOwner('${o.id}')">Pošalji poziv</button><button class="btn sm" onclick="toggleOwner('${o.id}')">${o.active?'Ukini pristup':'Vrati pristup'}</button></div></div>`}).join('')}</div>`;
+  <div class="row" style="gap:6px;margin-top:10px"><button class="btn gold sm" onclick="openRep(${esc(JSON.stringify(ap.map(a=>a.id)))},'${lp}')" ${ap.length?'':'disabled'}>📄 Mesečni izveštaj</button><button class="btn sm" onclick="editOwner('${o.id}')">✏️ Izmeni</button><button class="btn sm" onclick="inviteOwner('${o.id}')">🔑 Nalog za prijavu</button><button class="btn sm" onclick="toggleOwner('${o.id}')">${o.active?'Ukini pristup':'Vrati pristup'}</button></div></div>`}).join('')}</div>`;
 }
 function normAcct(v){const d=String(v||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();if(/^RS\d{20}$/.test(d))return d.replace(/(.{4})/g,'$1 ').trim();if(/^\d{18}$/.test(d))return `${d.slice(0,3)}-${d.slice(3,16)}-${d.slice(16)}`;if(/^\d{6,18}$/.test(d)&&/^\d{3}-\d{1,13}-\d{2}$/.test(String(v).trim())){const[a,b,c]=String(v).trim().split('-');return `${a}-${b.padStart(13,'0')}-${c}`}return null}
 function editOwner(id){const o=O(id);
@@ -620,18 +621,20 @@ function editOwner(id){const o=O(id);
   const u=S.users.find(x=>x.ownerId===id);if(u)u.name=n;log('Podaci vlasnika izmenjeni',`${n}${old!==ac?` · račun ${old||'—'} → ${ac}`:''}`);
  },{ok:'Sačuvaj',wide:true})}
 function toggleOwner(id){const o=O(id);modal(o.active?'Ukidanje pristupa':'Vraćanje pristupa',`<p>${o.active?'Vlasnik':'Vlasniku'} <b>${esc(o.name)}</b> ${o.active?'više neće moći da se prijavi u portal. Podaci ostaju sačuvani.':'će ponovo moći da se prijavi.'}</p>`,()=>{o.active=!o.active;log(o.active?'Pristup vraćen':'Pristup ukinut',o.name)})}
-function inviteOwner(id){const o=O(id);Cloud.pozovi(o.email,o.name,'vlasnik',o.id);const key=`${AGENCY}/${o.id}/poziv/${nowStamp()}`;S.outbox.push({id:uid(),key,period:'—',to:o.email,channel:'email · poziv',status:'na čekanju · Resend nije povezan',attempts:0,ts:nowStamp()});log('Poziv vlasniku u redu za slanje',o.email);save()}
-function newOwner(){modal('Pozovi novog vlasnika',`<div class="grid g2"><label class="f">Ime i prezime<input id="n_name"></label><label class="f">Email<input id="n_mail" type="email"></label><label class="f">Telefon<input id="n_tel"></label><label class="f">Banka<select id="n_b">${BANKS.map(b=>`<option>${b[0]}</option>`).join('')}<option>Druga banka</option></select></label><label class="f">Broj računa za isplatu<input id="n_acct" placeholder="160-0000000123456-78"></label></div>`,()=>{
+function inviteOwner(id){const o=O(id);Cloud.nalogVlasnikaDijalog(o.id);return;const key=`${AGENCY}/${o.id}/poziv/${nowStamp()}`;S.outbox.push({id:uid(),key,period:'—',to:o.email,channel:'email · poziv',status:'na čekanju · Resend nije povezan',attempts:0,ts:nowStamp()});log('Poziv vlasniku u redu za slanje',o.email);save()}
+function newOwner(){modal('Novi vlasnik',`<div class="grid g2"><label class="f">Ime i prezime<input id="n_name"></label><label class="f">Email<input id="n_mail" type="email"></label><label class="f">Telefon<input id="n_tel"></label><label class="f">Banka<select id="n_b">${BANKS.map(b=>`<option>${b[0]}</option>`).join('')}<option>Druga banka</option></select></label><label class="f">Broj računa za isplatu<input id="n_acct" placeholder="160-0000000123456-78"></label><label class="f">Lozinka za prijavu u aplikaciju (najmanje 8 znakova)<input id="n_loz" value="${Cloud.novaLozinkaPredlog()}" autocomplete="off"></label></div><p class="xs muted">Vlasnik se prijavljuje ovim emailom i lozinkom (KRENI → Prijava) i vidi samo svoje apartmane. Lozinku posle može sam da promeni.</p>`,()=>{
  const n=V('n_name').trim(),m=V('n_mail').trim();if(n.length<3)return 'Unesite ime i prezime.';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return 'Unesite ispravan email.';if(S.owners.find(o=>o.email.toLowerCase()===m.toLowerCase()))return 'Vlasnik sa ovim emailom već postoji.';
  const ac=V('n_acct').trim()?normAcct(V('n_acct')):'';if(ac===null)return 'Broj računa nije ispravan. Primer: 160-0000000123456-78';
  const o={id:uid(),name:n,email:m,phone:V('n_tel'),active:true,invited:fd(todayISO()),bank:ac?{bank:V('n_b'),acct:ac,holder:n}:null};S.owners.push(o);S.users.push({id:'u'+o.id,name:n,role:'owner',ownerId:o.id});
- S.outbox.push({id:uid(),key:`${AGENCY}/${o.id}/poziv`,period:'—',to:m,channel:'email · poziv',status:'na čekanju · Resend nije povezan',attempts:0,ts:nowStamp()});log('Novi vlasnik pozvan',`${n} · ${m}`);Cloud.pozovi(m,n,'vlasnik',o.id);
-},{ok:'Pozovi'})}
+ S.outbox.push({id:uid(),key:`${AGENCY}/${o.id}/poziv`,period:'—',to:m,channel:'email · poziv',status:'na čekanju · Resend nije povezan',attempts:0,ts:nowStamp()});const loz=V('n_loz').trim();if(loz&&loz.length<8)return 'Lozinka mora imati najmanje 8 znakova (ili ostavite prazno pa napravite nalog kasnije).';
+ log('Novi vlasnik dodat',`${n} · ${m}`);if(loz)Cloud.nalogVlasnika(o.id,loz);
+},{ok:'Sačuvaj vlasnika'})}
 
 /* --- Apartmani i ugovori --- */
 function avApt(){
+ if(!S.apts.length)return `<div class="card" style="max-width:640px"><h3>Još nema apartmana</h3><p class="sm">1. Prvo dodajte vlasnika: <b>Vlasnici → ＋ Novi vlasnik</b>.<br>2. Zatim ovde: <b>＋ Novi apartman</b> – šifra, objekat, m², kapacitet, vlasnik i paket.<br>3. Na kartici apartmana dopunite adresu i pristup (ključevi, sef, Wi-Fi) i po potrebi ugovor.</p><div class="row"><button class="btn" onclick="go('vlasnici')">Vlasnici</button><button class="btn pr" onclick="newApt()">＋ Novi apartman</button></div></div>`;
  const T=todayISO(),lp=perAdd(perOf(T),-1),blds=Object.keys(BCOL).filter(b=>S.apts.some(a=>a.building===b)).concat([...new Set(S.apts.map(a=>a.building))].filter(b=>!BCOL[b]));
- return `<div class="row" style="margin-bottom:14px"><input class="inp" style="max-width:340px" placeholder="🔍 Pretraga: šifra, objekat, vlasnik, email…" oninput="filterCards(this.value,'.acard')">
+ return `<div class="row" style="margin-bottom:14px"><input class="inp" style="max-width:340px" placeholder="🔍 Pretraga: šifra, objekat, vlasnik, email…" oninput="filterCards(this.value,'.acard')"><span class="sp"></span><button class="btn pr" onclick="newApt()">＋ Novi apartman</button>
  <div class="pill-tabs">${blds.map(b=>`<button style="border-color:${bcol(b)};color:${bcol(b)}" onclick="document.getElementById('g_${b.replace(/\W/g,'')}').scrollIntoView({behavior:'smooth'})">● ${esc(b)} (${S.apts.filter(a=>a.building===b).length})</button>`).join('')}</div></div>
  ${blds.map(bn=>{const aps=S.apts.filter(a=>a.building===bn),occ=aps.filter(a=>S.bookings.some(b=>b.aptId===a.id&&ACTIVE.includes(b.status)&&b.from<=T&&T<b.to)).length;
   return `<section class="agrp" id="g_${bn.replace(/\W/g,'')}"><div class="ghd" style="--c:${bcol(bn)}"><b>${esc(bn)}</b><span>${aps.length} ${aps.length===1?'apartman':'apartmana'} · danas zauzeto ${occ}/${aps.length}</span></div>
@@ -1016,6 +1019,32 @@ function editApt(id){const a=A(id);const blds=[...new Set(S.apts.map(x=>x.buildi
   S.wos.filter(w=>w.aptId===id&&w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);w.price=cleanPrice(a,w.date,b?.channel||'')});
   log('Podaci apartmana izmenjeni',`${a.code}: ${old} → ${m2} m², ${cap} os. · Clean & Host ${eur(cleanPrice(a,todayISO(),''))}`);
  },{ok:'Sačuvaj'});eaPrev(id)}
+function newApt(){
+ if(!S.owners.filter(o=>!o._stub).length){modal('Novi apartman','<p>Prvo dodajte vlasnika apartmana: <b>Vlasnici → ＋ Novi vlasnik</b>. Apartman se uvek vezuje za vlasnika.</p>',()=>{go('vlasnici')},{ok:'Otvori Vlasnike'});return}
+ const blds=[...new Set(S.apts.map(x=>x.building))],P=S.settings.pk;
+ modal('Novi apartman',`<div class="grid g2"><label class="f">Šifra apartmana (npr. 038)<input id="na_c" maxlength="12" autocomplete="off"></label>
+ <label class="f">Objekat (izaberite ili upišite novi)<input id="na_b" list="na_bl" autocomplete="off" value="${esc(blds[0]||'')}"><datalist id="na_bl">${blds.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label>
+ <label class="f">Površina (m²)<input id="na_m" inputmode="decimal" placeholder="npr. 34"></label><label class="f">Kapacitet (osoba)<input id="na_k" inputmode="numeric" placeholder="npr. 4"></label>
+ <label class="f">Vlasnik<select id="na_o">${S.owners.filter(o=>!o._stub).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></label>
+ <label class="f">Paket<select id="na_p"><option value="full">Full Management ${P.full}%</option><option value="rent">Rent Management ${P.rent}% + Clean & Host</option><option value="clean">Clean & Host (bez procenta)</option></select></label>
+ <label class="f">Clean & Host po smeni (€) – prazno = cenovnik<input id="na_cc" inputmode="decimal" placeholder="obavezno preko 80 m²"></label></div>
+ <p class="xs muted">Ugovor važi od 1. u tekućem mesecu, kombinovano (vlasnik može i sam dovoditi goste). Procenat, minimum i ostale uslove menjate dugmetom „Ugovor" na kartici apartmana.</p>`,()=>{
+  const code=V('na_c').trim(),b=V('na_b').trim(),m2=Number(String(V('na_m')).replace(',','.')),cap=Math.round(Number(V('na_k'))),oid=V('na_o'),p=V('na_p'),ccv=V('na_cc').trim();
+  if(!/^[0-9A-Za-z-]{1,12}$/.test(code))return 'Šifra može sadržati slova, cifre i crticu (do 12 znakova).';
+  if(S.apts.some(a=>a.code.toLowerCase()===code.toLowerCase()))return `Apartman sa šifrom ${code} već postoji.`;
+  if(b.length<2)return 'Upišite naziv objekta.';
+  if(!(m2>=10&&m2<=500))return 'Površina mora biti između 10 i 500 m².';
+  if(!(cap>=1&&cap<=30))return 'Kapacitet mora biti između 1 i 30 osoba.';
+  const cc=ccv?toCents(ccv):null;if(cc!=null&&(isNaN(cc)||cc<0))return 'Cena smene mora biti broj ≥ 0.';
+  const r=S.rates.find(x=>m2<=x.max);if(cc==null&&(!r||r.std==null))return `Za ${m2} m² cena smene je po dogovoru – unesite Clean & Host po smeni.`;
+  const id=uid(),a={id,code,building:b,m2,cap,ownerId:oid,status:'aktivan'};S.apts.push(a);
+  const pct=p==='full'?P.full:p==='rent'?P.rent:0;
+  S.contracts.push({id:uid(),aptId:id,version:1,from:perStart(perOf(todayISO())),paket:p,pct,base:'bruto',minFee:p==='full'?(m2<=45?P.fullMin:0):0,cleanCustom:cc,nyCustom:null,kombinovano:true,fixed:0,cleanIncluded:false,author:userName(),ts:nowStamp()});
+  ['Pametna brava','Wi-Fi senzor vrata','Grejanje'].forEach(t=>S.devices.push({id:uid(),aptId:id,type:t,model:'nije odabran',connected:false}));
+  S.keys[id]='Kod agencije';
+  log('Novi apartman',`${code} · ${b} · ${m2} m² · ${O(oid)?.name||''} · ${pkName(S.contracts[S.contracts.length-1])}`);toast(`Apartman ${code} je dodat. Dopunite adresu i pristup na kartici apartmana.`);
+ },{ok:'Dodaj apartman',wide:true});
+}
 function eaPrev(id){const a=A(id),m2=Number(String(V('ea_m2')).replace(',','.'))||0,t={...a,m2},r=rateCls(t),k=contractFor(id,todayISO()),cp=cleanPrice(t,todayISO(),'',k),ny=cleanPrice(t,'2026-12-31','Vlasnik šalje',k);
  const el=document.getElementById('ea_prev');if(el)el.innerHTML=`Po cenovniku za <b>${m2} m²</b> (${esc(r.label)}): Clean &amp; Host <b>${cp?eur0(cp):'po dogovoru – unesite u ugovoru'}</b> po smeni · praznično <b>${ny?eur0(ny):'po ponudi'}</b>${k.cleanCustom!=null?' · <i>ugovor ima posebnu cenu smene</i>':''}`}
 function addReceipt(eid){const e=S.expenses.find(x=>x.id===eid);modal('Dodaj račun',`<p>${esc(e.desc)} · ${eur(e.amount)}</p><label class="f">Fajl računa (PDF/slika)<input type="file" id="rf" accept=".pdf,image/*"></label><p class="xs muted">Fajl se čuva u privatnom skladištu agencije (PDF ili slika, najviše 5 MB).</p>`,()=>{const f=document.getElementById('rf').files[0];if(!f)return 'Izaberite fajl računa.';if(f.size>5242880)return 'Fajl je veći od 5 MB.';e.receipt=true;e.receiptName=f.name;log('Račun priložen',`${A(e.aptId).code} · ${e.desc} · ${f.name}`);Cloud.posaljiFajl(f,e.aptId,f.name).then(p=>{e.receiptPath=p;save(false)}).catch(x=>toast('Fajl nije poslat: '+Cloud.prevedi(x)))})}

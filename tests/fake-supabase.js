@@ -169,8 +169,31 @@
       };
     }
   };
+  const functions = {
+    invoke(name, { body }) {
+      return navigator.locks.request('fakedb', async () => {
+        net(); const db = load(); const p = me(db);
+        const greska = (m, st = 400) => ({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { json: async () => ({ greska: m }) } } });
+        if (!p || p.uloga !== 'admin') return greska('NEMA_PRISTUPA', 403);
+        if (body.akcija === 'napravi') {
+          const email = String(body.email).toLowerCase();
+          if (body.lozinka.length < 8) return greska('Lozinka mora imati najmanje 8 znakova.');
+          if (db.users.find(u => u.email === email)) return greska('POSTOJI: nalog sa ovim emailom već postoji.', 409);
+          if (body.uloga === 'vlasnik' && !db.zapisi.find(z => z.agencija_id === p.agencija_id && z.vrsta === 'owners' && z.id === body.vlasnik_id)) return greska('Vlasnik ne postoji u vašoj agenciji.');
+          const id = uuid(); db.users.push({ id, email, password: body.lozinka });
+          db.profili.push({ id, agencija_id: p.agencija_id, ime: body.ime || '', email, uloga: body.uloga, vlasnik_id: body.vlasnik_id || null, aktivan: true, super_admin: false, kreirano: new Date().toISOString() });
+          save(db); return { data: { ok: true, id }, error: null };
+        }
+        if (body.akcija === 'lozinka') {
+          const t = db.profili.find(x => x.id === body.id); if (!t || t.agencija_id !== p.agencija_id) return greska('Korisnik nije u vašoj agenciji.', 404);
+          db.users.find(u => u.id === t.id).password = body.lozinka; save(db); return { data: { ok: true }, error: null };
+        }
+        return greska('Nepoznata akcija.');
+      });
+    }
+  };
   window.__rp7Client = {
-    auth, rpc, from: query, storage,
+    auth, rpc, from: query, storage, functions,
     channel() { const ch = { on(_, __, cb) { ch.cb = cb; return ch }, subscribe(s) { listeners.push(m => ch.cb && ch.cb(m)); setTimeout(() => s && s('SUBSCRIBED'), 10); return ch } }; return ch },
     removeChannel() { }
   };

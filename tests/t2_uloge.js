@@ -15,22 +15,18 @@ async function otvori(ctx, w, h, ime) {
 }
 async function registruj(p, email, ime, agencija) {
   await p.goto(URL); await p.waitForSelector('#uvod-kreni'); await p.click('#uvod-kreni'); await p.waitForSelector('.lg-card');
-  await p.click('.lg-tabs >> text=Registracija');
-  if (!agencija) { await p.click('text=Imam pozivnicu'); await p.fill('#lg_k', 'POGRESNO1'); }
-  else await p.fill('#lg_a', agencija);
-  await p.fill('#lg_i', ime); await p.fill('#lg_m', email); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123');
-  await p.click('button:has-text("Registruj se")');
-  if (!agencija) {
-    await p.waitForSelector('.lg-card .err', { timeout: 20000 });
-    const poruka = await p.textContent('.lg-card .err');
-    ok('Registracija sa pogrešnim kodom pozivnice je odbijena (' + email + ')', /kod pozivnice/.test(poruka), poruka);
-    const kod = await p.evaluate(m => JSON.parse(localStorage.__fakedb).pozivnice.filter(x => x.email === m && !x.iskoriscena).pop().kod, email);
-    await p.fill('#lg_k', kod.toLowerCase()); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123');
-    if (!(await p.inputValue('#lg_i'))) await p.fill('#lg_i', ime);
+  if (agencija) {
+    await p.click('.lg-tabs >> text=Registracija'); await p.fill('#lg_a', agencija);
+    await p.fill('#lg_i', ime); await p.fill('#lg_m', email); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123');
     await p.click('button:has-text("Registruj se")');
+  } else {
+    await p.fill('#lg_m', email); await p.fill('#lg_p', 'pogresna1'); await p.click('button[type=submit]');
+    await p.waitForSelector('.lg-card .err', { timeout: 20000 });
+    ok('Pogrešna lozinka je odbijena (' + email + ')', (await p.textContent('.lg-card .err')).includes('Pogrešan email ili lozinka'));
+    await p.fill('#lg_p', 'lozinka123'); await p.click('button[type=submit]');
   }
-  try { await p.waitForFunction(() => window.Cloud && Cloud._stanje().faza === 'app', { timeout: 15000 }) }
-  catch (e) { console.log('REG PAO', email, JSON.stringify(await p.evaluate(() => ({ c: Cloud._stanje(), t: document.body.innerText.slice(0, 300) }))), p._err); throw e }
+  try { await p.waitForFunction(() => window.Cloud && Cloud._stanje().faza === 'app', { timeout: 20000 }) }
+  catch (e) { console.log('PRIJAVA PALA', email, JSON.stringify(await p.evaluate(() => ({ c: Cloud._stanje(), t: document.body.innerText.slice(0, 300) }))), p._err); throw e }
   await p.waitForTimeout(500);
 }
 const S = p => p.evaluate(() => { const S = __rp7.S; return { apts: S.apts.length, owners: S.owners.filter(o => !o._stub).length, b: S.bookings.length, st: S.statements.length, audit: S.audit.length, exp: S.expenses.length, wos: S.wos.length, role: __rp7.U.role, c: Cloud._stanje() } });
@@ -49,14 +45,15 @@ const cekaj = (p, fn, arg, ms = 8000) => p.waitForFunction(fn, arg, { timeout: m
   const o1 = await A.evaluate(() => { const S = __rp7.S; const a = S.apts.find(a => a.code === '038'); return { owner: a.ownerId, apts: S.apts.filter(x => x.ownerId === a.ownerId).map(x => x.id), name: S.owners.find(o => o.id === a.ownerId).name } });
   // pozivnice preko korisničkog interfejsa
   await A.evaluate(() => go('podesavanja')); await A.waitForSelector('#cz-zap-b table');
-  await A.click('text=＋ Pozovi zaposlenog'); await A.fill('#nz_i', 'Milica Clean'); await A.fill('#nz_m', 'clean@zpm.rs'); await A.selectOption('#nz_u', 'ciscenje'); await A.click('#mok');
-  ok('Pozivnica za zaposlenog (dijalog sa porukom za slanje)', await cekaj(A, () => document.getElementById('poz_txt')?.value.includes('clean@zpm.rs')));
+  await A.click('text=＋ Napravi nalog'); await A.fill('#nz_i', 'Milica Clean'); await A.fill('#nz_m', 'clean@zpm.rs'); await A.selectOption('#nz_u', 'ciscenje'); await A.fill('#nz_l', 'lozinka123'); await A.click('#mok');
+  ok('Admin pravi nalog za zaposlenog (poruka sa emailom i lozinkom)', await cekaj(A, () => document.getElementById('nal_txt')?.value.includes('Lozinka: lozinka123')));
   await A.click('#mok');
-  await A.evaluate(() => Cloud.pozovi('recepcija@zpm.rs', 'Marko Recepcija', 'recepcija')); await A.waitForTimeout(300); await A.evaluate(() => closeM());
+  await A.evaluate(() => Cloud.napraviNalog('recepcija@zpm.rs', 'Marko Recepcija', 'recepcija', null, 'lozinka123')); await A.waitForTimeout(500); await A.evaluate(() => closeM());
+  ok('Nalog za zaposlenog vidi se u listi Zaposleni i nalozi', await cekaj(A, () => document.getElementById('cz-zap-b')?.textContent.includes('recepcija@zpm.rs')));
   await A.evaluate(id => { const o = O(id); o.email = 'vlasnik@zpm.rs'; save(false); }, o1.owner); await A.waitForTimeout(800);
   await A.evaluate(() => go('vlasnici')); await A.waitForTimeout(300);
-  await A.evaluate(id => inviteOwner(id), o1.owner); await A.waitForTimeout(400);
-  ok('Pozivnica za vlasnika sa strane Vlasnici', await cekaj(A, () => document.getElementById('poz_txt')?.value.includes('vlasnik@zpm.rs')));
+  await A.evaluate(id => inviteOwner(id), o1.owner); await A.waitForSelector('#nv_l'); await A.fill('#nv_l', 'lozinka123'); await A.click('#mok');
+  ok('Nalog za vlasnika sa strane Vlasnici („🔑 Nalog za prijavu")', await cekaj(A, () => document.getElementById('nal_txt')?.value.includes('vlasnik@zpm.rs')));
   await A.evaluate(() => closeM());
 
   // 2) vlasnik na telefonu

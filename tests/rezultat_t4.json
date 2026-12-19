@@ -1,0 +1,82 @@
+[
+ {
+  "t": "Prazna agencija: svih 12 ekrana se otvara bez greške",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Prazna strana Apartmani objašnjava prve korake",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Novi apartman bez vlasnika: traži prvo vlasnika",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Vlasnik dodat i odmah napravljen nalog (email + lozinka)",
+  "r": "PASS",
+  "det": "Zdravo Petar, napravljen je vaš nalog u aplikaciji RENT PRO 7 (Zlatibor Property Management)."
+ },
+ {
+  "t": "Novi apartman sa ugovorom po cenovniku (Full 35%, min 35 €, smena 30 € za 38 m²)",
+  "r": "PASS",
+  "det": "{\"id\":\"imxuwycz67oabb\",\"code\":\"101\",\"m2\":38,\"owner\":\"Petar Petrović\",\"pk\":\"full\",\"pct\":35,\"min\":3500,\"clean\":3000}"
+ },
+ {
+  "t": "Dupla šifra apartmana je odbijena",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Preko 80 m² bez cene smene je odbijeno (po dogovoru)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Apartman preko 80 m² sa unetom cenom smene (55 €)",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Adresa bez ključeva: traži bar jedan ključ",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Adresa apartmana sačuvana",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nova verzija ugovora (Rent 20%) sačuvana",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Rezervacija uneta kroz dijalog",
+  "r": "PASS",
+  "det": "[{\"code\":\"R-0001\",\"g\":\"Marko M.\",\"price\":32000,\"st\":\"potvrdjena\"}]"
+ },
+ {
+  "t": "Uz rezervaciju automatski planiran nalog čišćenja",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Preklapanje odbijeno već u dijalogu (pre slanja)",
+  "r": "PASS",
+  "det": "Konflikt termina: 101 je zauzet 29.12.2026.–02.01.2027. (R-0001). Smena istog da"
+ },
+ {
+  "t": "Vlasnik se samo prijavio (email + lozinka) i vidi svoja 2 apartmana i rezervaciju",
+  "r": "PASS",
+  "det": ""
+ },
+ {
+  "t": "Nema grešaka u kodu",
+  "r": "PASS",
+  "det": ""
+ }
+]

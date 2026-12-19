@@ -10,19 +10,24 @@
   "det": ""
  },
  {
-  "t": "Pozivnica za zaposlenog (dijalog sa porukom za slanje)",
+  "t": "Admin pravi nalog za zaposlenog (poruka sa emailom i lozinkom)",
   "r": "PASS",
   "det": ""
  },
  {
-  "t": "Pozivnica za vlasnika sa strane Vlasnici",
+  "t": "Nalog za zaposlenog vidi se u listi Zaposleni i nalozi",
   "r": "PASS",
   "det": ""
  },
  {
-  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (vlasnik@zpm.rs)",
+  "t": "Nalog za vlasnika sa strane Vlasnici („🔑 Nalog za prijavu\")",
   "r": "PASS",
-  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+  "det": ""
+ },
+ {
+  "t": "Pogrešna lozinka je odbijena (vlasnik@zpm.rs)",
+  "r": "PASS",
+  "det": ""
  },
  {
   "t": "Vlasnik ulazi u svoj portal",
@@ -50,9 +55,9 @@
   "det": ""
  },
  {
-  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (clean@zpm.rs)",
+  "t": "Pogrešna lozinka je odbijena (clean@zpm.rs)",
   "r": "PASS",
-  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+  "det": ""
  },
  {
   "t": "Clean servis ulazi u svoje naloge",
@@ -65,9 +70,9 @@
   "det": "obračuna 0, troškova 0"
  },
  {
-  "t": "Registracija sa pogrešnim kodom pozivnice je odbijena (recepcija@zpm.rs)",
+  "t": "Pogrešna lozinka je odbijena (recepcija@zpm.rs)",
   "r": "PASS",
-  "det": "Email i kod pozivnice se ne poklapaju, ili je pozivnica već iskorišćena. Proverite poruku koju ste dobili od agencije."
+  "det": ""
  },
  {
   "t": "Recepcija ulazi u svoj prikaz",
@@ -102,7 +107,7 @@
  {
   "t": "Bez interneta: traka pokazuje OFFLINE i izmenu na čekanju",
   "r": "PASS",
-  "det": "● OFFLINE · izmene se čuvaju na uređaju · 1 čeka slanje · sinhronizovano 21:23"
+  "det": "● OFFLINE · izmene se čuvaju na uređaju · 1 čeka slanje · sinhronizovano 22:10"
  },
  {
   "t": "Bez interneta: rezervacija označena „čeka potvrdu servera\"",
