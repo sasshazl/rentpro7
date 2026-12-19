@@ -8,6 +8,7 @@ import Pocetna from './stranice/Pocetna'
 import Korisnici from './stranice/Korisnici'
 import Agencija from './stranice/Agencija'
 import MojProfil, { NovaLozinka } from './stranice/MojProfil'
+import Uvod from './stranice/Uvod'
 
 const AuthCtx = createContext(null)
 export const useAuth = () => useContext(AuthCtx)
@@ -18,6 +19,8 @@ export default function App() {
   const [agencija, setAgencija] = useState(null)
   const [ucitava, setUcitava] = useState(true)
   const [oporavak, setOporavak] = useState(false)
+  const [kreni, setKreni] = useState(false)
+  const pokreni = useCallback(() => setKreni(true), [])
 
   const ucitajProfil = useCallback(async (s) => {
     if (!s) { setProfil(null); setAgencija(null); setUcitava(false); return }
@@ -43,6 +46,9 @@ export default function App() {
 
   const osvezi = () => ucitajProfil(sesija)
   const odjava = () => supabase.auth.signOut()
+
+  // Uvodni ekran pri svakom pokretanju (osim kad korisnik dolazi sa linka za novu lozinku)
+  if (!kreni && !oporavak) return <Uvod onKreni={pokreni} />
 
   if (sesija === undefined || (sesija && ucitava && !profil)) {
     return <div className="centar"><div className="ucitavanje">Učitavanje…</div></div>
