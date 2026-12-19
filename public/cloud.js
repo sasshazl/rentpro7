@@ -562,7 +562,7 @@
       : greska ? `<b class="cb-err">● GREŠKA</b> · ${esc(greska)}`
       : `<b class="cb-on">● ONLINE</b> · ${n ? `${n} čeka slanje` : 'sve sačuvano'}`;
     const t = poslednjaSinh ? ` · sinhronizovano ${poslednjaSinh.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' })}` : '';
-    return `${st}${t}${rtOk || !online ? '' : ' · uživo: povezujem…'}`;
+    return `${st}${t}${rtOk || !online || faza !== 'app' ? '' : ' · uživo: povezujem…'}`;
   }
   function traka() { document.querySelectorAll('.cbar').forEach(e => { e.innerHTML = trakaHtml(); e.classList.toggle('off', !online) }) }
   setInterval(traka, 30000);
@@ -621,9 +621,11 @@
     }
     crtaj();
   }
-  C.kreni = async () => {
+  let nacin = 'agencija';
+  C.kreni = async tip => {
     aktivan();
     if (faza !== 'uvod') return;
+    nacin = tip === 'vlasnik' ? 'vlasnik' : 'agencija'; ekran = 'prijava'; poruka = '';
     faza = 'ucitavanje'; crtaj();
     let st = 'login'; try { st = ucitavanje ? await ucitavanje : 'login' } catch (e) { st = 'login' }
     faza = st === 'ok' ? 'spremno' : st;
@@ -634,7 +636,7 @@
     document.body.classList.remove('mob');
     if (faza === 'uvod') { app.innerHTML = vUvod(); talasi(); return }
     if (faza === 'ucitavanje') { app.innerHTML = `<div class="login"><div class="brand"><img src="${LOGO}" alt="" class="lg-logo"><div class="t">RENT PRO <span>7</span></div></div><p>Učitavam podatke…</p></div>`; return }
-    if (faza === 'login') { app.innerHTML = vPrijava(); return }
+    if (faza === 'login') { app.innerHTML = vPrijava(); talasi(); return }
     const poruke = {
       bezprofila: ['Nalog nije povezan', 'Vaš nalog nije povezan ni sa jednom agencijom. Obratite se agenciji koja vas je pozvala.'],
       iskljucen: ['Pristup je isključen', 'Agencija je isključila vaš nalog. Obratite se agenciji.'],
@@ -647,33 +649,66 @@
 
   /* ---------- uvodni ekran sa linijama koje se njišu ---------- */
   function vUvod() {
-    return `<div class="uvod"><canvas id="uvod-c"></canvas><div class="uvod-in"><img src="${LOGO}" alt="Zlatibor Property Management" class="uvod-logo"><div class="uvod-t">RENT PRO <span>7</span></div><div class="uvod-s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="uvod-q">Vaša nekretnina. Naša briga.</div><button class="btn gold uvod-b" id="uvod-kreni" onclick="Cloud.kreni()">KRENI</button></div><div class="uvod-v">Cloud v${VERZIJA}</div></div>`;
+    return `<div class="uvod"><canvas id="uvod-c"></canvas><div class="uvod-in">
+      <div class="uvod-lw"><span class="uvod-ring"></span><img src="${LOGO}" alt="Zlatibor Property Management" class="uvod-logo"></div>
+      <div class="uvod-t">RENT PRO <span>7</span></div><div class="uvod-s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="uvod-q">Vaša nekretnina. Naša briga.</div>
+      <div class="uvod-bs"><button class="btn gold uvod-b" id="uvod-kreni" onclick="Cloud.kreni('agencija')"><span class="uvod-bi">🏢</span>Prijava agencije</button>
+      <button class="uvod-b uvod-b2" id="uvod-vlasnik" onclick="Cloud.kreni('vlasnik')"><span class="uvod-bi">🏠</span>Prijava vlasnika</button></div>
+      <p class="uvod-n">Vlasnici: email i lozinku za prijavu dobijate od agencije.</p></div>
+      <div class="uvod-v">Cloud v${VERZIJA}</div></div>`;
   }
   let talasT = null;
   function talasi() {
     const c = document.getElementById('uvod-c'); if (!c) return;
+    cancelAnimationFrame(talasT);
     const g = c.getContext('2d'), mirno = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w, h;
+    let w, h, mx = 0, cmx = 0;
     const vel = () => { const d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0) };
     vel(); addEventListener('resize', vel);
-    const N = 24;
+    const pom = e => { const x = e.touches ? e.touches[0].clientX : e.clientX; mx = (x / (w || 1) - .5) * 2 };
+    addEventListener('pointermove', pom, { passive: true });
+    const cest = [...Array(46)].map(() => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .004 + Math.random() * .012, f: Math.random() * 6.28 }));
+    const linija = (y0, amp, f1, f2, faza, s, korak = 9) => {
+      g.beginPath();
+      for (let x = -12; x <= w + 12; x += korak) {
+        const u = x / w, y = y0 + Math.sin(u * f1 + s + faza + cmx * .6) * amp + Math.sin(u * f2 - s * .63 + faza * 2.1) * amp * .3;
+        x === -12 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+    };
     const korak = t => {
-      if (!document.getElementById('uvod-c')) { cancelAnimationFrame(talasT); removeEventListener('resize', vel); return }
-      const s = t / 1000; g.clearRect(0, 0, w, h);
+      if (document.getElementById('uvod-c') !== c) { removeEventListener('resize', vel); removeEventListener('pointermove', pom); return }
+      const s = t / 1000; cmx += (mx - cmx) * .03; g.clearRect(0, 0, w, h);
+      // gornji, nežni talasi
+      for (let i = 0; i < 14; i++) {
+        const k = i / 13; linija(h * (.04 + k * .24), h * (.02 + .03 * Math.sin(k * Math.PI)), 3.4, 8, k * 2.2 + 1.3, s * .32);
+        g.strokeStyle = i % 5 === 2 ? `rgba(216,190,134,${.14 + .14 * Math.sin(k * Math.PI)})` : `rgba(150,205,185,${.04 + .08 * Math.sin(k * Math.PI)})`; g.lineWidth = 1; g.stroke();
+      }
+      // trake (providne površine)
+      for (let j = 0; j < 3; j++) {
+        linija(h * (.66 + j * .1), h * (.05 + j * .015), 2.6 + j, 6 + j, j * 1.7, s * (.25 + j * .08), 14);
+        g.lineTo(w + 12, h); g.lineTo(-12, h); g.closePath();
+        const gr = g.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, `rgba(33,134,107,${.10 - j * .02})`); gr.addColorStop(1, 'rgba(10,32,26,0)');
+        g.fillStyle = gr; g.fill();
+      }
+      // glavni snop linija
+      const N = 38;
       for (let i = 0; i < N; i++) {
-        const k = i / (N - 1), y0 = h * (0.45 + k * 0.5), amp = h * (0.045 + 0.065 * Math.sin(k * Math.PI)), zl = i % 6 === 0;
-        g.beginPath();
-        for (let x = -10; x <= w + 10; x += 8) {
-          const u = x / w, y = y0 + Math.sin(u * 5 + s * 0.55 + k * 2.4) * amp + Math.sin(u * 11 - s * 0.35 + k * 5) * amp * 0.28;
-          x === -10 ? g.moveTo(x, y) : g.lineTo(x, y);
-        }
-        g.strokeStyle = zl ? `rgba(216,190,134,${0.32 + 0.3 * Math.sin(k * Math.PI)})` : `rgba(150,205,185,${0.06 + 0.15 * Math.sin(k * Math.PI)})`;
-        g.lineWidth = zl ? 1.4 : 1; g.stroke();
+        const k = i / (N - 1), zl = i % 7 === 3;
+        linija(h * (.44 + k * .54), h * (.04 + .07 * Math.sin(k * Math.PI)), 4.6, 10.5, k * 2.6, s * .55);
+        if (zl) { g.shadowColor = 'rgba(230,204,146,.8)'; g.shadowBlur = 8 }
+        g.strokeStyle = zl ? `rgba(230,204,146,${.38 + .32 * Math.sin(k * Math.PI)})` : `rgba(150,205,185,${.05 + .16 * Math.sin(k * Math.PI)})`;
+        g.lineWidth = zl ? 1.6 : 1; g.stroke(); g.shadowBlur = 0;
+      }
+      // zlatne čestice
+      for (const p of cest) {
+        if (!mirno) { p.y -= p.v * .016; if (p.y < -.02) { p.y = 1.02; p.x = Math.random() } }
+        const a = .25 + .35 * (.5 + .5 * Math.sin(s * 1.6 + p.f));
+        g.beginPath(); g.arc(p.x * w + Math.sin(s * .5 + p.f) * 6, p.y * h, p.r, 0, 6.283); g.fillStyle = `rgba(230,204,146,${a})`; g.fill();
       }
       if (!mirno) talasT = requestAnimationFrame(korak);
     };
     talasT = requestAnimationFrame(korak);
-    document.getElementById('uvod-kreni')?.focus();
+    if (faza === 'uvod') document.getElementById('uvod-kreni')?.focus();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && faza === 'uvod') C.kreni() });
 
@@ -684,14 +719,19 @@
     const msg = poruka ? `<div class="${porukaTip === 'ok' ? 'lg-ok' : 'err'}">${esc(poruka)}</div>` : '';
     const tabs = `<div class="lg-tabs"><button class="${ekran === 'prijava' ? 'on' : ''}" onclick="Cloud.ekran('prijava')">Prijava</button><button class="${ekran === 'agencija' || inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Nova agencija</button></div>`;
     let telo;
-    if (ekran === 'prijava') telo = `<form onsubmit="event.preventDefault();Cloud.prijava()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="current-password" placeholder="Lozinka" required>${msg}<button class="btn gold" type="submit">Prijava</button></form><button class="lg-link" onclick="Cloud.ekran('lozinka')">Zaboravljena lozinka?</button>`;
+    const vl = nacin === 'vlasnik' && ekran === 'prijava';
+    if (ekran === 'prijava') telo = `${vl ? '<p class="lg-vl">Prijavite se emailom i lozinkom koje ste dobili od agencije. Videćete samo svoj apartman: rezervacije, kalendar, prihode i dokumenta.</p>' : ''}<form onsubmit="event.preventDefault();Cloud.prijava()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="current-password" placeholder="Lozinka" required>${msg}<button class="btn gold" type="submit">Prijava</button></form><button class="lg-link" onclick="Cloud.ekran('lozinka')">Zaboravljena lozinka?</button>`;
     else if (ekran === 'lozinka') telo = `<p>Upišite email naloga. Poslaćemo vam link za novu lozinku.</p><form onsubmit="event.preventDefault();Cloud.zaboravljena()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required>${msg}<button class="btn gold" type="submit">Pošalji link</button></form><button class="lg-link" onclick="Cloud.ekran('prijava')">← Nazad na prijavu</button>`;
     else telo = `<p>${inv ? 'Upišite email i kod iz pozivnice koju ste dobili od agencije.' : '<b>Samo za otvaranje nove agencije.</b> Vlasnici, zaposleni i drugi administratori ne registruju se ovde – nalog im pravi agencija, a oni se samo prijave.'}</p>
       <form onsubmit="event.preventDefault();Cloud.registracija(${inv})">${inv ? '<input id="lg_k" placeholder="Kod pozivnice (iz poruke agencije)" required autocomplete="off" style="text-transform:uppercase">' : '<input id="lg_a" placeholder="Naziv agencije" required>'}<input id="lg_i" placeholder="Ime i prezime" required autocomplete="name"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="new-password" placeholder="Lozinka (najmanje 8 znakova)" required><input id="lg_p2" type="password" autocomplete="new-password" placeholder="Ponovite lozinku" required>${msg}<button class="btn gold" type="submit">Registruj se</button></form>`;
-    return `<div class="login">${C.bar()}<div class="brand"><img src="${LOGO}" alt="Zlatibor Property Management" class="lg-logo"><div class="t">RENT PRO <span>7</span></div><div class="s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="q">Vaša nekretnina. Naša briga.</div></div>
-      <div class="rc lg-card">${ekran === 'lozinka' ? '<h3>Nova lozinka</h3>' : tabs}${telo}</div>
-      <p class="sm lg-note">Vlasnici i zaposleni: email i lozinku dobijate od agencije – samo kliknite „Prijava". Svaki korisnik vidi samo podatke za koje ima pravo.</p></div>`;
+    const nasl = ekran === 'lozinka' ? '<h3>Nova lozinka</h3>' : vl ? '<h3 class="lg-h">🏠 Prijava vlasnika</h3>' : tabs;
+    return `<div class="login lg-tal"><canvas id="uvod-c" class="lg-c"></canvas>${C.bar()}<div class="brand"><img src="${LOGO}" alt="Zlatibor Property Management" class="lg-logo"><div class="t">RENT PRO <span>7</span></div><div class="s">ZLATIBOR PROPERTY MANAGEMENT</div><div class="q">Vaša nekretnina. Naša briga.</div></div>
+      <div class="rc lg-card">${nasl}${telo}</div>
+      <p class="sm lg-note">${vl ? 'Niste vlasnik? <button class="lg-link" onclick="Cloud.nacin(\'agencija\')">Prijava agencije</button>' : 'Vlasnici i zaposleni: email i lozinku dobijate od agencije – samo kliknite „Prijava". Svaki korisnik vidi samo podatke za koje ima pravo. <button class="lg-link" onclick="Cloud.nacin(\'vlasnik\')">Prijava vlasnika ›</button>'}</p>
+      <button class="lg-link lg-pocetna" onclick="Cloud.pocetna()">← Početna</button></div>`;
   }
+  C.nacin = n => { nacin = n; ekran = 'prijava'; poruka = ''; crtaj(); document.querySelector('.lg-card input')?.focus() };
+  C.pocetna = () => { faza = 'uvod'; poruka = ''; crtaj() };
   C.ekran = e => { ekran = e; poruka = ''; crtaj(); document.querySelector('.lg-card input')?.focus() };   // odmah, da kursor ne „preskoči" dok korisnik kuca
   const P = id => (document.getElementById(id)?.value || '').trim();
   const javi = (m, tip = 'err') => {
