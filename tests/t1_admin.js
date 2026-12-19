@@ -10,7 +10,7 @@ const FAKE=require('fs').readFileSync('/home/claude/cloud/tests/fake-supabase.js
  await p.screenshot({path:OUT+'01-uvod.png'});
  await p.click('#uvod-kreni'); await p.waitForSelector('.lg-card');
  await p.screenshot({path:OUT+'02-prijava.png'});
- await p.click('text=Registracija');
+ await p.click('.lg-tabs >> text=Nova agencija');
  await p.fill('#lg_a','Zlatibor Property Management'); await p.fill('#lg_i','Saša Jakovljević'); await p.fill('#lg_m','sasa@zpm.rs'); await p.fill('#lg_p','lozinka123'); await p.fill('#lg_p2','lozinka123');
  await p.click('button:has-text("Registruj se")');
  await p.waitForSelector('.adm', {timeout:30000}).catch(async e=>{await p.screenshot({path:OUT+'XX-t1.png'});console.log('STANJE',await p.evaluate(()=>JSON.stringify(Cloud._stanje())+' | '+document.body.innerText.slice(0,400)),err);throw e});

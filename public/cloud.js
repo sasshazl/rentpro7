@@ -378,17 +378,18 @@
     const r = pl.new; if (!r || !r.vrsta) return;
     const b = base.get(k_(r.vrsta, r.id));
     if (b && b.v >= r.verzija) return;            // naša sopstvena izmena
-    await potpisi([r]); primeni(r); if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno;
+    const nova = !b && r.vrsta === 'bookings' && r.izmenio !== (prof && prof.id);
+    await potpisi([r]); primeni(r); if (nova) javiRezervaciju(r.podaci); if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno;
     poredaj(); dopuniZaUlogu(); poslednjaSinh = new Date(); sacuvajKes(); crtajUskoro();
   }
   async function dopunskiPregled() {   // kad nema veze uživo ili posle povratka interneta
     if (!ses || faza !== 'app' || !navigator.onLine) return;
     try {
-      const rows = await svi(() => sb.from('zapisi').select('vrsta,id,apt_id,owner_id,podaci,verzija,izmenjeno').gt('izmenjeno', poslednjiPregled || '1970-01-01').order('izmenjeno'));
+      const rows = await svi(() => sb.from('zapisi').select('vrsta,id,apt_id,owner_id,podaci,verzija,izmenjeno,izmenio').gt('izmenjeno', poslednjiPregled || '1970-01-01').order('izmenjeno'));
       let promena = false;
       if (rows.length) await potpisi(rows);
       if (zauzet()) return;
-      rows.forEach(r => { const b = base.get(k_(r.vrsta, r.id)); if (!b || b.v < r.verzija) { primeni(r); promena = true } if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno });
+      rows.forEach(r => { const b = base.get(k_(r.vrsta, r.id)); if (!b || b.v < r.verzija) { primeni(r); promena = true; if (!b && r.vrsta === 'bookings' && r.izmenio !== (prof && prof.id)) javiRezervaciju(r.podaci) } if (r.izmenjeno > poslednjiPregled) poslednjiPregled = r.izmenjeno });
       online = true; poslednjaSinh = new Date();
       if (promena) { poredaj(); dopuniZaUlogu(); sacuvajKes(); crtajUskoro() }
       traka();
@@ -402,6 +403,82 @@
       if (faza === 'app' && U.role) render();
     }, 700);
   }
+
+  /* ---------- obaveštenja o novim rezervacijama (zvuk + sistemsko obaveštenje) ---------- */
+  const vidKljuc = () => 'rp7_vid_' + (prof ? prof.id : 'x');
+  const zvukUklj = () => { try { return localStorage.getItem('rp7_zvuk') !== '0' } catch (e) { return true } };
+  C.pecat = () => ({ cAt: new Date().toISOString(), cBy: (typeof userName === 'function' ? userName() : '') || (prof && prof.ime) || '', cById: prof ? prof.id : '' });
+  let zvCtx = null;
+  function otkljucajZvuk() { try { if (!zvCtx) zvCtx = new (window.AudioContext || window.webkitAudioContext)(); if (zvCtx.state === 'suspended') zvCtx.resume() } catch (e) { } }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, otkljucajZvuk, { passive: true }));
+  C.zvuk = () => {   // kratak „din-don" (bez spoljnog fajla)
+    try {
+      otkljucajZvuk(); if (!zvCtx) return; const t0 = zvCtx.currentTime;
+      [[880, 0], [1318.5, .18], [1760, .36]].forEach(([f, d]) => {
+        const o = zvCtx.createOscillator(), g = zvCtx.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.35, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .55);
+        o.connect(g); g.connect(zvCtx.destination); o.start(t0 + d); o.stop(t0 + d + .6);
+      });
+    } catch (e) { }
+    try { navigator.vibrate && navigator.vibrate([120, 60, 120]) } catch (e) { }
+  };
+  function opisRez(b) {
+    const a = (S.apts || []).find(x => x.id === b.aptId);
+    const dd = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' : '';
+    const gost = b.type === 'vlasnik' ? 'Boravak vlasnika' : (b.guestName || 'Gost');
+    return `${gost} · ${a ? a.code : ''} · ${dd(b.from)}–${dd(b.to)}${b.channel ? ' · ' + b.channel : ''}`;
+  }
+  async function sistemsko(naslov, tekst, tag) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const o = { body: tekst, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag, renotify: true, vibrate: [120, 60, 120] };
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) await reg.showNotification(naslov, o); else new Notification(naslov, o);
+    } catch (e) { }
+  }
+  function javiRezervaciju(b) {
+    if (!b || !U.role || U.role === 'clean') return;
+    const ko = b.cBy ? ` · uneo/la: ${b.cBy}` : '';
+    const t = opisRez(b);
+    toast('🔔 Nova rezervacija: ' + t + ko);
+    if (zvukUklj()) C.zvuk();
+    sistemsko('Nova rezervacija' + (b.code ? ' ' + b.code : ''), t + ko, 'rez-' + (b.id || ''));
+    try { localStorage.setItem(vidKljuc(), new Date().toISOString()) } catch (e) { }
+  }
+  function noveOdPoslednjeg() {
+    if (faza !== 'app' || !S || U.role === 'clean') return;
+    let posl = null; try { posl = localStorage.getItem(vidKljuc()) } catch (e) { }
+    const sad = new Date().toISOString();
+    try { localStorage.setItem(vidKljuc(), sad) } catch (e) { }
+    if (!posl) return;   // prvi ulazak na ovom uređaju
+    const nove = (S.bookings || []).filter(b => b.cAt && b.cAt > posl && b.cById !== (prof && prof.id)).sort((a, b) => a.cAt < b.cAt ? 1 : -1);
+    if (!nove.length) return;
+    if (zvukUklj()) C.zvuk();
+    const red = b => `<div class="nrz" onclick="closeM();editBooking('${b.id}')"><b>${esc(b.code || '')}</b> ${esc(opisRez(b))}<div class="xs muted">uneo/la ${esc(b.cBy || '—')} · ${new Date(b.cAt).toLocaleString('sr-RS', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div>`;
+    const prikazi = () => { if (zauzet()) return setTimeout(prikazi, 800); modal(`🔔 Nove rezervacije (${nove.length})`, `<p class="sm">Od vašeg poslednjeg ulaska uneto je:</p>${nove.slice(0, 30).map(red).join('')}${nove.length > 30 ? `<p class="xs muted">…i još ${nove.length - 30}</p>` : ''}`, () => { }, { ok: 'U redu' }) };
+    prikazi();
+  }
+  setInterval(() => { if (faza === 'app' && document.visibilityState === 'visible') try { localStorage.setItem(vidKljuc(), new Date().toISOString()) } catch (e) { } }, 60000);
+  C.obavestenjaKartica = () => {
+    const ima = 'Notification' in window, dozv = ima ? Notification.permission : 'nema';
+    const st = !ima ? 'Ovaj pregledač ne podržava sistemska obaveštenja (na iPhone-u: prvo instalirajte aplikaciju na početni ekran).' : dozv === 'granted' ? '✅ Sistemska obaveštenja su uključena na ovom uređaju.' : dozv === 'denied' ? '⛔ Obaveštenja su blokirana u pregledaču – dozvolite ih u podešavanjima sajta (ikonica katanca pored adrese).' : 'Obaveštenja još nisu uključena na ovom uređaju.';
+    return `<div class="card"><h3>🔔 Obaveštenja o rezervacijama</h3><p class="sm">Kad neko drugi (npr. supruga ili recepcija) unese novu rezervaciju, na ovom uređaju se čuje zvuk i pojavi obaveštenje. Pri ulasku vidite spisak rezervacija unetih od vašeg poslednjeg ulaska.</p><p class="sm">${st}</p>
+      <label class="sm" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${zvukUklj() ? 'checked' : ''} onchange="Cloud.zvukPodesi(this.checked)"> Zvuk obaveštenja</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${ima && dozv !== 'granted' && dozv !== 'denied' ? '<button class="btn pr" onclick="Cloud.ukljuciObavestenja()">🔔 Uključi obaveštenja</button>' : ''}<button class="btn" onclick="Cloud.probaObavestenja()">🔊 Probaj zvuk i obaveštenje</button></div>
+      <p class="xs muted" style="margin-top:8px">Obaveštenje stiže dok je aplikacija otvorena ili radi u pozadini. Uključite na svakom telefonu i računaru posebno.</p></div>`;
+  };
+  C.zvukPodesi = v => { try { localStorage.setItem('rp7_zvuk', v ? '1' : '0') } catch (e) { } if (v) C.zvuk() };
+  C.ukljuciObavestenja = async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Obaveštenja su uključena.' : 'Obaveštenja nisu dozvoljena.') } catch (e) { toast('Obaveštenja nisu dostupna u ovom pregledaču.') } render() };
+  C.probaObavestenja = () => { C.zvuk(); toast('🔔 Probno obaveštenje: Nova rezervacija · Marko M. · 101 · 02.01.–05.01.'); sistemsko('Nova rezervacija (proba)', 'Marko M. · 101 · 02.01.–05.01. · uneo/la: ' + ((prof && prof.ime) || ''), 'proba') };
+  function pitajObavestenja() {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'default' || !['admin', 'recepcija'].includes(U.role) || localStorage.getItem('rp7_pitao_ob')) return;
+      if (zauzet()) return setTimeout(pitajObavestenja, 1500);
+      localStorage.setItem('rp7_pitao_ob', '1');
+      modal('🔔 Obaveštenja o rezervacijama', '<p>Želite li da vas ovaj uređaj obavesti zvukom i porukom kad neko drugi unese novu rezervaciju?</p><p class="xs muted">Kasnije: Podešavanja → Obaveštenja o rezervacijama.</p>', () => { C.ukljuciObavestenja() }, { ok: 'Uključi' });
+    } catch (e) { }
+  }
+  C._javi = javiRezervaciju; C._nove = noveOdPoslednjeg;
 
   /* ---------- statusna traka ONLINE / OFFLINE ---------- */
   C.bar = () => `<div class="cbar" role="status">${trakaHtml()}</div>`;
@@ -462,6 +539,8 @@
       if (!postaviUlogu()) { crtaj(); return }
       faza = 'app'; aktivan(); render(); prijaviUzivo(); razlike(); traka();
       if (U.role === 'admin' || U.role === 'recepcija') setTimeout(() => { try { loginSummary() } catch (e) { } }, 400);
+      setTimeout(noveOdPoslednjeg, 900);
+      setTimeout(pitajObavestenja, 2500);
       if (oporavak) novaLozinka();
       posalji();
       return;
@@ -529,7 +608,7 @@
   function vPrijava() {
     const inv = ekran === 'pozivnica';
     const msg = poruka ? `<div class="${porukaTip === 'ok' ? 'lg-ok' : 'err'}">${esc(poruka)}</div>` : '';
-    const tabs = `<div class="lg-tabs"><button class="${ekran === 'prijava' ? 'on' : ''}" onclick="Cloud.ekran('prijava')">Prijava</button><button class="${ekran === 'agencija' || inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Registracija</button></div>`;
+    const tabs = `<div class="lg-tabs"><button class="${ekran === 'prijava' ? 'on' : ''}" onclick="Cloud.ekran('prijava')">Prijava</button><button class="${ekran === 'agencija' || inv ? 'on' : ''}" onclick="Cloud.ekran('agencija')">Nova agencija</button></div>`;
     let telo;
     if (ekran === 'prijava') telo = `<form onsubmit="event.preventDefault();Cloud.prijava()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required><input id="lg_p" type="password" autocomplete="current-password" placeholder="Lozinka" required>${msg}<button class="btn gold" type="submit">Prijava</button></form><button class="lg-link" onclick="Cloud.ekran('lozinka')">Zaboravljena lozinka?</button>`;
     else if (ekran === 'lozinka') telo = `<p>Upišite email naloga. Poslaćemo vam link za novu lozinku.</p><form onsubmit="event.preventDefault();Cloud.zaboravljena()"><input id="lg_m" type="email" autocomplete="email" placeholder="Email" required>${msg}<button class="btn gold" type="submit">Pošalji link</button></form><button class="lg-link" onclick="Cloud.ekran('prijava')">← Nazad na prijavu</button>`;

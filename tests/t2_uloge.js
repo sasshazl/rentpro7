@@ -16,7 +16,7 @@ async function otvori(ctx, w, h, ime) {
 async function registruj(p, email, ime, agencija) {
   await p.goto(URL); await p.waitForSelector('#uvod-kreni'); await p.click('#uvod-kreni'); await p.waitForSelector('.lg-card');
   if (agencija) {
-    await p.click('.lg-tabs >> text=Registracija'); await p.fill('#lg_a', agencija);
+    await p.click('.lg-tabs >> text=Nova agencija'); await p.fill('#lg_a', agencija);
     await p.fill('#lg_i', ime); await p.fill('#lg_m', email); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123');
     await p.click('button:has-text("Registruj se")');
   } else {

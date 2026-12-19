@@ -114,7 +114,7 @@
         const ex = db.zapisi.find(z => z.agencija_id === p.agencija_id && z.vrsta === c.vrsta && z.id === c.id);
         try {
           if (c.obrisi) { if (ex && p.uloga === 'admin' && (!c.verzija || ex.verzija === c.verzija)) { db.zapisi.splice(db.zapisi.indexOf(ex), 1); emit('DELETE', null, ex); rez.push({ vrsta: c.vrsta, id: c.id, status: 'ok' }) } else rez.push({ vrsta: c.vrsta, id: c.id, status: 'nema' }); continue }
-          const n = { agencija_id: p.agencija_id, vrsta: c.vrsta, id: c.id, apt_id: c.apt_id || null, owner_id: c.owner_id || null, podaci: c.podaci };
+          const n = { agencija_id: p.agencija_id, vrsta: c.vrsta, id: c.id, apt_id: c.apt_id || null, owner_id: c.owner_id || null, podaci: c.podaci, izmenio: p.id };
           if (!c.verzija) {
             if (ex) { rez.push({ vrsta: c.vrsta, id: c.id, status: 'sukob' }); continue }
             if (!smeUpis(db, p, n, 'insert')) throw new Error('new row violates row-level security policy');

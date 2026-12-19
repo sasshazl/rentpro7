@@ -13,7 +13,7 @@ const racunaj = (per) => { const S = __rp7.S, o = {}; S.apts.forEach(a => per.fo
   const orig = await p0.evaluate(racunaj, PER); console.log('original ok');
   // 2) cloud
   const c1 = await b.newContext(); await c1.addInitScript(FAKE); const p = await c1.newPage(); p.setDefaultTimeout(90000); p0.setDefaultTimeout(90000); const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.goto('http://localhost:8090/'); await p.click('#uvod-kreni'); await p.click('.lg-tabs >> text=Registracija');
+  await p.goto('http://localhost:8090/'); await p.click('#uvod-kreni'); await p.click('.lg-tabs >> text=Nova agencija');
   await p.fill('#lg_a', 'ZPM'); await p.fill('#lg_i', 'Test'); await p.fill('#lg_m', 't@zpm.rs'); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123'); await p.click('button:has-text("Registruj se")');
   await p.waitForFunction(() => Cloud._stanje().faza === 'app').catch(async e => { console.log('KORAK registracija', await p.evaluate(() => JSON.stringify(Cloud._stanje()) + document.body.innerText.slice(0, 200))); throw e });
   await p.evaluate(() => Cloud.uvozDemo()); await p.click('#mok'); await p.waitForFunction(() => Cloud._stanje().base > 1000, null, { timeout: 20000 });

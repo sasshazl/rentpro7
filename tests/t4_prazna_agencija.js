@@ -9,7 +9,7 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL',
   const b = await chromium.launch(); const ctx = await b.newContext(); await ctx.addInitScript(FAKE);
   const p = await ctx.newPage(); p.setDefaultTimeout(60000); await p.setViewportSize({ width: 1366, height: 820 });
   const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.goto('http://localhost:8090/'); await p.click('#uvod-kreni'); await p.click('.lg-tabs >> text=Registracija');
+  await p.goto('http://localhost:8090/'); await p.click('#uvod-kreni'); await p.click('.lg-tabs >> text=Nova agencija');
   await p.fill('#lg_a', 'Zlatibor Property Management'); await p.fill('#lg_i', 'Saša'); await p.fill('#lg_m', 'sasa@zpm.rs'); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123');
   await p.click('button:has-text("Registruj se")'); await p.waitForFunction(() => Cloud._stanje().faza === 'app');
   const views = ['pregled', 'kalendar', 'rezervacije', 'vlasnici', 'apartmani', 'finansije', 'cenovnik', 'clean', 'recepcija', 'smart', 'dokumentacija', 'podesavanja'];

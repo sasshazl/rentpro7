@@ -618,7 +618,7 @@ function editBooking(id,pre){
    if(fin&&(isLocked(b.aptId,b.from,b.to)||isLocked(nb.aptId,nb.from,nb.to)))return 'Period je zaključan obračunom. Izmena finansija nije dozvoljena – napravite novu verziju obračuna u Finansijama.';
    const ch=Object.keys(nb).filter(k=>nb[k]!==b[k]);Object.assign(b,nb);syncWO(b);if(ch.length)log('Rezervacija izmenjena',`${b.code} (${A(b.aptId).code}): ${ch.join(', ')}`);toast('Rezervacija sačuvana.');
   }else{
-   S.bseq=nextBseq();const n=Object.assign({id:uid(),code:'R-'+String(S.bseq).padStart(4,'0')},nb);S.bookings.push(n);syncWO(n);log('Nova rezervacija',`${n.code} · ${apt.code} · ${fd(n.from)}–${fd(n.to)} · ${eur(n.price)}`);toast(`Rezervacija ${n.code} sačuvana.`);
+   S.bseq=nextBseq();const n=Object.assign({id:uid(),code:'R-'+String(S.bseq).padStart(4,'0')},nb,Cloud.pecat());S.bookings.push(n);syncWO(n);log('Nova rezervacija',`${n.code} · ${apt.code} · ${fd(n.from)}–${fd(n.to)} · ${eur(n.price)}`);toast(`Rezervacija ${n.code} sačuvana.`);
   }
  },{ok:'Sačuvaj',wide:true,extra:(id&&b.type==='gost'&&ACTIVE.concat(['upit']).includes(b.status)&&!lk?`<button class="btn dan" style="margin-right:auto" onclick="cancelBooking('${id}')">Otkaži rezervaciju</button>`:'')+(id&&b.type==='gost'&&ACTIVE.includes(b.status)&&b.to>=todayISO()?`<button class="btn gold" onclick="sendGuest('${id}')">${ic('send',15)} Uputstvo gostu</button>`:'')});
  if(!id)bCena();else{const h=document.getElementById('b_cena_h');if(h)bCena(false)}
@@ -1422,7 +1422,7 @@ function avPod(){
  <div class="row" style="margin-top:10px"><button class="btn" onclick="saveKurs()">Sačuvaj kurs</button><button class="btn" onclick="toggleTheme()">Tema: ${S.settings.theme==='dark'?'tamna':'svetla'}</button><button class="btn" onclick="toggleCur()">Prikaz: ${S.settings.cur}</button></div>
  <p class="xs muted">Format datuma dd.MM.yyyy · vremenska zona Europe/Belgrade · srpski (latinica).</p></div>
  <div class="card"><h3>Cenovnik i paketi</h3><p class="sm">Paketi (Clean & Host, Rent, Full), cene smena, praznični cenovnik, vanredne usluge i račun agencije uređuju se na posebnoj strani.</p><button class="btn pr" onclick="go('cenovnik')">💼 Otvori Cenovnik i pakete</button></div>
- ${Cloud.instalKartica()}<div class="card"><h3>Moj nalog</h3><p class="sm">${esc(userName())}</p><div class="row"><button class="btn" onclick="Cloud.promeniLozinku()">Promeni lozinku</button><button class="btn" onclick="logout()">Odjava</button></div></div>
+ ${Cloud.instalKartica()}${Cloud.obavestenjaKartica()}<div class="card"><h3>Moj nalog</h3><p class="sm">${esc(userName())}</p><div class="row"><button class="btn" onclick="Cloud.promeniLozinku()">Promeni lozinku</button><button class="btn" onclick="logout()">Odjava</button></div></div>
  <div class="card"><h3>Integracije</h3>${Cloud.podIntegracije()}</div>${Cloud.podKartice()}</div>`;
 }
 function saveKurs(){const k=Number(V('s_k').replace(',','.'));if(!(k>0)){toast('Unesite ispravan kurs.');return}S.settings.kurs=k;log('Kurs izmenjen',String(k));toast('Kurs sačuvan.');save()}
@@ -1627,7 +1627,7 @@ function reviewReq(id){
  const r=S.requests.find(x=>x.id===id),a=A(r.aptId);const c=conflict(r.aptId,r.from,r.to);
  modal('Zahtev vlasnika za lični boravak',`<p>${esc(O(r.ownerId).name)} · ${a.code} · ${fd(r.from)}–${fd(r.to)}</p>${r.note?`<p class="sm">${esc(r.note)}</p>`:''}${c?`<div class="err">Konflikt: termin je u međuvremenu zauzet (${c.code}). Odobrenje nije moguće.</div>`:''}`,()=>{
   if(conflict(r.aptId,r.from,r.to))return 'Termin je zauzet – nije moguće odobriti.';
-  S.bseq=nextBseq();S.bookings.push({id:uid(),code:'R-'+String(S.bseq).padStart(4,'0'),aptId:r.aptId,from:r.from,to:r.to,channel:'Vlasnik',guests:0,price:0,platformFee:0,paid:0,platformConfirmed:true,status:'potvrdjena',type:'vlasnik',guestName:'Vlasnik – lični boravak',extId:'',payVia:'vlasnik',etur:'—',note:r.note});
+  S.bseq=nextBseq();S.bookings.push({...Cloud.pecat(),id:uid(),code:'R-'+String(S.bseq).padStart(4,'0'),aptId:r.aptId,from:r.from,to:r.to,channel:'Vlasnik',guests:0,price:0,platformFee:0,paid:0,platformConfirmed:true,status:'potvrdjena',type:'vlasnik',guestName:'Vlasnik – lični boravak',extId:'',payVia:'vlasnik',etur:'—',note:r.note});
   r.status='odobren';log('Lični boravak odobren',`${a.code} · ${fd(r.from)}–${fd(r.to)}`);
  },{ok:'Odobri',extra:`<button class="btn dan" style="margin-right:auto" onclick="rejectReq('${id}')">Odbij</button>`});
 }
