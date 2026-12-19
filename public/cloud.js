@@ -513,6 +513,44 @@
       modal('🔔 Obaveštenja o rezervacijama', '<p>Želite li da vas ovaj uređaj obavesti zvukom i porukom kad neko drugi unese novu rezervaciju?</p><p class="xs muted">Kasnije: Podešavanja → Obaveštenja o rezervacijama.</p>', () => { C.ukljuciObavestenja() }, { ok: 'Uključi' });
     } catch (e) { }
   }
+  /* ---------- meni (tri crte) ---------- */
+  C.meni = v => {
+    U.menu = v === undefined ? !U.menu : !!v;
+    document.querySelector('.side')?.classList.toggle('open', U.menu);
+    document.querySelector('.scrim')?.classList.toggle('on', U.menu);
+    if (U.menu) setTimeout(() => document.querySelector('.side nav button.on')?.scrollIntoView({ block: 'nearest' }), 280);
+  };
+  let swX = null;
+  document.addEventListener('touchstart', e => { swX = e.target.closest && e.target.closest('.side.open') ? e.touches[0].clientX : null }, { passive: true });
+  document.addEventListener('touchmove', e => { if (swX != null && e.touches[0].clientX - swX < -60) { swX = null; C.meni(false) } }, { passive: true });
+  C.korisnikInfo = () => {
+    const ime = (prof && prof.ime) || (typeof userName === 'function' ? userName() : '') || '';
+    const inic = ime.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || 'RP';
+    return { ime, inic, uloga: (prof && ULOGA_TXT[prof.uloga]) || '', agencija: (ag && ag.naziv) || '' };
+  };
+  /* ---------- dugme / pokret „nazad" na telefonu: ne izlazi iz aplikacije ---------- */
+  let pocTab = null, izlazT = 0;
+  const cuvar = () => { try { history.pushState({ rp7: 1 }, '') } catch (e) { } };
+  function pripremiNazad() {
+    pocTab = U.tab;
+    try { if (!history.state || !history.state.rp7) cuvar() } catch (e) { }
+  }
+  function korakNazad() {
+    const m = document.getElementById('modal'); if (m && m.innerHTML) { closeM(); return true }
+    if (U.menu) { C.meni(false); return true }
+    if (U.zp) { zpClose(); return true }
+    if (U.rep) { closeRep(); return true }
+    if (U.fc) { closeFC(); return true }
+    if (U.role === 'admin') { if (U.view && U.view !== 'pregled') { go('pregled'); return true } return false }
+    if (U.tab !== pocTab) { U.tab = pocTab; render(); window.scrollTo(0, 0); return true }
+    return false;
+  }
+  window.addEventListener('popstate', () => {
+    if (faza !== 'app' || !U.role) return;
+    if (korakNazad()) { cuvar(); return }
+    if (Date.now() - izlazT < 2500) { history.back(); return }       // drugi put zaredom na početnoj = izlaz
+    izlazT = Date.now(); toast('Prevucite nazad još jednom za izlaz iz aplikacije.'); cuvar();
+  });
   C._javi = javiRezervaciju; C._nove = noveOdPoslednjeg;
 
   /* ---------- statusna traka ONLINE / OFFLINE ---------- */
@@ -572,7 +610,7 @@
   async function udji() {
     if (faza === 'spremno') {
       if (!postaviUlogu()) { crtaj(); return }
-      faza = 'app'; aktivan(); render(); prijaviUzivo(); razlike(); traka();
+      faza = 'app'; aktivan(); render(); prijaviUzivo(); razlike(); traka(); pripremiNazad();
       if (U.role === 'admin' || U.role === 'recepcija') setTimeout(() => { try { loginSummary() } catch (e) { } }, 400);
       setTimeout(noveOdPoslednjeg, 900);
       setTimeout(pitajObavestenja, 2500);

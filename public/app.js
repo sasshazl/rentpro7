@@ -366,10 +366,12 @@ function go(v){U.view=v;U.menu=false;render();window.scrollTo(0,0)}
 function vAdmin(){
  const t=NAV.find(n=>n[0]===U.view)||NAV[0];
  const views={pregled:avPregled,kalendar:avKalendar,rezervacije:avRez,vlasnici:avVlasnici,apartmani:avApt,finansije:avFin,cenovnik:avCen,clean:avClean,recepcija:()=>recBody(true),smart:avSmart,dokumentacija:avDok,podesavanja:avPod};
- return `<div class="adm"><aside class="side ${U.menu?'open':''}"><div class="logo" style="display:flex;align-items:center;gap:10px"><img src="${LOGO}" alt="" style="width:42px;height:42px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ADMIN PANEL</small></div></div><nav>${NAV.map(n=>`<button class="${U.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1],19)}</span>${n[2]}</button>`).join('')}${Cloud.dugmeInstal('side')}</nav>
- <div class="sp"></div><div class="xs" style="padding:14px 18px;opacity:.6">Zlatibor Property Management<br>Cloud v${Cloud.VERZIJA} · Europe/Belgrade</div></aside>
+ const ki=Cloud.korisnikInfo();
+ return `<div class="adm"><div class="scrim ${U.menu?'on':''}" onclick="Cloud.meni(false)"></div><aside class="side ${U.menu?'open':''}"><div class="logo" style="display:flex;align-items:center;gap:10px"><img src="${LOGO}" alt="" style="width:42px;height:42px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ADMIN PANEL</small></div><button class="side-x" onclick="Cloud.meni(false)" title="Zatvori meni" aria-label="Zatvori meni">✕</button></div>
+ <div class="side-u"><span class="av">${esc(ki.inic)}</span><div><b>${esc(ki.ime)}</b><small>${esc(ki.uloga)}${ki.agencija?' · '+esc(ki.agencija):''}</small></div></div><nav>${NAV.map(n=>`<button class="${U.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1],19)}</span>${n[2]}</button>`).join('')}${Cloud.dugmeInstal('side')}</nav>
+ <div class="sp"></div><button class="side-out" onclick="logout()">${ic('logout',18)} Odjava</button><div class="xs" style="padding:10px 18px 16px;opacity:.6">Zlatibor Property Management<br>Cloud v${Cloud.VERZIJA} · Europe/Belgrade</div></aside>
  <div class="main">${Cloud.bar()}
- <header class="top"><button class="btn sm ham" onclick="U.menu=!U.menu;render()">☰</button><h1>${t[2]}</h1><span class="muted sm">${fd(todayISO())}</span><span class="sp"></span>
+ <header class="top"><button class="ham" onclick="Cloud.meni()" title="Meni" aria-label="Otvori meni"><i></i><i></i><i></i></button><h1>${t[2]}</h1><span class="muted sm">${fd(todayISO())}</span><span class="sp"></span>
  <button class="btn sm" onclick="toggleCur()" title="Prikaz valute">${S.settings.cur==='EUR'?'€ EUR':'RSD'}</button><button class="btn sm" onclick="toggleTheme()" title="Tema">${ic(S.settings.theme==='dark'?'sun':'moon',18)}</button>
  ${bellBtn('btn sm')}<span class="sm b">${esc(userName())}</span><button class="btn sm" onclick="logout()" title="Odjava" aria-label="Odjava">${ic('logout',18)}</button></header>
  <section class="view">${views[U.view]()}</section></div></div>${U.view==='kalendar'?vBigCal():''}${U.fc&&A(U.fc.aptId)?vFC():''}${U.rep?vRep():''}${U.zp?vZP():''}`;
