@@ -519,7 +519,7 @@
       if (!mirno) talasT = requestAnimationFrame(korak);
     };
     talasT = requestAnimationFrame(korak);
-    setTimeout(() => document.getElementById('uvod-kreni')?.focus(), 50);
+    document.getElementById('uvod-kreni')?.focus();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && faza === 'uvod') C.kreni() });
 
@@ -538,7 +538,7 @@
       <div class="rc lg-card">${ekran === 'lozinka' ? '<h3>Nova lozinka</h3>' : tabs}${telo}</div>
       <p class="sm lg-note">Vlasnici i zaposleni: email i lozinku dobijate od agencije – samo kliknite „Prijava". Svaki korisnik vidi samo podatke za koje ima pravo.</p></div>`;
   }
-  C.ekran = e => { ekran = e; poruka = ''; crtaj(); setTimeout(() => document.querySelector('.lg-card input')?.focus(), 30) };
+  C.ekran = e => { ekran = e; poruka = ''; crtaj(); document.querySelector('.lg-card input')?.focus() };   // odmah, da kursor ne „preskoči" dok korisnik kuca
   const P = id => (document.getElementById(id)?.value || '').trim();
   const javi = (m, tip = 'err') => {
     poruka = m; porukaTip = tip;
@@ -829,6 +829,31 @@
     modal(`Agencija · ${a.naziv}`, `<label class="f">Paket licence<select id="sa_p">${['DEMO', 'BASIC', 'PROFESSIONAL', 'BUSINESS', 'ENTERPRISE'].map(p => `<option ${p === a.paket ? 'selected' : ''}>${p}</option>`).join('')}</select></label><label class="chk" style="margin-top:10px"><input type="checkbox" id="sa_a" ${a.aktivna ? 'checked' : ''}><span class="sp">Agencija je aktivna (isključena agencija ne može da se prijavi)</span></label>`, () => {
       sb.rpc('super_postavi_agenciju', { aid: id, aktivna_: document.getElementById('sa_a').checked, paket_: V('sa_p') }).then(({ error }) => { toast(error ? prevedi(error) : 'Sačuvano.'); superAg() });
     }, { ok: 'Sačuvaj' });
+  };
+
+  /* ---------- instalacija aplikacije (PWA) ---------- */
+  let instPrompt = null;
+  const instalirana = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const iOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instPrompt = e; document.querySelectorAll('.inst-b').forEach(b => b.hidden = false) });
+  window.addEventListener('appinstalled', () => { instPrompt = null; document.querySelectorAll('.inst-b').forEach(b => b.hidden = true); toast('Aplikacija RENT PRO 7 je instalirana.') });
+  const IKONA = (sz = 19) => `<svg class="ico ln" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg>`;
+  C.dugmeInstal = vrsta => {
+    if (instalirana()) return '';
+    if (vrsta === 'ib') return `<button class="ib inst-b" onclick="Cloud.instaliraj()" title="Instaliraj aplikaciju" aria-label="Instaliraj aplikaciju">${IKONA(19)}</button>`;
+    if (vrsta === 'side') return `<button class="inst-b inst-side" onclick="Cloud.instaliraj()"><span class="ic">${IKONA(19)}</span>Instaliraj aplikaciju</button>`;
+    return `<button class="btn pr inst-b" onclick="Cloud.instaliraj()">${IKONA(18)} Instaliraj aplikaciju</button>`;
+  };
+  C.instalKartica = () => `<div class="card"><h3>📲 Aplikacija na telefonu i računaru</h3>${instalirana() ? '<p class="sm">✅ Aplikacija je instalirana na ovom uređaju.</p>' : `<p class="sm">Instalirajte RENT PRO 7 kao aplikaciju: ikonica na početnom ekranu, otvaranje preko celog ekrana, rad i bez interneta.</p>${C.dugmeInstal('btn')}`}<p class="xs muted" style="margin-top:8px">Isti link pošaljite vlasnicima i radnicima: <b>${esc(linkReg())}</b> – posle prijave i oni imaju dugme za instalaciju.</p></div>`;
+  C.instaliraj = async () => {
+    if (instPrompt) {
+      instPrompt.prompt();
+      const { outcome } = await instPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+      if (outcome === 'accepted') instPrompt = null;
+      return;
+    }
+    if (iOS()) return modal('Instalacija na iPhone / iPad', `<ol class="sm" style="padding-left:18px;line-height:1.9"><li>Otvorite <b>${esc(linkReg())}</b> u pregledaču <b>Safari</b>.</li><li>Dodirnite dugme <b>Deli</b> (kvadrat sa strelicom nagore, dole na ekranu).</li><li>Izaberite <b>„Dodaj na početni ekran"</b> (Add to Home Screen).</li><li>Dodirnite <b>Dodaj</b> – ikonica RENT PRO 7 je na početnom ekranu.</li></ol>`, () => { }, { ok: 'Razumem' });
+    modal('Instalacija aplikacije', `<p class="sm">Pregledač još nije ponudio automatsku instalaciju (to se desi posle nekoliko sekundi na sajtu, samo u Chrome-u, Edge-u i Samsung Internetu). Instalirajte ručno:</p><ul class="sm" style="padding-left:18px;line-height:1.9"><li><b>Android (Chrome):</b> meni ⋮ gore desno → <b>„Instaliraj aplikaciju"</b> ili <b>„Dodaj na početni ekran"</b>.</li><li><b>Računar (Chrome / Edge):</b> ikonica <b>⊕ Instaliraj</b> desno u adresnoj traci, ili meni ⋮ → <b>„Instaliraj RENT PRO 7"</b>.</li><li><b>iPhone:</b> Safari → Deli → „Dodaj na početni ekran".</li></ul>`, () => { }, { ok: 'Razumem' });
   };
 
   /* ---------- test pristup ---------- */

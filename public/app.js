@@ -364,7 +364,7 @@ function go(v){U.view=v;U.menu=false;render();window.scrollTo(0,0)}
 function vAdmin(){
  const t=NAV.find(n=>n[0]===U.view)||NAV[0];
  const views={pregled:avPregled,kalendar:avKalendar,rezervacije:avRez,vlasnici:avVlasnici,apartmani:avApt,finansije:avFin,cenovnik:avCen,clean:avClean,recepcija:()=>recBody(true),smart:avSmart,dokumentacija:avDok,podesavanja:avPod};
- return `<div class="adm"><aside class="side ${U.menu?'open':''}"><div class="logo" style="display:flex;align-items:center;gap:10px"><img src="${LOGO}" alt="" style="width:42px;height:42px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ADMIN PANEL</small></div></div><nav>${NAV.map(n=>`<button class="${U.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1],19)}</span>${n[2]}</button>`).join('')}</nav>
+ return `<div class="adm"><aside class="side ${U.menu?'open':''}"><div class="logo" style="display:flex;align-items:center;gap:10px"><img src="${LOGO}" alt="" style="width:42px;height:42px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ADMIN PANEL</small></div></div><nav>${NAV.map(n=>`<button class="${U.view===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${ic(n[1],19)}</span>${n[2]}</button>`).join('')}${Cloud.dugmeInstal('side')}</nav>
  <div class="sp"></div><div class="xs" style="padding:14px 18px;opacity:.6">Zlatibor Property Management<br>Cloud v${Cloud.VERZIJA} · Europe/Belgrade</div></aside>
  <div class="main">${Cloud.bar()}
  <header class="top"><button class="btn sm ham" onclick="U.menu=!U.menu;render()">☰</button><h1>${t[2]}</h1><span class="muted sm">${fd(todayISO())}</span><span class="sp"></span>
@@ -401,7 +401,7 @@ function avPregled(){
  <div class="card kpi"><div class="lbl">Apartmani</div><div class="val">${S.apts.length}</div><div class="sm muted">${new Set(S.apts.map(a=>a.ownerId)).size} vlasnika</div></div>
  <div class="card kpi"><div class="lbl">Promet · ${MES[Number(cp.slice(5))-1]}</div><div class="val">${money(mt.g)}</div><div class="sm muted">bruto smeštaj, po noćenjima</div></div>
  <div class="card kpi"><div class="lbl">Provizija agencije</div><div class="val">${money(mt.ag)}</div><div class="sm muted">obračunata naknada</div></div>
- <div class="card kpi"><div class="lbl">Popunjenost danas</div><div class="val">${Math.round(occ/S.apts.length*100)}%</div><div class="sm muted">${occ} / ${S.apts.length} zauzeto</div></div></div>
+ <div class="card kpi"><div class="lbl">Popunjenost danas</div><div class="val">${S.apts.length?Math.round(occ/S.apts.length*100):0}%</div><div class="sm muted">${occ} / ${S.apts.length} zauzeto</div></div></div>
  <div class="grid sec" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
  <div class="card"><h3>Mesečni promet (bruto smeštaj)</h3>${barChart(vals,pers.map(p=>MES_K[Number(p.slice(5))-1]),170,5)}</div>
  <div class="card"><h3>Danas · ${fd(T)}</h3>
@@ -427,7 +427,7 @@ function vBigCal(){
  const order=Object.keys(BCOL).concat([...new Set(S.apts.map(a=>a.building))].filter(b=>!BCOL[b])),blds=order.filter(b=>S.apts.some(a=>a.building===b)&&(!fb||b===fb));
  const act=S.bookings.filter(b=>ACTIVE.includes(b.status)),occT=S.apts.filter(a=>act.some(b=>b.aptId===a.id&&b.from<=T&&T<b.to)).length;
  const arr=act.filter(b=>b.from===T&&b.type==='gost').length,dep=act.filter(b=>b.to===T&&b.type==='gost').length;
- const mN=sum(act.filter(b=>b.type==='gost'),b=>nightly(b).filter(x=>x.d>=start&&x.d<end).length),mOcc=Math.round(mN/(S.apts.length*n)*100);
+ const mN=sum(act.filter(b=>b.type==='gost'),b=>nightly(b).filter(x=>x.d>=start&&x.d<end).length),mOcc=S.apts.length&&n?Math.round(mN/(S.apts.length*n)*100):0;
  const head=`<div class="bcr bch"><div class="bcl hd" style="width:${L}px">Apartman</div><div class="bcd">${days.map((d,i)=>`<div class="dh ${dow(d)>4?'we':''} ${i===ti?'td':''}" style="width:${W}px"><span>${DANI[dow(d)]}</span><b>${Number(d.slice(8))}</b></div>`).join('')}</div></div>`;
  const row=a=>{const k=aptStatus(a.id),bs=S.bookings.filter(b=>b.aptId===a.id&&(ACTIVE.includes(b.status)||b.status==='upit')&&b.from<end&&b.to>start&&(!fs||b.status===fs||(fs==='vlasnik'&&b.type==='vlasnik')));
   const bars=bs.map(b=>{const si=diffD(start,b.from),ei=diffD(start,b.to),l=si<0?0:(si+.5)*W,r=ei>=n?n*W:(ei+.5)*W,w=r-l,ps=payState(b),nm=b.type==='gost'?b.guestName:b.type==='vlasnik'?'Vlasnik':'Održavanje';
@@ -1368,7 +1368,7 @@ function avPod(){
  <div class="row" style="margin-top:10px"><button class="btn" onclick="saveKurs()">Sačuvaj kurs</button><button class="btn" onclick="toggleTheme()">Tema: ${S.settings.theme==='dark'?'tamna':'svetla'}</button><button class="btn" onclick="toggleCur()">Prikaz: ${S.settings.cur}</button></div>
  <p class="xs muted">Format datuma dd.MM.yyyy · vremenska zona Europe/Belgrade · srpski (latinica).</p></div>
  <div class="card"><h3>Cenovnik i paketi</h3><p class="sm">Paketi (Clean & Host, Rent, Full), cene smena, praznični cenovnik, vanredne usluge i račun agencije uređuju se na posebnoj strani.</p><button class="btn pr" onclick="go('cenovnik')">💼 Otvori Cenovnik i pakete</button></div>
- <div class="card"><h3>Moj nalog</h3><p class="sm">${esc(userName())}</p><div class="row"><button class="btn" onclick="Cloud.promeniLozinku()">Promeni lozinku</button><button class="btn" onclick="logout()">Odjava</button></div></div>
+ ${Cloud.instalKartica()}<div class="card"><h3>Moj nalog</h3><p class="sm">${esc(userName())}</p><div class="row"><button class="btn" onclick="Cloud.promeniLozinku()">Promeni lozinku</button><button class="btn" onclick="logout()">Odjava</button></div></div>
  <div class="card"><h3>Integracije</h3>${Cloud.podIntegracije()}</div>${Cloud.podKartice()}</div>`;
 }
 function saveKurs(){const k=Number(V('s_k').replace(',','.'));if(!(k>0)){toast('Unesite ispravan kurs.');return}S.settings.kurs=k;log('Kurs izmenjen',String(k));toast('Kurs sačuvan.');save()}
@@ -1493,7 +1493,7 @@ function closeInc(id){const i=S.incidents.find(x=>x.id===id);i.status='zatvoren'
 
 /* ---------- MOBILNI OKVIR ---------- */
 function phone(title,hello,tabs,body){
- return `<div class="phone">${Cloud.bar()}<header class="mh"><div class="r1"><img src="${LOGO}" alt="" style="width:40px;height:40px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ZLATIBOR PROPERTY MANAGEMENT</small></div><span class="sp"></span>${U.role==='recepcija'?bellBtn('ib'):''}<button class="ib" onclick="toggleTheme()" title="Tema" aria-label="Tema">${ic(S.settings.theme==='dark'?'sun':'moon',19)}</button><button class="ib" onclick="logout()" title="Odjava" aria-label="Odjava">${ic('logout',19)}</button></div><div class="hi">${hello}</div></header>
+ return `<div class="phone">${Cloud.bar()}<header class="mh"><div class="r1"><img src="${LOGO}" alt="" style="width:40px;height:40px;border-radius:50%;flex:none"><div><b>RENT PRO 7</b><small>ZLATIBOR PROPERTY MANAGEMENT</small></div><span class="sp"></span>${U.role==='recepcija'?bellBtn('ib'):''}${Cloud.dugmeInstal('ib')}<button class="ib" onclick="toggleTheme()" title="Tema" aria-label="Tema">${ic(S.settings.theme==='dark'?'sun':'moon',19)}</button><button class="ib" onclick="logout()" title="Odjava" aria-label="Odjava">${ic('logout',19)}</button></div><div class="hi">${hello}</div></header>
  <main class="mc">${body}</main><nav class="bn">${tabs.map(t=>`<button class="${U.tab===t[0]?'on':''}" onclick="U.tab='${t[0]}';render();window.scrollTo(0,0)"><span class="ic">${ICP[t[1]]?ic(t[1],22):t[1]}</span>${t[2]}</button>`).join('')}</nav></div>${U.zp?vZP():''}`;
 }
 
