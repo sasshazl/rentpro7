@@ -116,6 +116,11 @@ function sysTitle(k){const p=pkOf(k);return p==='clean'?'Clean & Host':`${PK[p][
 const PK={clean:['Clean & Host','#245c8f','#e1ecf8'],rent:['Rent Management','#0f6b4c','#e3f3ec'],full:['Full Management','#7a5b18','#f4ead3']};
 const pkOf=c=>c.paket||(c.cleanIncluded?'full':'rent');
 function pkName(c){const p=pkOf(c);return p==='clean'?'Clean & Host':`${PK[p][0]} ${String(c.pct).replace('.',',')}%`}
+const KOM_TXT=['Kombinovani management','agencija i vlasnik dovode goste'],SAMO_TXT=['Samo agencija','agencija dovodi sve goste'];
+function komBadge(c){if(pkOf(c)==='clean')return '';return c.kombinovano!==false?`<span class="kmb on">⇄ ${KOM_TXT[0]}</span>`:`<span class="kmb">${SAMO_TXT[0]}</span>`}
+function komIzbor(id,v){return `<div class="kmi" id="${id}_w"><input type="hidden" id="${id}" value="${v?'1':'0'}">${[[1,'⇄ '+KOM_TXT[0],'Agencija i vlasnik dovode goste. Za goste vlasnika: Clean & Host po smeni.'],[0,'🏢 '+SAMO_TXT[0],'Sve goste dovodi agencija.']].map(([x,t,o])=>`<button type="button" class="${(v?1:0)===x?'on':''}" onclick="komPick('${id}',${x})"><b>${t}</b><small>${o}</small></button>`).join('')}</div>`}
+function komPick(id,x){document.getElementById(id).value=x?'1':'0';document.querySelectorAll('#'+id+'_w button').forEach((b,i)=>b.classList.toggle('on',(i===0?1:0)===x))}
+function buduciUgovor(aptId){const T=todayISO();return S.contracts.filter(c=>c.aptId===aptId&&c.from>T).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:b.version-a.version).find(f=>contractFor(aptId,f.from)?.id===f.id)}
 function pkBadge(c,short){const p=pkOf(c);return `<span class="pkb" style="color:${PK[p][1]};background:${PK[p][2]}">${esc(short&&p!=='clean'?p==='rent'?'Rent '+c.pct+'%':'Full '+c.pct+'%':pkName(c))}</span>`}
 function pkTerms(c,apt){const p=pkOf(c),cp=cleanPrice(apt,'2027-02-01','',c),ny=cleanPrice(apt,'2026-12-31','Vlasnik šalje',c);const cl=cp?`${eur0(cp)} po smeni`:'po dogovoru';
  const base=c.base==='bruto'?'od naplaćenog prihoda od smeštaja (pre provizija platformi)':'od prihoda posle provizija platformi';
@@ -720,10 +725,10 @@ function avApt(){
   return `<section class="agrp" id="g_${bn.replace(/\W/g,'')}"><div class="ghd" style="--c:${bcol(bn)}"><b>${esc(bn)}</b><span>${aps.length} ${aps.length===1?'apartman':'apartmana'} · danas zauzeto ${occ}/${aps.length}</span></div>
   <div class="agrid">${aps.map(a=>{const o=O(a.ownerId),c=contractFor(a.id,T),td=aptToday(a),na=S.bookings.filter(b=>b.aptId===a.id&&ACTIVE.includes(b.status)&&b.from>T).sort((x,y)=>x.from<y.from?-1:1)[0];
    return `<div class="card acard" style="--c:${bcol(bn)}" data-s="${esc((a.code+' '+bn+' '+(o?.name||'')+' '+(o?.email||'')+' '+addrLine(a.id)).toLowerCase())}">
-   <div class="ah"><span class="acode">${a.code}</span><div class="sp"><div class="xs muted">${esc(bn)}</div><div class="sm nwr">${a.m2} m² · ${capIco(a.cap)}</div></div>${tag(...td)}</div>
+   <div class="ah"><span class="acode">${a.code}</span><div class="sp"><div class="abld" style="color:${bcol(bn)}">${esc(bn)}</div><div class="sm nwr">${a.m2} m² · ${capIco(a.cap)}</div></div>${tag(...td)}</div>
    ${addrLine(a.id)?`<div class="aadr">${ic('pin',13)}<span>${esc(addrLine(a.id))}</span><span class="akc" title="Zaduženi ključevi">${ic('key',13)}${keyTotal(a.id)}</span></div>`:`<div class="aadr miss" onclick="editAcc('${a.id}')">${ic('pin',13)}<span>Unesite adresu i pristup</span></div>`}
    <div class="orow"><span class="oi" style="background:${avc(o?.name||'-')};color:#fff;font-size:11px;font-weight:700">${initials(o?.name||'—')}</span><span class="ov"><b>${esc(o?.name||'—')}</b><br><a href="mailto:${esc(o?.email||'')}" class="xs">${esc(o?.email||'')}</a></span></div>
-   <div class="ainfo"><div><span>Paket</span>${pkBadge(c,true)}${c.kombinovano&&pkOf(c)!=='clean'?'<div class="xs muted" style="margin-top:2px">+ kombinovano</div>':''}</div><div><span>Clean &amp; Host</span><b>${cleanPrice(a,T,'')?eur0(cleanPrice(a,T,''))+'/smena':'po dogovoru'}</b></div><div><span>Sledeći ulazak</span><b>${na?fd(na.from).slice(0,6):'—'}</b></div></div>
+   <div class="ainfo"><div class="apk" onclick="editContract('${a.id}')" title="Kliknite za izmenu ugovora"><span>Paket <i class="apk-e">✎</i></span>${pkBadge(c,true)}${komBadge(c)}${(()=>{const f=buduciUgovor(a.id);return f?`<div class="apk-f">Od ${fd(f.from).slice(0,6)}: <b>${esc(pkOf(f)==='clean'?'Clean & Host':(pkOf(f)==='rent'?'Rent ':'Full ')+String(f.pct).replace('.',',')+'%')}</b>${pkOf(f)!=='clean'&&(f.kombinovano!==false)!==(c.kombinovano!==false)?' · '+(f.kombinovano!==false?'kombinovani':'samo agencija'):''}</div>`:''})()}</div><div><span>Clean &amp; Host</span><b>${cleanPrice(a,T,'')?eur0(cleanPrice(a,T,''))+'/smena':'po dogovoru'}</b></div><div><span>Sledeći ulazak</span><b>${na?fd(na.from).slice(0,6):'—'}</b></div></div>
    <div class="row" style="gap:6px;margin-top:10px"><button class="btn sm pr" onclick="openFC('${a.id}')">${ic('cal',15)} Kalendar</button><button class="btn sm" onclick="editPrep('${a.id}')" title="Grejanje i bojler">${prepBadges(a.id)}</button><button class="btn gold sm" onclick="openRep(['${a.id}'],'${lp}')">📄 Izveštaj</button><button class="btn sm" onclick="openApt('${a.id}')">Detalji</button><button class="btn sm" onclick="editContract('${a.id}')">Ugovor</button></div></div>`}).join('')}</div></section>`}).join('')}`;
 }
 /* ---------- ZAPISNIK O PREUZIMANJU STANA · INVENTAR · LOKACIJA ---------- */
@@ -1106,10 +1111,11 @@ function newApt(){
  <label class="f">Objekat (izaberite ili upišite novi)<input id="na_b" list="na_bl" autocomplete="off" value="${esc(blds[0]||'')}"><datalist id="na_bl">${blds.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label>
  <label class="f">Površina (m²)<input id="na_m" inputmode="decimal" placeholder="npr. 34"></label><label class="f">Kapacitet (osoba)<input id="na_k" inputmode="numeric" placeholder="npr. 4"></label>
  <label class="f">Vlasnik<select id="na_o">${S.owners.filter(o=>!o._stub).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></label>
- <label class="f">Paket<select id="na_p" onchange="document.getElementById('na_pw').style.display=this.value==='clean'?'none':''"><option value="full">Full Management (smena uključena)</option><option value="rent">Rent Management + Clean & Host</option><option value="clean">Clean & Host (bez procenta)</option></select></label>
+ <label class="f">Paket<select id="na_p" onchange="document.getElementById('na_pw').style.display=document.getElementById('na_kw').style.display=this.value==='clean'?'none':''"><option value="full">Full Management (smena uključena)</option><option value="rent">Rent Management + Clean & Host</option><option value="clean">Clean & Host (bez procenta)</option></select></label>
  <label class="f" id="na_pw">Procenat agencije po dogovoru (%, najmanje ${PCT_MIN})<input id="na_pct" inputmode="decimal" list="pct_l" value="${Math.max(PCT_MIN,P.full)}"><datalist id="pct_l">${PCT_IZBOR.map(x=>`<option value="${x}">`).join('')}</datalist></label>
  <label class="f">Clean & Host po smeni (€) – prazno = cenovnik<input id="na_cc" inputmode="decimal" placeholder="obavezno preko 80 m²"></label></div>
- <p class="xs muted">Ugovor važi od 1. u tekućem mesecu, kombinovano (vlasnik može i sam dovoditi goste). Minimum po boravku, posebne cene smena i ostale uslove menjate dugmetom „Ugovor" na kartici apartmana.</p>`,()=>{
+ <div class="f" id="na_kw" style="margin-top:10px"><span>Način saradnje</span>${komIzbor('na_kom',true)}</div>
+ <p class="xs muted">Ugovor važi od 1. u tekućem mesecu. Minimum po boravku, posebne cene smena i ostale uslove menjate dugmetom „Ugovor" na kartici apartmana.</p>`,()=>{
   const code=V('na_c').trim(),b=V('na_b').trim(),m2=Number(String(V('na_m')).replace(',','.')),cap=Math.round(Number(V('na_k'))),oid=V('na_o'),p=V('na_p'),ccv=V('na_cc').trim();
   if(!/^[0-9A-Za-z-]{1,12}$/.test(code))return 'Šifra može sadržati slova, cifre i crticu (do 12 znakova).';
   if(S.apts.some(a=>a.code.toLowerCase()===code.toLowerCase()))return `Apartman sa šifrom ${code} već postoji.`;
@@ -1120,7 +1126,7 @@ function newApt(){
   const r=S.rates.find(x=>m2<=x.max);if(cc==null&&(!r||r.std==null))return `Za ${m2} m² cena smene je po dogovoru – unesite Clean & Host po smeni.`;
   const pct=p==='clean'?0:Number(String(V('na_pct')).replace(',','.'));if(p!=='clean'&&!(pct>=PCT_MIN&&pct<=100))return `Procenat agencije po dogovoru – najmanje ${PCT_MIN}%.`;
   const id=uid(),a={id,code,building:b,m2,cap,ownerId:oid,status:'aktivan'};S.apts.push(a);
-  S.contracts.push({id:uid(),aptId:id,version:1,from:perStart(perOf(todayISO())),paket:p,pct,base:'bruto',minFee:p==='full'?(m2<=45?P.fullMin:0):0,cleanCustom:cc,nyCustom:null,kombinovano:true,fixed:0,cleanIncluded:false,author:userName(),ts:nowStamp()});
+  S.contracts.push({id:uid(),aptId:id,version:1,from:perStart(perOf(todayISO())),paket:p,pct,base:'bruto',minFee:p==='full'?(m2<=45?P.fullMin:0):0,cleanCustom:cc,nyCustom:null,kombinovano:V('na_kom')!=='0',fixed:0,cleanIncluded:false,author:userName(),ts:nowStamp()});
   ['Pametna brava','Wi-Fi senzor vrata','Grejanje'].forEach(t=>S.devices.push({id:uid(),aptId:id,type:t,model:'nije odabran',connected:false}));
   S.keys[id]='Kod agencije';
   log('Novi apartman',`${code} · ${b} · ${m2} m² · ${O(oid)?.name||''} · ${pkName(S.contracts[S.contracts.length-1])}`);toast(`Apartman ${code} je dodat. Dopunite adresu i pristup na kartici apartmana.`);
@@ -1148,14 +1154,15 @@ function editContract(aptId){
  const c=contractFor(aptId,todayISO()),a=A(aptId),pk=pkOf(c),d=S.settings.pk,cls=S.rates.find(x=>a.m2<=x.max);
  modal(`Nova verzija ugovora · ${a.code} (${a.m2} m²)`,`<p class="sm muted">Postojeće verzije se ne menjaju. Nova važi od izabranog datuma; zaključani obračuni ostaju po starom snimku.</p>
  <div class="pill-tabs" style="margin-bottom:10px">${['clean','rent','full'].map(p=>`<button type="button" id="kp_${p}" class="${p===pk?'on':''}" onclick="kPick('${p}')">${p==='clean'?'01 · Clean & Host':p==='rent'?'02 · Rent Management':'03 · Full Management'}</button>`).join('')}</div><input type="hidden" id="k_pk" value="${pk}">
- <div class="grid g2"><label class="f">Važi od<input type="date" id="k_from" value="${perStart(perAdd(perOf(todayISO()),1))}"></label>
+${(()=>{const f=buduciUgovor(aptId);return f?`<div class="note" style="margin-bottom:10px">Već postoji zakazana promena: od <b>${fd(f.from)}</b> važi <b>${esc(pkName(f))}</b>. Do tada važi <b>${esc(pkName(c))}</b>.</div>`:''})()}
+ <div class="grid g2"><label class="f">Važi od<input type="date" id="k_from" value="${kOdPredlog(aptId)}"><span class="kod-b"><button type="button" class="btn sm" onclick="document.getElementById('k_from').value='${perStart(perOf(todayISO()))}'">Od 1. ovog meseca</button><button type="button" class="btn sm" onclick="document.getElementById('k_from').value='${perStart(perAdd(perOf(todayISO()),1))}'">Od 1. sledećeg</button></span></label>
  <label class="f" id="kw_pct">Procenat agencije po dogovoru (%, najmanje ${PCT_MIN})<input id="k_pct" inputmode="decimal" list="pct_l" value="${pk==='clean'?Math.max(PCT_MIN,d.rent):Math.max(PCT_MIN,c.pct)}"><datalist id="pct_l">${PCT_IZBOR.map(x=>`<option value="${x}">`).join('')}</datalist></label>
  <label class="f" id="kw_base">Osnovica procenta<select id="k_base"><option value="bruto" ${c.base!=='posle'?'selected':''}>Naplaćeni prihod pre provizija platformi (ponuda)</option><option value="posle" ${c.base==='posle'?'selected':''}>Prihod posle provizija platformi</option></select></label>
  <label class="f" id="kw_min">Minimalna naknada po boravku (€) – Full<input id="k_min" inputmode="decimal" value="${c2in(c.minFee||(a.m2<=45?d.fullMin:0))}"></label>
  <label class="f">Clean & Host po smeni (€) – prazno = cenovnik (${cls&&cls.std!=null?eur0(cls.std):'po dogovoru'})<input id="k_cc" inputmode="decimal" value="${c.cleanCustom!=null?c2in(c.cleanCustom):''}"></label>
  <label class="f">Praznična smena (€) – prazno = cenovnik (${cls&&cls.ny!=null?eur0(cls.ny):'po ponudi'})<input id="k_ny" inputmode="decimal" value="${c.nyCustom!=null?c2in(c.nyCustom):''}"></label>
  <label class="f">Fiksna mesečna naknada (€)<input id="k_fix" value="${c2in(c.fixed||0)}"></label>
- <label class="f" style="justify-content:flex-end"><span><input type="checkbox" id="k_kom" ${c.kombinovano!==false?'checked':''}> Kombinovano: vlasnik može i sam dovoditi goste (Clean & Host po smeni)</span></label></div>
+ </div><div class="f" id="kw_kom" style="margin-top:10px"><span>Način saradnje</span>${komIzbor('k_kom',c.kombinovano!==false)}</div>
  <div class="note" id="k_prev" style="margin-top:10px"></div>`,()=>{
   const p=V('k_pk'),pct=p==='clean'?0:Number(V('k_pct').replace(',','.'));if(p!=='clean'&&!(pct>=PCT_MIN&&pct<=100))return `Procenat agencije po dogovoru – najmanje ${PCT_MIN}%, najviše 100%.`;
   const fx=toCents(V('k_fix')),mn=p==='full'?toCents(V('k_min')||'0'):0,cc=V('k_cc').trim()?toCents(V('k_cc')):null,ny=V('k_ny').trim()?toCents(V('k_ny')):null;
@@ -1164,14 +1171,15 @@ function editContract(aptId){
   const from=V('k_from');if(!from)return 'Unesite datum važenja.';
   if(S.statements.find(s=>s.aptId===aptId&&['zavrsen','isplacen'].includes(s.status)&&perEnd(s.period)>from))return 'Datum važenja pada u zaključan period. Izaberite datum posle poslednjeg zaključanog obračuna.';
   const v=Math.max(...S.contracts.filter(x=>x.aptId===aptId).map(x=>x.version))+1;
-  const k={id:uid(),aptId,version:v,from,paket:p,pct,base:V('k_base'),minFee:mn,cleanCustom:cc,nyCustom:ny,kombinovano:document.getElementById('k_kom').checked,fixed:fx,cleanIncluded:false,author:userName(),ts:nowStamp()};
+  const k={id:uid(),aptId,version:v,from,paket:p,pct,base:V('k_base'),minFee:mn,cleanCustom:cc,nyCustom:ny,kombinovano:V('k_kom')==='1',fixed:fx,cleanIncluded:false,author:userName(),ts:nowStamp()};
   S.contracts.push(k);log('Nova verzija ugovora',`${a.code} v${v} od ${fd(from)}: ${pkName(k)}`);
  },{ok:'Sačuvaj verziju',wide:true});
  kPick(pk,true);
 }
+function kOdPredlog(aptId){const ovaj=perStart(perOf(todayISO()));return S.statements.find(s=>s.aptId===aptId&&['zavrsen','isplacen'].includes(s.status)&&perEnd(s.period)>ovaj)?perStart(perAdd(perOf(todayISO()),1)):ovaj}
 function kPick(p,init){document.getElementById('k_pk').value=p;['clean','rent','full'].forEach(x=>document.getElementById('kp_'+x).classList.toggle('on',x===p));const d=S.settings.pk;
  if(!init){document.getElementById('k_pct').value=p==='full'?d.full:d.rent}
- document.getElementById('kw_pct').style.display=p==='clean'?'none':'';document.getElementById('kw_base').style.display=p==='clean'?'none':'';document.getElementById('kw_min').style.display=p==='full'?'':'none';
+ document.getElementById('kw_pct').style.display=p==='clean'?'none':'';document.getElementById('kw_base').style.display=p==='clean'?'none':'';document.getElementById('kw_min').style.display=p==='full'?'':'none';document.getElementById('kw_kom').style.display=p==='clean'?'none':'';
  document.getElementById('k_prev').textContent=p==='clean'?'Clean & Host: vlasnik sam dovodi i naplaćuje goste; agencija naplaćuje fiksnu cenu po smeni, bez procenta od prihoda.':p==='rent'?'Rent Management: procenat od naplaćenog prihoda od smeštaja + Clean & Host po smeni (posebno).':'Full Management: procenat od prihoda, uključena redovna smena gostiju; primenjuje se veći iznos – procenat ili minimalna naknada po boravku. Hemija i vanredne usluge posebno.'}
 /* --- Finansije --- */
 function avFin(){
