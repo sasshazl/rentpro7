@@ -463,14 +463,47 @@
   setInterval(() => { if (faza === 'app' && document.visibilityState === 'visible') try { localStorage.setItem(vidKljuc(), new Date().toISOString()) } catch (e) { } }, 60000);
   C.obavestenjaKartica = () => {
     const ima = 'Notification' in window, dozv = ima ? Notification.permission : 'nema';
-    const st = !ima ? 'Ovaj pregledač ne podržava sistemska obaveštenja (na iPhone-u: prvo instalirajte aplikaciju na početni ekran).' : dozv === 'granted' ? '✅ Sistemska obaveštenja su uključena na ovom uređaju.' : dozv === 'denied' ? '⛔ Obaveštenja su blokirana u pregledaču – dozvolite ih u podešavanjima sajta (ikonica katanca pored adrese).' : 'Obaveštenja još nisu uključena na ovom uređaju.';
+    const st = !ima ? 'Ovaj pregledač ne podržava sistemska obaveštenja (na iPhone-u: prvo instalirajte aplikaciju na početni ekran).' : dozv === 'granted' ? (pushStanje === 'ok' ? '✅ Obaveštenja su uključena na ovom uređaju – stižu i kad je aplikacija zatvorena.' : pushStanje === 'greska' ? '⚠ Obaveštenja rade dok je aplikacija otvorena; prijem kad je zatvorena nije uspeo – kliknite „Uključi ponovo".' : '✅ Obaveštenja su uključena na ovom uređaju.') : dozv === 'denied' ? '⛔ Obaveštenja su blokirana u pregledaču – dozvolite ih u podešavanjima sajta (ikonica katanca pored adrese).' : 'Obaveštenja još nisu uključena na ovom uređaju.';
     return `<div class="card"><h3>🔔 Obaveštenja o rezervacijama</h3><p class="sm">${U.role === 'owner' ? 'Kad agencija unese novu rezervaciju za vaš apartman (ili je otkaže)' : 'Kad neko drugi (npr. supruga ili recepcija) unese novu rezervaciju ili je otkaže'}, na ovom uređaju se čuje zvuk i pojavi obaveštenje. Pri ulasku vidite spisak rezervacija unetih od vašeg poslednjeg ulaska.</p><p class="sm">${st}</p>
       <label class="sm" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${zvukUklj() ? 'checked' : ''} onchange="Cloud.zvukPodesi(this.checked)"> Zvuk obaveštenja</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${ima && dozv !== 'granted' && dozv !== 'denied' ? '<button class="btn pr" onclick="Cloud.ukljuciObavestenja()">🔔 Uključi obaveštenja</button>' : ''}<button class="btn" onclick="Cloud.probaObavestenja()">🔊 Probaj zvuk i obaveštenje</button></div>
-      <p class="xs muted" style="margin-top:8px">Obaveštenje stiže dok je aplikacija otvorena ili radi u pozadini. Uključite na svakom telefonu i računaru posebno.</p></div>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${ima && dozv !== 'granted' && dozv !== 'denied' ? '<button class="btn pr" onclick="Cloud.ukljuciObavestenja()">🔔 Uključi obaveštenja</button>' : ''}${dozv === 'granted' && pushStanje !== 'ok' ? '<button class="btn pr" onclick="Cloud.ukljuciObavestenja()">🔔 Uključi ponovo</button>' : ''}<button class="btn" onclick="Cloud.probaObavestenja()">🔊 Probaj zvuk i obaveštenje</button></div>
+      <p class="xs muted" style="margin-top:8px">Obaveštenje stiže i kad je aplikacija zatvorena (telefon samo treba da ima internet). Uključite na svakom telefonu i računaru posebno. Na iPhone-u radi samo kad je aplikacija instalirana na početni ekran.</p></div>`;
   };
   C.zvukPodesi = v => { try { localStorage.setItem('rp7_zvuk', v ? '1' : '0') } catch (e) { } if (v) C.zvuk() };
-  C.ukljuciObavestenja = async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Obaveštenja su uključena.' : 'Obaveštenja nisu dozvoljena.') } catch (e) { toast('Obaveštenja nisu dostupna u ovom pregledaču.') } render() };
+  C.ukljuciObavestenja = async () => {
+    try {
+      const r = await Notification.requestPermission();
+      if (r !== 'granted') { toast('Obaveštenja nisu dozvoljena.'); render(); return }
+      const p = await pushPretplati(true);
+      toast(p === true ? 'Obaveštenja su uključena – stižu i kad je aplikacija zatvorena.' : 'Obaveštenja su uključena dok je aplikacija otvorena. ' + (p || ''));
+    } catch (e) { toast('Obaveštenja nisu dostupna u ovom pregledaču.') }
+    render();
+  };
+  /* ---------- push (stiže i kad je aplikacija zatvorena) ---------- */
+  const VAPID = 'BMOI5jLoyreALKR1y8-ZDaAZw-WwC1QjqB4ruKYMPotbHtPY0KfHwCZdMmkbvDUJy3rxiQxX5bad7DQscdQ5x8E';   // javni ključ (sme u aplikaciji)
+  let pushStanje = '';
+  const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)) };
+  const pushPodrzan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  async function pushPretplati(glasno) {
+    if (!ses || !prof || !pushPodrzan()) { pushStanje = 'nepodrzan'; return glasno ? 'Ovaj pregledač ne podržava obaveštenja kad je aplikacija zatvorena' + (/iPhone|iPad/.test(navigator.userAgent) ? ' (na iPhone-u prvo instalirajte aplikaciju na početni ekran).' : '.') : false }
+    if (Notification.permission !== 'granted') return false;
+    try {
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000))]);
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey) { const k = new Uint8Array(sub.options.applicationServerKey); const v = b64u(VAPID); if (k.length !== v.length || k.some((x, i) => x !== v[i])) { await sub.unsubscribe(); sub = null } }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      const j = sub.toJSON();
+      const ua = navigator.userAgent, ur = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'Uređaj';
+      const { error } = await sb.rpc('push_prijavi', { endpoint_: j.endpoint, p256dh_: j.keys.p256dh, auth_: j.keys.auth, uredjaj_: ur + (instalirana() ? ' · aplikacija' : ' · pregledač') });
+      if (error) throw error;
+      pushStanje = 'ok'; return true;
+    } catch (e) { pushStanje = 'greska'; return glasno ? '(Push nije uključen: ' + prevedi(e) + ')' : false }
+  }
+  async function pushOdjavi() {
+    if (!pushPodrzan()) return;
+    const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) await sb.rpc('push_odjavi', { endpoint_: sub.endpoint });
+  }
   C.probaObavestenja = () => { C.zvuk(); toast('🔔 Probno obaveštenje: Nova rezervacija · Marko M. · 101 · 02.01.–05.01.'); sistemsko('Nova rezervacija (proba)', 'Marko M. · 101 · 02.01.–05.01. · uneo/la: ' + ((prof && prof.ime) || ''), 'proba') };
   function pitajObavestenja() {
     try {
@@ -543,6 +576,7 @@
       if (U.role === 'admin' || U.role === 'recepcija') setTimeout(() => { try { loginSummary() } catch (e) { } }, 400);
       setTimeout(noveOdPoslednjeg, 900);
       setTimeout(pitajObavestenja, 2500);
+      setTimeout(() => { pushPretplati(false) }, 3500);
       if (oporavak) novaLozinka();
       posalji();
       return;
@@ -668,6 +702,7 @@
   C.promeniLozinku = novaLozinka;
   C.logout = async () => {
     try { await posalji() } catch (e) { }
+    try { await pushOdjavi() } catch (e) { }
     try { if (kanal) sb.removeChannel(kanal) } catch (e) { }
     try { await sb.auth.signOut() } catch (e) { }
     try { if (prof) idbDel('rp7c_' + prof.id); sessionStorage.removeItem('rp7_u') } catch (e) { }
