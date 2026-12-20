@@ -20,3 +20,12 @@ Prva cloud verzija, napravljena od DEMO v1.0 (`RENT_PRO_7_demonew.html`). Poslov
 - Uklonjene su oznake „DEMO" i izmišljeni brojevi prijave za eTurista; prijava se evidentira ručno, uz opcioni broj sa portala.
 - Dugme „Resetuj demo podatke" je zamenjeno karticom „Moj nalog".
 - Jedinstveni ID-jevi zapisa (rad sa više uređaja istovremeno), a brojač rezervacija se računa iz postojećih šifara.
+
+## 20.12.2026
+- Obaveštenja o rezervacijama: zvuk, sistemsko i push obaveštenje (i kad je aplikacija zatvorena), pregled novih pri ulasku; vlasnik samo za svoj apartman.
+- Kalendar: meni za svaki dan (cena iz menija ili ručno, rezervacija, boravak vlasnika), pregledniji prikaz na telefonu.
+- Nova početna strana (talasi, Prijava agencije / Prijava vlasnika); dugme „nazad" ne izbacuje iz aplikacije; novi meni.
+- Kartica apartmana: klik na Paket = izmena ugovora, Kombinovani management / Samo agencija, zakazane promene.
+- Inventar: čitljiv unos, prošireni katalog, slobodan unos, fotografija i cena uz predmet, procena štete.
+- Kontrola posle gosta i potrošni materijal sa upozorenjem „Dopuniti".
+- Bezbednost: pregled 28 tačaka (docs/07_BEZBEDNOST.md), ispravljen XSS u nazivu objekta, funkcije baze samo za prijavljene, wrangler bez ranjivosti.

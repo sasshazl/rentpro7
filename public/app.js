@@ -135,7 +135,7 @@ function toast(m){const t=document.getElementById('toast');const d=document.crea
 function nextBseq(){let m=S.bseq||0;S.bookings.forEach(b=>{const n=parseInt(String(b.code||'').replace(/\D/g,''),10);if(n>m)m=n});return m+1}
 const A=id=>S.apts.find(a=>a.id===id);
 const O=id=>S.owners.find(o=>o.id===id);
-const aptLbl=a=>a?`${a.code} · ${a.building}`:'—';
+const aptLbl=a=>a?`${esc(a.code)} · ${esc(a.building)}`:'—';
 function contractFor(aptId,date){const cs=S.contracts.filter(c=>c.aptId===aptId&&c.from<=date).sort((a,b)=>b.version-a.version);return cs[0]||S.contracts.filter(c=>c.aptId===aptId).sort((a,b)=>a.version-b.version)[0]}
 function nightly(b){const n=diffD(b.from,b.to);if(n<=0)return[];const base=Math.floor(b.price/n),rem=b.price-base*n;const o=[];for(let i=0;i<n;i++)o.push({d:addD(b.from,i),a:base+(i===n-1?rem:0)});return o}
 function conflict(aptId,from,to,ex){return S.bookings.find(b=>b.aptId===aptId&&b.id!==ex&&ACTIVE.includes(b.status)&&b.from<to&&from<b.to)}
@@ -397,6 +397,8 @@ function attention(){
  S.wos.filter(w=>w.date===T&&!['proveren','otkazan'].includes(w.status)).forEach(w=>items.push(['info',`${A(w.aptId).code} · Čišćenje zakazano u ${w.time} (${WST[w.status][0]})`,`go('clean')`]));
  S.requests.filter(r=>r.status==='na čekanju').forEach(r=>items.push(['gold',`${A(r.aptId).code} · Zahtev vlasnika za lični boravak ${fd(r.from)}–${fd(r.to)}`,`reviewReq('${r.id}')`]));
  S.wos.filter(w=>w.status==='zavrsen').forEach(w=>items.push(['info',`${A(w.aptId).code} · Nalog završen, čeka proveru admina`,`openWO('${w.id}')`]));
+ S.apts.forEach(a=>{const n=zalNisko(a.id);if(n.length)items.push(['warn',`${a.code} · Dopuniti potrošni materijal: ${n.map(x=>x.n).join(', ')}`,`editZal('${a.id}')`])});
+ S.wos.filter(w=>w.kontrola&&w.kontrola.ned&&w.kontrola.ned.length&&!w.kontrola.resen).forEach(w=>items.push(['bad',`${A(w.aptId).code} · Posle gosta nedostaje: ${w.kontrola.ned.map(x=>x.k+'× '+x.n).join(', ')}`,`kontrolaPregled('${w.id}')`]));
  return items;
 }
 function avPregled(){
@@ -776,6 +778,11 @@ function zpTab(t){if(t==='pregled')zpGrab();U.zp.tab=t;render();const b=document
 function zpGrab(){/* potpisi sa platna */['o','a'].forEach(w=>{const c=document.getElementById('zp_sig_'+w);if(c&&c.dataset.dirty==='1'){ZPD.sig[w]=c.toDataURL('image/png');c.dataset.dirty='0'}})}
 function zpStatusSel(el,path){zpSet(path,el.value);el.className='zst s-'+el.value}
 function zpAddItem(ri){if(zpRO())return;ZPD.rooms[ri].it.push({n:'',q:1,st:'dobro',note:''});zpRe();setTimeout(()=>{const r=document.querySelectorAll(`[data-room="${ri}"] .zp-it2 input.n`);if(r.length)r[r.length-1].focus()},30)}
+function zpFotoStavke(ri,ii,inp){if(zpRO())return;const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('Izaberite fotografiju (JPG ili PNG).');return}if(f.size>25e6){toast('Fotografija je prevelika.');return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1000,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ZPD.rooms[ri].it[ii].f=c.toDataURL('image/jpeg',.62);zpRe()};im.src=r.result};r.readAsDataURL(f)}
+function zpFotoBrisi(ri,ii){if(zpRO())return;delete ZPD.rooms[ri].it[ii].f;zpRe()}
+function zpFotoVidi(ri,ii){const i=ZPD.rooms[ri].it[ii];modal(`📷 ${i.n}`,`<img src="${i.f}" alt="" style="width:100%;border-radius:10px">${i.note?`<p class="sm">${esc(i.note)}</p>`:''}`,()=>{},{ok:'U redu'})}
+function zpCena(ri,ii,el){if(zpRO())return;const v=el.value.trim(),c=v?toCents(v):0;if(v&&(isNaN(c)||c<0)){toast('Cena mora biti broj (npr. 12,50).');el.value='';return}const i=ZPD.rooms[ri].it[ii];if(c)i.c=c;else delete i.c;zpRe()}
 function zpSkupi(ri){U.zpZatv=U.zpZatv||[];const k=U.zpZatv.indexOf(ri);if(k<0)U.zpZatv.push(ri);else U.zpZatv.splice(k,1);const el=document.querySelector(`.zp-room[data-room="${ri}"]`);if(el){el.classList.toggle('zatv',k<0);const s=el.querySelector('.zr-s');if(s)s.textContent=k<0?'▸':'▾'}}
 function zpQ(ri,ii,d,b){if(zpRO())return;const i=ZPD.rooms[ri].it[ii],v=Math.max(0,Math.min(500,(parseInt(i.q)||0)+d));i.q=v;const r=b.closest('.zp-it2');r.querySelector('input.q').value=v;r.classList.toggle('short',i.pq!=null&&v<+i.pq)}
 function zpSt(ri,ii,v,b){if(zpRO())return;const i=ZPD.rooms[ri].it[ii];i.st=v;const r=b.closest('.zp-it2');r.className=r.className.replace(/st-\w+/,'st-'+v);r.querySelectorAll('.zi-st button').forEach(x=>x.classList.toggle('on',x===b));const n=r.querySelector('input.nt');n.placeholder=v==='ost'||v==='nema'?'obavezno: opišite (npr. napukla, nedostaje 1)':'napomena (nije obavezno)';if(v==='ost'||v==='nema')n.focus()}
@@ -829,7 +836,8 @@ function zpNewVersion(){if(U.role!=='admin'||ZPD.status!=='potpisan')return;cons
  log('Nova verzija zapisnika započeta',`${old.no} → v${ZPD.v}`);U.zp={id:ZPD.id,tab:'unos'};render()}
 function zpDelDraft(){if(U.role!=='admin'||ZPD.status==='potpisan')return;if(!confirmBox('Obrisati ovaj nacrt zapisnika?'))return;S.zap=(S.zap||[]).filter(z=>z.id!==ZPD.id);log('Nacrt zapisnika obrisan',ZPD.no);save(false);ZPD=null;U.zp=null;render()}
 function zpPrint(){zpGrab();document.getElementById('printArea').innerHTML=zpPages(ZPD);log('Zapisnik – štampa / PDF',ZPD.no);save(false);setTimeout(()=>window.print(),80)}
-function zpCounts(z){let n=0,q=0,ost=0,nema=0,miss=0;z.rooms.forEach(g=>g.it.forEach(i=>{n++;q+=+i.q||0;if(i.st==='ost')ost++;if(i.st==='nema')nema++;if(i.pq!=null&&+i.q<+i.pq)miss+=(+i.pq)-(+i.q)}));return {n,q,ost,nema,miss}}
+function zpSteta(i){const c=+i.c||0;if(!c)return 0;const man=i.pq!=null&&+i.q<+i.pq?(+i.pq)-(+i.q):0;return c*((i.st==='nema'?Math.max(1,+i.q||0):i.st==='ost'?1:0)+man)}
+function zpCounts(z){let n=0,q=0,ost=0,nema=0,miss=0,st=0,fo=0;z.rooms.forEach(g=>g.it.forEach(i=>{n++;q+=+i.q||0;if(i.st==='ost')ost++;if(i.st==='nema')nema++;if(i.pq!=null&&+i.q<+i.pq)miss+=(+i.pq)-(+i.q);st+=zpSteta(i);if(i.f)fo++}));return {n,q,ost,nema,miss,st,fo}}
 /* ---- unos (forma) ---- */
 function zpForm(){const z=ZPD,a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),ro=zpRO(),dis=ro?'disabled':'',k=zpCounts(z);
  const inp=(path,val,ph='',ex='')=>`<input ${dis} value="${esc(val??'')}" placeholder="${esc(ph)}" oninput="zpSet('${path}',this.value)" ${ex}>`;
@@ -855,7 +863,7 @@ function zpForm(){const z=ZPD,a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),ro=zpRO
   <p class="sm" style="margin:6px 0 10px">Ukupno ključeva: <b id="zp_kt">${KEYH.reduce((s,[c])=>s+(+z.keys[c]||0),0)}</b> <span class="xs muted">· pri potpisu se evidencija ključeva apartmana ažurira prema zapisniku</span></p>
   <div class="zp-wf">${ic('wifi',16)}<span>Wi-Fi: <b>${esc(x.wifi||'nije uneto')}</b></span><span>Šifra sefa: <b>${x.safe?'upisana u evidenciji (ne štampa se)':'nije uneta'}</b></span></div>
   <div class="zp-chk">${ZP_CHK.map(([c,l])=>`<label class="zc ${z.checks[c]?'on':''}"><input type="checkbox" ${dis} ${z.checks[c]?'checked':''} onchange="zpSet('checks.${c}',this.checked);this.parentElement.classList.toggle('on',this.checked)"><span class="bx">${ic('check',14)}</span>${l}</label>`).join('')}</div>`);
- h+=sec(5,`Inventar po prostorijama <small>${k.n} stavki · ${k.q} kom.${k.ost?` · <i class="c-ost">${k.ost} oštećeno</i>`:''}${k.nema?` · <i class="c-nema">${k.nema} nedostaje</i>`:''}${k.miss?` · <i class="c-nema">manjak ${k.miss} kom.</i>`:''}</small>`,'building',
+ h+=sec(5,`Inventar po prostorijama <small>${k.n} stavki · ${k.q} kom.${k.ost?` · <i class="c-ost">${k.ost} oštećeno</i>`:''}${k.nema?` · <i class="c-nema">${k.nema} nedostaje</i>`:''}${k.miss?` · <i class="c-nema">manjak ${k.miss} kom.</i>`:''}${k.st?` · <i class="c-nema">procena štete ${eur(k.st)}</i>`:''}</small>`,'building',
   z.rooms.map((g,ri)=>{const zt=(U.zpZatv||[]).includes(ri),pr=g.it.filter(i=>i.st==='ost'||i.st==='nema').length;
   return `<div class="zp-room ${zt?'zatv':''}" data-room="${ri}"><button type="button" class="zp-rh2" onclick="zpSkupi(${ri})"><span class="zr-i">${zpIkona(g.r)}</span><b>${esc(g.r)}</b><span class="zr-c">${g.it.length} ${g.it.length===1?'stavka':'stavki'} · ${g.it.reduce((s,i)=>s+(+i.q||0),0)} kom.${pr?` · <i class="c-ost">${pr} za proveru</i>`:''}</span><span class="zr-s">${zt?'▸':'▾'}</span></button>
   <div class="zp-rb">${ro?'':`<div class="zp-rt"><button type="button" class="btn sm" onclick="zpSveDobro(${ri})">✓ Sve „Dobro"</button><button type="button" class="btn sm" onclick="zpKatalog(${ri})">📋 Dodaj iz liste</button><button type="button" class="btn sm" onclick="zpAddItem(${ri})">✎ Slobodan unos</button></div>`}
@@ -865,7 +873,9 @@ function zpForm(){const z=ZPD,a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),ro=zpRO
     ${ro?'':`<button class="zx" title="Obriši red" onclick="zpDelItem(${ri},${ii})">×</button>`}</div>
    ${z.prevNo&&i.pq!=null?`<div class="zi-p">prošli zapisnik: ${i.pq} kom.</div>`:''}
    <div class="zi-b"><div class="zi-st">${ZP_ST.map(([v,l])=>`<button type="button" class="zs-${v} ${i.st===v?'on':''}" ${dis} onclick="zpSt(${ri},${ii},'${v}',this)">${l}</button>`).join('')}</div>
-    <input class="nt" ${dis} value="${esc(i.note)}" placeholder="${i.st==='ost'||i.st==='nema'?'obavezno: opišite (npr. napukla, nedostaje 1)':'napomena (nije obavezno)'}" oninput="zpSet('rooms.${ri}.it.${ii}.note',this.value)"></div></div>`).join('')}
+    <input class="nt" ${dis} value="${esc(i.note)}" placeholder="${i.st==='ost'||i.st==='nema'?'obavezno: opišite (npr. napukla, nedostaje 1)':'napomena (nije obavezno)'}" oninput="zpSet('rooms.${ri}.it.${ii}.note',this.value)"></div>
+   <div class="zi-c">${i.f?`<span class="zi-f"><img src="${i.f}" alt="" onclick="zpFotoVidi(${ri},${ii})">${ro?'':`<button type="button" onclick="zpFotoBrisi(${ri},${ii})" title="Obriši fotografiju">×</button>`}</span>`:ro?'':`<label class="zi-fb">📷 Fotografija<input type="file" accept="image/*" capture="environment" hidden onchange="zpFotoStavke(${ri},${ii},this)"></label>`}
+    <label class="zi-cn">Cena/kom<input ${dis} inputmode="decimal" value="${i.c?c2in(i.c):''}" placeholder="€" onchange="zpCena(${ri},${ii},this)"></label>${zpSteta(i)?`<span class="zi-s">šteta: <b>${eur(zpSteta(i))}</b></span>`:''}</div></div>`).join('')}
   ${ro?'':`<button class="btn sm zp-add" onclick="zpAddItem(${ri})">＋ Slobodan unos u „${esc(g.r)}“</button>`}</div></div>`}).join('')+
   (ro?'':`<div class="zp-nr2"><div class="zp-nr-t">＋ Nova prostorija</div><div class="zp-nr-c">${ZP_SOBE.filter(r=>!z.rooms.some(g=>g.r===r)).map(r=>`<button type="button" class="btn sm" onclick="zpAddRoom('${r}')">${zpIkona(r)} ${r}</button>`).join('')}</div><div class="row zp-nr"><input id="zp_newroom" placeholder="ili upišite naziv (slobodan unos)"><button class="btn sm" onclick="zpAddRoom()">＋ Dodaj</button></div></div>`));
  h+=sec(6,'Stanje prostorija i instalacija','home',`<div class="zp-cond">${z.cond.map((c,ci)=>`<div class="zp-cr"><b>${esc(c.k)}</b><div class="zseg">${[['dobro','Ispravno'],['ost','Uz napomenu'],['nema','Neispravno']].map(([v,l])=>`<button ${dis} class="${c.st===v?'on s-'+v:''}" onclick="zpSet('cond.${ci}.st','${v}');zpRe()">${l}</button>`).join('')}</div><input ${dis} value="${esc(c.note)}" placeholder="napomena" oninput="zpSet('cond.${ci}.note',this.value)"></div>`).join('')}</div>`);
@@ -889,12 +899,12 @@ function zpPages(z){const a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),k=zpCounts(
  // inventar u dve kolone po strani; zaglavlje prostorije nikad ne ostaje samo na dnu kolone
  const W=r=>r.h?1.25:(r.i.note?1.6:1),CAP=36,chunks=[];let pg=[[]],col=0,used=0;
  rows.forEach((r,ix)=>{const need=W(r)+(r.h?1:0);if(used+need>CAP){col++;used=0;if(col>1){chunks.push(pg);pg=[[]];col=0}else pg.push([])}pg[col].push(r);used+=W(r)});if(pg[0].length)chunks.push(pg);
- const hasPh=z.photos.length>0,tot=1+chunks.length+1+(hasPh?Math.ceil(z.photos.length/6):0);let pn=0;
+ const fotos=[...z.photos,...z.rooms.flatMap(g=>g.it.filter(i=>i.f).map(i=>({d:i.f,cap:`${g.r} – ${i.n}${i.note?': '+i.note:''}`,ts:z.date+' '+z.time})))];const hasPh=fotos.length>0,tot=1+chunks.length+1+(hasPh?Math.ceil(fotos.length/6):0);let pn=0;
  const head=sub=>`<div class="rp-band"><img src="${LOGO}" alt="Zlatibor Property Management"><div class="t"><b>ZLATIBOR PROPERTY MANAGEMENT</b><span>Vaša nekretnina. Naša briga.</span></div><div class="r"><div class="no">${esc(z.no)}${z.v>1?' · v'+z.v:''}</div><div class="sb">${sub}</div><div class="pr">${fd(z.date)} · ${esc(z.time)}</div></div></div>`;
  const foot=()=>`<div class="rp-ft"><span><b>Zlatibor Property Management</b> · 060 540 8885 · ${esc(z.no)} · ${esc(a.code)} · ${z.status==='potpisan'?'potpisan '+fdt(z.signedTs):'NACRT – nije potpisan'}</span><span>Strana ${++pn} / ${tot}</span></div>`;
  const wm=z.status==='potpisan'?'':'<div class="zp-wm"><span>NACRT</span></div>';
  const stc=s=>({novo:'Novo',dobro:'Dobro',ost:'Oštećeno',nema:'Nedostaje'})[s]||s;
- const tbl=ch=>`<table class="rp-tb rp-fix zp-tb"><colgroup><col style="width:9%"><col>${z.prevNo?'<col style="width:10%">':''}<col style="width:${z.prevNo?11:12}%"><col style="width:${z.prevNo?23:25}%"></colgroup><thead><tr><th>#</th><th>Predmet</th>${z.prevNo?'<th class="r">Bilo</th>':''}<th class="r">Kol.</th><th>Stanje</th></tr></thead><tbody>${ch.map(r=>r.h?`<tr class="zp-gh"><td colspan="${z.prevNo?5:4}">${esc(r.h)} <span>· ${r.n} stavki</span></td></tr>`:`<tr class="${r.i.pq!=null&&+r.i.q<+r.i.pq?'zp-short':''}"><td class="xs">${++rn}</td><td>${esc(r.i.n)}${r.i.note?`<div class="zp-nt">${esc(r.i.note)}</div>`:''}</td>${z.prevNo?`<td class="r">${r.i.pq??'–'}</td>`:''}<td class="r b">${r.i.q}${r.i.pq!=null&&+r.i.q<+r.i.pq?`<i>−${r.i.pq-r.i.q}</i>`:''}</td><td><span class="zpb s-${r.i.st}">${stc(r.i.st)}</span></td></tr>`).join('')}</tbody></table>`;
+ const tbl=ch=>`<table class="rp-tb rp-fix zp-tb"><colgroup><col style="width:9%"><col>${z.prevNo?'<col style="width:10%">':''}<col style="width:${z.prevNo?11:12}%"><col style="width:${z.prevNo?23:25}%"></colgroup><thead><tr><th>#</th><th>Predmet</th>${z.prevNo?'<th class="r">Bilo</th>':''}<th class="r">Kol.</th><th>Stanje</th></tr></thead><tbody>${ch.map(r=>r.h?`<tr class="zp-gh"><td colspan="${z.prevNo?5:4}">${esc(r.h)} <span>· ${r.n} stavki</span></td></tr>`:`<tr class="${r.i.pq!=null&&+r.i.q<+r.i.pq?'zp-short':''}"><td class="xs">${++rn}</td><td>${esc(r.i.n)}${r.i.f?' <span class="zp-fi">📷</span>':''}${r.i.note||zpSteta(r.i)?`<div class="zp-nt">${esc(r.i.note||'')}${zpSteta(r.i)?`${r.i.note?' · ':''}šteta ${eur(zpSteta(r.i))}`:''}</div>`:''}</td>${z.prevNo?`<td class="r">${r.i.pq??'–'}</td>`:''}<td class="r b">${r.i.q}${r.i.pq!=null&&+r.i.q<+r.i.pq?`<i>−${r.i.pq-r.i.q}</i>`:''}</td><td><span class="zpb s-${r.i.st}">${stc(r.i.st)}</span></td></tr>`).join('')}</tbody></table>`;
  let rn=0,h='';
  // strana 1
  h+=`<section class="rp-page zp-page" style="--c:${bcol(a.building)}">${wm}${head(title)}<h1 class="rp-t">${title} <span>· apartman ${esc(a.code)}</span></h1>
@@ -911,7 +921,7 @@ function zpPages(z){const a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),k=zpCounts(
  <h2>4 · Ključevi, pristup i bezbednost</h2><div class="zp-keys">${KEYH.map(([c,l])=>`<div class="${+z.keys[c]?'on':''}"><b>${+z.keys[c]||0}</b><span>${l}</span></div>`).join('')}<div class="tot"><b>${KEYH.reduce((s,[c])=>s+(+z.keys[c]||0),0)}</b><span>ukupno ključeva</span></div></div>
  <div class="zp-pchk">${ZP_CHK.map(([c,l])=>`<span class="${z.checks[c]?'y':'n'}">${z.checks[c]?'✓':'✗'} ${l}</span>`).join('')}</div>
  <p class="xs" style="margin:5px 0 0;color:#5d6d66">Wi-Fi mreža: <b>${esc(x.wifi||'—')}</b> · šifra sefa i lozinke vode se u zaštićenoj evidenciji agencije i ne štampaju se.</p>
- <div class="zp-sum"><div><b>${k.n}</b><span>stavki inventara</span></div><div><b>${k.q}</b><span>komada ukupno</span></div><div class="${k.ost?'w':''}"><b>${k.ost}</b><span>oštećeno</span></div><div class="${k.nema||k.miss?'d':''}"><b>${k.nema}${k.miss?' / −'+k.miss:''}</b><span>nedostaje${k.miss?' / manjak kom.':''}</span></div><div><b>${z.photos.length}</b><span>fotografija</span></div></div>
+ <div class="zp-sum"><div><b>${k.n}</b><span>stavki inventara</span></div><div><b>${k.q}</b><span>komada ukupno</span></div><div class="${k.ost?'w':''}"><b>${k.ost}</b><span>oštećeno</span></div><div class="${k.nema||k.miss?'d':''}"><b>${k.nema}${k.miss?' / −'+k.miss:''}</b><span>nedostaje${k.miss?' / manjak kom.':''}</span></div><div><b>${z.photos.length+k.fo}</b><span>fotografija</span></div>${k.st?`<div class="d"><b>${eur(k.st)}</b><span>procena štete</span></div>`:''}</div>
  ${foot()}</section>`;
  chunks.forEach((pgc,ci)=>{h+=`<section class="rp-page zp-page">${wm}${head(chunks.length>1?`Inventar ${ci+1}/${chunks.length}`:'Inventar')}<h1 class="rp-t">Inventar po prostorijama <span>· apartman ${esc(a.code)}${chunks.length>1?` · deo ${ci+1} od ${chunks.length}`:''}</span></h1>${ci===0?`<h2>5 · Popis inventara <span class="zp-h2s">${k.n} stavki · ${k.q} kom.${k.ost?` · ${k.ost} oštećeno`:''}${k.nema?` · ${k.nema} nedostaje`:''}${k.miss?` · manjak ${k.miss} kom.`:''}</span></h2>`:''}<div class="zp-inv2">${pgc.map(c=>`<div>${tbl(c)}</div>`).join('')}</div>
  <div class="zp-leg"><span class="zpb s-novo">Novo</span><span class="zpb s-dobro">Dobro</span><span class="zpb s-ost">Oštećeno</span><span class="zpb s-nema">Nedostaje</span>${z.prevNo?'<span>· „Bilo“ = količina iz zapisnika '+esc(z.prevNo)+'; crveno = manjak</span>':''}</div>${foot()}</section>`});
@@ -922,7 +932,7 @@ function zpPages(z){const a=A(z.aptId),o=O(z.ownerId),x=acc(z.aptId),k=zpCounts(
  <h2>8 · Izjava</h2><p class="zp-izp">${zpStatement(z)} Zapisnik je sačinjen u Zlatiboru, ${fd(z.date)} u ${esc(z.time)}, u dva istovetna primerka, po jedan za svaku stranu.</p>
  <div class="zp-sigs">${[['o','Vlasnik','on'],['a','Za agenciju','an']].map(([w,l,nk])=>`<div><div class="ln">${z.sig[w]?`<img src="${z.sig[w]}" alt="Potpis">`:''}</div><b>${esc(z.sig[nk]||'')}</b><span>${l}</span></div>`).join('')}</div>
  ${z.prevNo?`<p class="xs" style="color:#5d6d66;margin-top:8px">Prethodni zapisnik: ${esc(z.prevNo)}</p>`:''}${foot()}</section>`;
- for(let p=0;p<z.photos.length;p+=6){h+=`<section class="rp-page zp-page">${wm}${head('Fotografije')}<h1 class="rp-t">Fotografije stanja <span>· apartman ${esc(a.code)}</span></h1><div class="zp-pg">${z.photos.slice(p,p+6).map((f,i)=>`<figure><img src="${f.d}" alt=""><figcaption><b>${p+i+1}.</b> ${esc(f.cap||'')}<span>${fdt(f.ts)}</span></figcaption></figure>`).join('')}</div>${foot()}</section>`}
+ for(let p=0;p<fotos.length;p+=6){h+=`<section class="rp-page zp-page">${wm}${head('Fotografije')}<h1 class="rp-t">Fotografije stanja <span>· apartman ${esc(a.code)}</span></h1><div class="zp-pg">${fotos.slice(p,p+6).map((f,i)=>`<figure><img src="${f.d}" alt=""><figcaption><b>${p+i+1}.</b> ${esc(f.cap||'')}<span>${fdt(f.ts)}</span></figcaption></figure>`).join('')}</div>${foot()}</section>`}
  return h}
 /* ---- prikaz (overlay) ---- */
 function vZP(){if(!ZPD){const z=(S.zap||[]).find(z=>z.id===U.zp.id);if(!z){U.zp=null;return ''}ZPD=JSON.parse(JSON.stringify(z))}
@@ -1116,6 +1126,7 @@ function openApt(id){
  const a=A(id),cs=S.contracts.filter(c=>c.aptId===id).sort((x,y)=>y.version-x.version),ex=S.expenses.filter(e=>e.aptId===id&&e.source!=='clean').sort((x,y)=>x.date<y.date?1:-1);
  modal(`Apartman ${a.code} · ${a.building}`,`<div class="row"><p class="sm sp" style="margin:0"><b>${a.m2} m²</b> (${esc(rateCls(a).label)}) · ${capIco(a.cap)} · vlasnik: <b>${esc(O(a.ownerId).name)}</b> · ključ: ${esc(S.keys[id])}</p><button class="btn sm pr" onclick="editApt('${id}')">✏️ Izmeni m² / podatke</button></div>
  <h3 style="font-size:14px;margin:12px 0 6px">Adresa i pristup</h3>${accCard(id,{edit:true})}
+ <div class="row" style="gap:6px;margin:12px 0 0"><button class="btn sm" onclick="closeM();editZal('${id}')">🧻 Potrošni materijal${zalNisko(id).length?` <span class="tag warn">${zalNisko(id).length} dopuniti</span>`:''}</button></div>
  <h3 style="font-size:14px;margin:12px 0 6px">Zapisnici o preuzimanju i inventaru</h3>${zpListHtml(id,true)}
  <h3 style="font-size:14px;margin:12px 0 6px">Istorija ugovora</h3><table><tbody>${cs.map(c=>`<tr><td>v${c.version}</td><td>od ${fd(c.from)}</td><td>${pkBadge(c)}<div class="xs muted">${esc(pkTerms(c,a))}</div></td><td class="xs muted">${esc(c.author)} · ${fdt(c.ts)}</td></tr>`).join('')}</tbody></table>
  <h3 style="font-size:14px;margin:14px 0 6px">Troškovi, hemija i vanredne usluge</h3><table><tbody>${ex.map(e=>`<tr><td class="nw">${fd(e.date)}</td><td><span class="xs muted">${({hemija:'Hemija',usluga:'Usluga',odrzavanje:'Održavanje'})[e.source]||'Održavanje'}</span><br>${esc(e.desc)}</td><td class="r nw">${eur(e.amount)}</td><td>${e.status==='ceka_vlasnika'?tag('Čeka odobrenje vlasnika','gold'):e.status==='odbijen'?tag('Odbijen','bad'):e.receipt?tag('Račun ✓','ok'):`<button class="btn sm" onclick="addReceipt('${e.id}')">Dodaj račun</button>`}</td></tr>`).join('')||'<tr><td class="muted">Nema troškova.</td></tr>'}</tbody></table>
@@ -1776,8 +1787,45 @@ function editPrep(aptId){const a=A(aptId),p=prepOf(aptId),rd=readiness(aptId,tod
  <p class="xs muted">Vlasnik odmah vidi stanje u svom portalu. Kada se povežu SMART uređaji, grejanje i bojler će se paliti i proveravati automatski.</p>`,()=>{
   const n={heat:document.getElementById('pp_h').checked,temp:Number(V('pp_t')),boiler:document.getElementById('pp_b').checked,by:userName(),at:nowStamp()};
   const ch=[];if(n.heat!==p.heat)ch.push('grejanje '+(n.heat?'upaljeno '+n.temp+'°C':'ugašeno'));else if(n.heat&&n.temp!==p.temp)ch.push('grejanje '+n.temp+'°C');if(n.boiler!==p.boiler)ch.push('bojler '+(n.boiler?'upaljen':'ugašen'));
-  S.prep[aptId]=n;if(ch.length){log('Priprema apartmana',`${a.code}: ${ch.join(', ')}`);toast(`${a.code}: ${ch.join(', ')}`)}
+  const st=prepOf(aptId);if(st.zal)n.zal=st.zal;S.prep[aptId]=n;if(ch.length){log('Priprema apartmana',`${a.code}: ${ch.join(', ')}`);toast(`${a.code}: ${ch.join(', ')}`)}
  },{ok:'Sačuvaj'})}
+/* ---------- potrošni materijal po apartmanu ---------- */
+const ZAL=[['Toalet papir','rolni',6],['Papirni ubrusi','rolni',2],['Kafa','pak.',1],['Čaj','kutija',1],['Šećer','pak.',1],['So i biber','kom.',1],['Ulje i sirće','kom.',1],['Sapun za ruke','kom.',2],['Šampon i gel za tuširanje','kom.',2],['Deterdžent za sudove','kom.',1],['Sunđeri za sudove','kom.',2],['Kese za smeće','rolna',1],['Tablete za mašinu za sudove','kom.',5],['Deterdžent za veš','kom.',1],['Sredstvo za čišćenje kupatila','kom.',1],['Kapsule za aparat za kafu','kom.',10]];
+function zalOf(aptId){const z=(S.prep[aptId]||{}).zal;if(z&&typeof z==='object')return z;const o={};ZAL.forEach(([n,j,m])=>o[n]={q:null,min:m,j});return o}
+function zalNisko(aptId){const z=(S.prep[aptId]||{}).zal;if(!z)return [];return Object.entries(z).filter(([n,x])=>x&&x.q!=null&&x.min>0&&+x.q<+x.min).map(([n,x])=>({n,q:+x.q,min:+x.min}))}
+function zalSnimi(aptId,z){const p=Object.assign({heat:false,temp:21,boiler:false},S.prep[aptId]||{});p.zal=z;S.prep[aptId]=p}
+function editZal(aptId){const a=A(aptId),z=zalOf(aptId);
+ modal(`🧻 Potrošni materijal · ${a.code}`,`<p class="sm muted">Stanje upisuje osoba za čišćenje posle svakog gosta. Kad je stanje ispod minimuma, pojavi se upozorenje „Dopuniti" u Pregledu.</p>
+ <div class="zl"><div class="zl-h"><span>Artikal</span><span>Stanje</span><span>Minimum</span><span></span></div>${Object.entries(z).map(([n,x],i)=>`<div class="zl-r ${x.q!=null&&+x.q<+x.min?'nis':''}" data-n="${esc(n)}"><b>${esc(n)} <small>${esc(x.j||'')}</small></b><input class="zq" inputmode="numeric" value="${x.q??''}" placeholder="—"><input class="zm" inputmode="numeric" value="${x.min??0}"><button type="button" class="zx" onclick="this.closest('.zl-r').remove()" title="Ukloni">×</button></div>`).join('')}</div>
+ <div class="row" style="gap:6px;margin-top:8px"><input class="inp" id="zl_n" placeholder="Novi artikal (slobodan unos)" style="flex:1"><button type="button" class="btn sm" onclick="zalDodajRed()">＋ Dodaj</button></div>`,()=>{
+  const o={};for(const r of document.querySelectorAll('#modal .zl-r')){const n=r.dataset.n,q=r.querySelector('.zq').value.trim(),m=r.querySelector('.zm').value.trim();if(q!==''&&!/^\d{1,4}$/.test(q))return `${n}: stanje mora biti ceo broj.`;if(!/^\d{1,4}$/.test(m||'0'))return `${n}: minimum mora biti ceo broj.`;o[n]={q:q===''?null:+q,min:+(m||0),j:(z[n]&&z[n].j)||''}}
+  zalSnimi(aptId,o);log('Potrošni materijal ažuriran',`${a.code} · ${Object.keys(o).length} artikala`);toast('Potrošni materijal sačuvan.')},{ok:'Sačuvaj',wide:true})}
+function zalDodajRed(){const n=V('zl_n').trim();if(!n){toast('Upišite naziv artikla.');return}if(document.querySelector(`#modal .zl-r[data-n="${CSS.escape(n)}"]`)){toast('Taj artikal već postoji.');return}
+ const d=document.createElement('div');d.className='zl-r';d.dataset.n=n;d.innerHTML=`<b>${esc(n)}</b><input class="zq" inputmode="numeric" placeholder="—"><input class="zm" inputmode="numeric" value="1"><button type="button" class="zx" title="Ukloni">×</button>`;d.querySelector('.zx').onclick=()=>d.remove();document.querySelector('#modal .zl').appendChild(d);document.getElementById('zl_n').value=''}
+/* ---------- kontrola posle gosta (osoba za čišćenje) ---------- */
+const KONTR=[/čaše|čaša/i,/šolje|šoljic/i,/tanjir|činij/i,/escajg|kašičic/i,/peškir|prostirka|bade/i,/posteljin|jastu|jorgan|ćebad/i,/daljinsk/i,/fen\b/i,/vadičep|otvarač/i];
+function kontrolaStavke(aptId){const z=zpLastSigned(aptId);const src=z?z.rooms.flatMap(g=>g.it.map(i=>({n:i.n,q:+i.q||0}))):zpTemplate(A(aptId)).flatMap(g=>g.it.map(i=>({n:i.n,q:i.q})));
+ const m=new Map();src.forEach(i=>{if(KONTR.some(r=>r.test(i.n))&&i.q>0)m.set(i.n,(m.get(i.n)||0)+i.q)});return [...m].map(([n,q])=>({n,q}))}
+function kontrolaCard(w,ed){const k=w.kontrola,st=kontrolaStavke(w.aptId),z=zalOf(w.aptId);
+ if(!ed)return k?`<div class="card sec"><h3>✅ Kontrola posle gosta</h3><p class="sm">${k.ned.length?`Nedostaje: <b>${esc(k.ned.map(x=>x.k+'× '+x.n).join(', '))}</b>`:'Sve na broju.'}</p><p class="xs muted">${esc(k.by)} · ${fdt(k.ts)}</p></div>`:'';
+ const ned=Object.fromEntries((k?.ned||[]).map(x=>[x.n,x.k]));
+ return `<div class="card sec ko"><h3>🔎 Kontrola posle gosta</h3><p class="xs muted" style="margin:0 0 8px">Prebrojte i upišite koliko <b>nedostaje</b> (0 = sve je tu). Agencija odmah dobija obaveštenje.</p>
+ ${st.map(i=>`<div class="ko-r" data-n="${esc(i.n)}"><span><b>${esc(i.n)}</b><small>treba ${i.q}</small></span><div class="zi-q"><button type="button" onclick="koQ(this,-1)">−</button><input class="q" inputmode="numeric" value="${ned[i.n]||0}" data-max="${i.q}"><button type="button" onclick="koQ(this,1)">+</button></div></div>`).join('')}
+ <h3 style="margin:14px 0 6px">🧻 Potrošni materijal – stanje posle čišćenja</h3>
+ ${Object.entries(z).map(([n,x])=>`<div class="ko-r ko-z" data-n="${esc(n)}"><span><b>${esc(n)}</b><small>${x.min?'minimum '+x.min+' '+esc(x.j||''):''}</small></span><div class="zi-q"><button type="button" onclick="koQ(this,-1)">−</button><input class="q" inputmode="numeric" value="${x.q??''}" placeholder="?"><button type="button" onclick="koQ(this,1)">+</button></div></div>`).join('')}
+ <button class="btn pr full" style="margin-top:10px" onclick="kontrolaSacuvaj('${w.id}')">✅ Sačuvaj kontrolu</button>${k?`<p class="xs muted" style="margin-top:6px">Poslednji put sačuvano: ${fdt(k.ts)}</p>`:''}</div>`}
+function koQ(b,d){const i=b.parentElement.querySelector('input.q'),mx=+i.dataset.max||9999;i.value=Math.max(0,Math.min(mx,(parseInt(i.value)||0)+d))}
+function kontrolaSacuvaj(id){const w=S.wos.find(x=>x.id===id&&x.workerId===U.userId);if(!w)return;
+ const ned=[],zal=zalOf(w.aptId);let los=false;
+ document.querySelectorAll('.ko .ko-r:not(.ko-z)').forEach(r=>{const v=r.querySelector('input.q').value.trim();if(!/^\d{0,3}$/.test(v))los=true;const k=parseInt(v)||0;if(k>0)ned.push({n:r.dataset.n,k})});
+ document.querySelectorAll('.ko .ko-z').forEach(r=>{const v=r.querySelector('input.q').value.trim();if(v!==''&&!/^\d{1,4}$/.test(v))los=true;const n=r.dataset.n;zal[n]=Object.assign({},zal[n],{q:v===''?(zal[n]?.q??null):+v})});
+ if(los){toast('Upišite cele brojeve.');return}
+ w.kontrola={ts:nowStamp(),by:userName(),ned};zalSnimi(w.aptId,zal);
+ if(ned.length)S.incidents.push({id:uid(),aptId:w.aptId,ts:nowStamp(),desc:`Posle gosta nedostaje: ${ned.map(x=>x.k+'× '+x.n).join(', ')}`,status:'otvoren',by:userName()});
+ const nis=zalNisko(w.aptId);log('Kontrola posle gosta',`${A(w.aptId).code} · ${ned.length?'nedostaje: '+ned.map(x=>x.k+'× '+x.n).join(', '):'sve na broju'}${nis.length?' · dopuniti: '+nis.map(x=>x.n).join(', '):''}`);
+ save();toast(ned.length?'Kontrola sačuvana – agencija je obaveštena o manjku.':nis.length?'Kontrola sačuvana. Treba dopuniti: '+nis.map(x=>x.n).join(', '):'Kontrola sačuvana – sve na broju.')}
+function kontrolaPregled(id){const w=S.wos.find(x=>x.id===id);if(!w||!w.kontrola)return;const k=w.kontrola,a=A(w.aptId);
+ modal(`Kontrola posle gosta · ${a.code}`,`<p>${fd(w.date)} · ${esc(k.by)}</p><div class="note">Nedostaje: <b>${esc(k.ned.map(x=>x.k+'× '+x.n).join(', '))}</b></div><p class="xs muted">Označite kao rešeno kada se predmeti nadoknade ili obračunaju.</p>`,()=>{k.resen=nowStamp();log('Manjak posle gosta rešen',`${a.code} · ${k.ned.map(x=>x.k+'× '+x.n).join(', ')}`)},{ok:'Označi kao rešeno'})}
 function prepBadges(aptId){const p=prepOf(aptId);return `<span class="pb ${p.heat?'on':''}" title="Grejanje">${ic('therm',13)} ${p.heat?p.temp+' °C':'isključeno'}</span><span class="pb ${p.boiler?'on':''}" title="Bojler">${ic('drop',13)} bojler</span>`}
 function lastCheck(aptId){const p=prepOf(aptId),w=S.wos.filter(x=>x.aptId===aptId&&x.type==='ciscenje'&&['zavrsen','proveren'].includes(x.status)).sort((x,y)=>(x.doneAt||x.date)<(y.doneAt||y.date)?1:-1)[0];return [p.at,w&&(w.doneAt||w.date+' 12:00')].filter(Boolean).sort().pop()}
 function prepList(aptId){const {p,clean,ready}=prepState(aptId),w=S.wos.filter(x=>x.aptId===aptId&&x.type==='ciscenje'&&x.status==='proveren').sort((x,y)=>x.date<y.date?1:-1)[0],ck=w?.checklist||{},inc=S.incidents.some(i=>i.aptId===aptId&&i.status==='otvoren'),occ=stayNow(aptId);
@@ -1902,6 +1950,7 @@ function cleanWO(w){
  ${ed?accCard(a.id,{noTs:true}):`<div class="note sm" style="margin-bottom:10px">${ic('pin',14)} ${esc(addrLine(a.id))} · šifra sefa se prikazuje samo dok nalog traje.</div>`}
  <div class="card">${CHECK.map((c,i)=>`<label class="chk"><input type="checkbox" id="ck${i}" ${w.checklist?.[c]?'checked':''} ${ed?'':'disabled'} onchange="ckItem('${w.id}',${i},this.checked)"><span class="sp">${c}</span></label>`).join('')}
  <label class="chk" style="border:0"><span class="sp">Fotografije posle rada <span class="xs muted">(${w.photos||0}) – bez gostiju na slici</span></span><input type="file" accept="image/*" multiple ${ed?'':'disabled'} style="width:auto;height:auto" onchange="addPhotos('${w.id}',this.files.length)"></label></div>
+ ${w.type==='ciscenje'?kontrolaCard(w,ed):''}
  <label class="f sec">Beleška<input class="inp" id="wn" value="${esc(w.note)}" ${ed?'':'disabled'}></label><label class="f" style="margin-top:8px">Potrošen materijal<input class="inp" id="wm" value="${esc(w.material)}" ${ed?'':'disabled'} placeholder="npr. 2 deterdženta"></label>
  ${ed?`${w.status!=='u_radu'?`<button class="btn full sec" onclick="startWO('${w.id}')">ZAPOČNI RAD</button>`:''}<button class="btn pr full sec" onclick="finishWO('${w.id}')">ZAVRŠI NALOG</button>`:`<p class="sec">${tag(...WST[w.status])} ${w.status==='zavrsen'?'<span class="sm muted">Čeka proveru admina.</span>':''}</p>`}`;
 }
@@ -1912,7 +1961,7 @@ function finishWO(id){
  const w=S.wos.find(x=>x.id===id&&x.workerId===U.userId);if(!w)return;
  w.note=V('wn');w.material=V('wm');const miss=CHECK.filter(c=>!w.checklist?.[c]);
  if(w.type==='ciscenje'&&miss.length){toast('Označite sve stavke kontrolne liste: '+miss.join(', '));save(false);return}
- modal('Završi nalog',`<p>${esc(A(w.aptId).code)} · ${fd(w.date)}. Nalog prelazi u status „završen“ i čeka proveru admina.</p>${!w.photos?'<p class="note">Niste dodali fotografije posle rada.</p>':''}`,()=>{w.status='zavrsen';w.doneAt=nowStamp();log('Nalog završen',`${A(w.aptId).code} ${fd(w.date)} · ${userName()}`);U.woOpen=null;toast('Nalog završen.')},{ok:'Završi'});
+ modal('Završi nalog',`<p>${esc(A(w.aptId).code)} · ${fd(w.date)}. Nalog prelazi u status „završen“ i čeka proveru admina.</p>${!w.photos?'<p class="note">Niste dodali fotografije posle rada.</p>':''}${w.type==='ciscenje'&&!w.kontrola?'<p class="note">Niste sačuvali kontrolu posle gosta (prebrojavanje i potrošni materijal).</p>':''}`,()=>{w.status='zavrsen';w.doneAt=nowStamp();log('Nalog završen',`${A(w.aptId).code} ${fd(w.date)} · ${userName()}`);U.woOpen=null;toast('Nalog završen.')},{ok:'Završi'});
 }
 
 /* ---------- RECEPCIJA (uloga) ---------- */

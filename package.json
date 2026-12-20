@@ -9,7 +9,7 @@
     "test": "node tests/pokreni_testove.js"
   },
   "devDependencies": {
-    "wrangler": "4.169.1",
+    "wrangler": "4.176.0",
     "playwright": "1.65.1"
   }
 }
