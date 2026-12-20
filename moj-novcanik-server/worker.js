@@ -66,6 +66,92 @@ async function runOne(env, key, r, td) {
   if (n) await env.MN.put(key, JSON.stringify(r));
   return n;
 }
+// ---- Fiskalni račun (SUF PURS) ----
+const RC_SEC = '========================================', RC_SUB = '----------------------------------------';
+const rcNum = s => { s = String(s || '').trim().replace(/\s/g, ''); if (!s) return 0; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s) || 0; };
+const rcEnt = s => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const RC_UNIT = /(?:\s+|\s*[\/\\]\s*|\s*[(\[])\(?\[?(kom|kom\.|kg|kgr|gr|g|l|lit|lit\.|kut|por|m|pce|pak|ko|fl|ком|ком\.|кг|кгр|гр|л|лит|кут|пор|м|ко|фл|пак)[)\]]?\.?$/i;
+function rcParse(journal) {
+  const j = String(journal || '').replace(/\r\n?/g, '\n');
+  const secs = j.split(RC_SEC);
+  if (secs.length < 3) throw new Error('format');
+  // stope poreza
+  const rates = {};
+  for (let k = 2; k < secs.length; k++) {
+    if (!/^\s*Ознака/.test(secs[k])) continue;
+    for (const ln of secs[k].trim().split('\n').slice(1)) {
+      if (ln.indexOf('----') === 0) break;
+      const p = ln.trim().split(/\s{2,}/); if (p.length >= 3) rates[p[0]] = rcNum(String(p[2]).replace('%', ''));
+    }
+    break;
+  }
+  const body = secs[1].split(RC_SUB);
+  const lines = body[0].trim().split('\n');
+  const items = []; let nm = '';
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (i === 0 && /Назив|Naziv/.test(ln)) continue;
+    const m = ln.match(/^\s*(-?[0-9.,]+)\s+(-?[0-9.,]+)\s+(-?[0-9.,]+)\s*$/);
+    if (!m) { nm += (nm && ln.length < 38 && !/\s$/.test(nm) ? ' ' : '') + ln; continue; }
+    let name = nm.trim().replace(/\s+/g, ' '); nm = '';
+    let tax = '', unit = '';
+    const tm = name.match(/\s*\(([^()\s]{1,2})\)\s*$/); if (tm) { tax = tm[1]; name = name.slice(0, tm.index).trim(); }
+    const um = name.match(RC_UNIT); if (um) { unit = um[1].replace('.', '').toUpperCase(); name = name.slice(0, um.index).trim(); }
+    name = name.replace(/\/(KOM|KG|L|KO|ком|кг|л)\/\d+$/i, '').replace(/^\[?\d{3,}\]?\s*[,\- ]\s*/, '').replace(/\s*[\/\\,\-]$/, '').trim();
+    items.push({ name: name || '?', qty: rcNum(m[2]), unit: unit, price: rcNum(m[1]), total: rcNum(m[3]), tax: tax, vat: tax in rates ? rates[tax] : null });
+  }
+  // zaglavlje i iznosi
+  const head = secs[0].split('\n').map(s => s.trim()).filter(Boolean);
+  const kv = {}; for (const s of secs) for (const ln of s.split('\n')) { const p = ln.split(/:\s+/); if (p.length === 2) kv[p[0].trim()] = p[1].trim(); }
+  return { items, rates, head, kv };
+}
+function rcDateBG(iso) {
+  try { const d = new Date(iso); if (isNaN(d)) return ''; return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return ''; }
+}
+function rcFromKV(p) {
+  const t = p.kv['ПФР време'] || ''; const m = t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '';
+}
+const RC_PM = { 0: 'other', 1: 'cash', 2: 'card', 3: 'other', 4: 'trans', 5: 'other', 6: 'ips', 7: 'other' };
+function rcBuild(data, journal) {
+  const p = rcParse(journal);
+  const rq = (data && data.invoiceRequest) || {}, rs = (data && data.invoiceResult) || {};
+  let store = (rq.businessName || '').trim(), loc = (rq.locationName || '').trim();
+  if (!store && p.head.length > 2) store = p.head[2];
+  if (!loc && p.head.length > 3) loc = p.head[3];
+  loc = rcEnt(loc.replace(/^\d+-/, '')).trim(); store = rcEnt(store).trim();
+  const pays = (rq.payments || []).slice().sort((a, b) => (b.amount || 0) - (a.amount || 0));
+  const total = rs.totalAmount != null ? +rs.totalAmount : rcNum(p.kv['Укупан износ']);
+  const refund = rq.transactionType === 1 || /РЕФУНДАЦИЈА/.test(journal) || !!p.kv['Укупна рефундација'];
+  return {
+    ok: true, store: store, loc: loc, tin: (rq.taxId || p.head[1] || '').trim(), city: (rq.administrativeUnit || '').trim(),
+    date: rcDateBG(rs.sdcTime) || rcFromKV(p), time: rs.sdcTime || '', no: rs.invoiceNumber || p.kv['ПФР број рачуна'] || '',
+    total: total || p.items.reduce((s, x) => s + x.total, 0), pm: pays.length ? (RC_PM[pays[0].paymentType] || 'other') : (p.kv['Готовина'] ? 'cash' : p.kv['Платна картица'] ? 'card' : 'other'),
+    refund: refund, items: p.items.slice(0, 400)
+  };
+}
+async function rcFetch(url) {
+  let u; try { u = new URL(String(url).trim()); } catch (e) { return { error: 'url' }; }
+  if (u.protocol !== 'https:' || u.hostname !== 'suf.purs.gov.rs' || !/^\/v\/?$/.test(u.pathname) || !u.searchParams.get('vl')) return { error: 'url' };
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(u.toString(), { headers: { 'Accept': 'application/json', 'User-Agent': 'MojNovcanik/1.0' }, signal: ac.signal });
+    const txt = await r.text();
+    if (r.status === 200) {
+      let d = null; try { d = JSON.parse(txt); } catch (e) {}
+      if (d && d.journal) return rcBuild(d, d.journal);
+      if (!d) { // HTML odgovor
+        const m = txt.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+        if (m) return rcBuild(null, rcEnt(m[1]));
+      }
+      if (d && d.isValid === false) return { error: 'invalid' };
+    }
+    return { error: 'suf', status: r.status };
+  } catch (e) { return { error: e && e.name === 'AbortError' ? 'timeout' : 'suf' }; }
+  finally { clearTimeout(to); }
+}
+
 const S = (v, n) => String(v == null ? '' : v).slice(0, n);
 export default {
   async fetch(req, env) {
@@ -78,6 +164,7 @@ export default {
       if (req.method !== 'POST') return J({ ok: true, service: 'moj-novcanik-push' });
       const txt = await req.text(); if (txt.length > 120000) return J({ error: 'too big' }, 413);
       const b = JSON.parse(txt);
+      if (u.pathname === '/racun') return J(await rcFetch(b.url));
       if (!b.id || !/^[a-z0-9]{8,40}$/i.test(b.id) || !b.secret || String(b.secret).length < 16) return J({ error: 'bad id' }, 400);
       const key = 'd:' + b.id; const old = await env.MN.get(key, 'json');
       if (old && old.secret !== b.secret) return J({ error: 'forbidden' }, 403);

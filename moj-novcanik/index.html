@@ -371,11 +371,28 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 @media (min-width:940px){:root[data-theme=mix] header{background:linear-gradient(#0e1d22,#0e1d22) 0 0/100% 76px no-repeat}}
 .lowc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--prb);color:var(--prc);margin-bottom:12px;border:1px solid color-mix(in srgb,var(--prc) 25%,transparent)}.lowc b{display:block;font-size:14.5px}.lowc span{font-size:12.5px;opacity:.85}
 @media (max-width:939px){.h-low{order:0}}
+
+.ib{position:relative}.bdg{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.hrow .ib+.ib{margin-left:8px}
+.row.bel .em img{width:100%;height:100%;object-fit:contain;border-radius:inherit}.bt{font-weight:700;color:var(--a1)}.bt.late{color:var(--red)}.bt.now,.bt.soon{color:#d9822b}
+.scanc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--card);border:1.5px dashed color-mix(in srgb,var(--a1) 45%,transparent);margin-bottom:14px;cursor:pointer;box-shadow:var(--sh);text-align:left;width:100%;color:var(--ink);font:inherit}
+.scanc .qi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--a1);color:#fff;flex:none}.scanc b{display:block;font-size:15.5px}.scanc span{font-size:12.5px;color:var(--mut)}.scanc .go{margin-left:auto;color:var(--a1)}
+.rcam{position:relative;border-radius:18px;overflow:hidden;background:#0b1418;aspect-ratio:4/3;margin-bottom:8px}.rcam video{width:100%;height:100%;object-fit:cover;display:block}
+.rcam.off{aspect-ratio:auto;min-height:90px}.rcam.off video,.rcam.off .rfr{display:none}
+.rfr{position:absolute;inset:18% 24%;}.rfr i{position:absolute;width:26px;height:26px;border:3px solid #33e0b8}.rfr i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:8px 0 0}.rfr i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}.rfr i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px}.rfr i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px}
+.rst{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:13px;text-align:center}.rcam.off .rst{position:static;background:none;padding:28px 12px}
+.spin{width:38px;height:38px;margin:0 auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--a1);animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+.rch{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--chip)}.rch .rci{width:44px;height:44px;border-radius:12px;background:var(--a1);color:#fff;display:grid;place-items:center;flex:none}.rch .t1{font-weight:800}.rct{font-weight:800;font-size:16px;white-space:nowrap}
+.rcall{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.rcall select{flex:1;margin:0}
+.rcl{border-top:1px solid var(--line)}.rci2{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.rci2.off{opacity:.45}.rci2 .t1{font-weight:700;font-size:14px;word-break:break-word}.rci2 .amt{white-space:nowrap;padding-top:2px}
+.rck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--a1)}.rsel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rsel select{width:100%;min-width:0;margin:0;min-height:36px;font-size:12.5px;padding:4px 8px}
+.txit{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:6px 12px}.txit div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}.txit div:last-child{border:0}
+@media (max-width:939px){.h-scan{order:2}}
 </style>
 </head>
 <body>
 <header>
-  <div class="hrow"><button class="profb" id="prof"><div class="logo" id="logoI"></div><div class="pt"><h1 id="appT">Moj Novčanik</h1><small id="appS"></small></div><span class="chev" id="chevI"></span></button><nav class="tnav" id="tnav"></nav><button class="ib" id="setB" aria-label="settings"></button></div>
+  <div class="hrow"><button class="profb" id="prof"><div class="logo" id="logoI"></div><div class="pt"><h1 id="appT">Moj Novčanik</h1><small id="appS"></small></div><span class="chev" id="chevI"></span></button><nav class="tnav" id="tnav"></nav><button class="ib" id="belB" aria-label="notifications"></button><button class="ib" id="setB" aria-label="settings"></button></div>
   <div class="ctl"><h2 id="pgT"></h2><div class="mnav" id="mnav"><button id="pm" aria-label="prev"></button><button id="ml" class="choose"></button><button id="nm" aria-label="next"></button></div><button class="btn addd" id="addD"></button></div>
 </header>
 <main id="main"></main>
@@ -544,6 +561,223 @@ bank:'M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18M12 3l9 5H3z',pause:'M8 5v14M16 5
 sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',auto:'M12 22a10 10 0 1 0 0-20zM12 2a10 10 0 0 1 0 20',
 star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z'};
 const icon=(n,z=20)=>`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${IP[n]||''}"/></svg>`;
+
+/* ===== Zvonce, skeniranje fiskalnih računa (QR) ===== */
+Object.assign(T.sr,{bellT:'Obaveštenja',bellNone:'Nema novih obaveštenja. Sve je pod kontrolom ✔',bellSet:'Podesi obaveštenja',bellLow:'Nisko stanje meseca',bellLowB:'Stanje je {v} – ispod granice {g}',bellLate:'Kasni {n} d.',bellToday:'Dospeva danas',bellTom:'Dospeva sutra',bellIn:'Za {n} dana',
+scanQa:'Skeniraj račun',scanCardT:'Skeniraj fiskalni račun',scanCardS:'QR kod sa računa → svi artikli odmah u troškovima',scanT:'Skeniraj fiskalni račun',scanHint:'Uperite kameru u QR kod na dnu fiskalnog računa.',scanStart:'Pokrećem kameru…',scanLook:'Tražim QR kod…',scanNoCam:'Kamera nije dostupna. Slikajte račun ili nalepite link.',scanPhoto:'Slikaj ili izaberi sliku računa',scanLink:'ili nalepite link sa računa',scanLinkPh:'https://suf.purs.gov.rs/v/?vl=…',scanLoad:'Učitaj račun',scanLoading:'Učitavam račun sa Poreske uprave…',scanNotRc:'Ovo nije QR kod fiskalnog računa.',scanNoQr:'Na slici nisam pronašao QR kod. Probajte bliže i oštrije.',scanErrNet:'Nema interneta. Račun se učitava sa sajta Poreske uprave.',scanErrSuf:'Sajt Poreske uprave trenutno ne odgovara. Probajte ponovo za minut.',scanErrInv:'Poreska uprava ne prepoznaje ovaj račun.',scanErrUrl:'Link nije ispravan. Mora biti sa adrese suf.purs.gov.rs',scanBtnF:'Skeniraj fiskalni račun (QR)',
+rcT:'Pregled računa',rcItems:'Svaki artikal posebno',rcOne:'Jedan trošak (ukupno)',rcAll:'Kategorija za sve',rcKeep:'— zadrži predloge —',rcSave:'Sačuvaj',rcSaveN:'Sačuvaj {n}',rcSaved:'Sa računa sačuvano: {n}',rcDup:'Ovaj račun je već unet ({d}). Ako sačuvate ponovo, biće dupliran.',rcRef:'Ovo je račun refundacije – upisuje se kao prihod (povraćaj).',rcSel:'Izabrano {n} od {m} · {v}',rcArt:'art.',rcNone:'Izaberite bar jedan artikal.',rcNoItems:'Na računu nema artikala za prikaz – biće upisan kao jedan trošak.',rcCat:'Kategorija',rcNote:'Opis',rcFrom:'Sa računa',rcList:'Artikli sa računa',rcNoT:'Br. računa'});
+Object.assign(T.en,{bellT:'Notifications',bellNone:'No new notifications. Everything is under control ✔',bellSet:'Notification settings',bellLow:'Low monthly balance',bellLowB:'Balance is {v} – below the limit {g}',bellLate:'{n} d. late',bellToday:'Due today',bellTom:'Due tomorrow',bellIn:'In {n} days',
+scanQa:'Scan receipt',scanCardT:'Scan a fiscal receipt',scanCardS:'QR code on the receipt → every item added to expenses',scanT:'Scan fiscal receipt',scanHint:'Point the camera at the QR code at the bottom of the fiscal receipt.',scanStart:'Starting camera…',scanLook:'Looking for a QR code…',scanNoCam:'Camera not available. Take a photo of the receipt or paste the link.',scanPhoto:'Take or choose a photo of the receipt',scanLink:'or paste the link from the receipt',scanLinkPh:'https://suf.purs.gov.rs/v/?vl=…',scanLoad:'Load receipt',scanLoading:'Loading the receipt from the Tax Administration…',scanNotRc:'This is not a fiscal receipt QR code.',scanNoQr:'No QR code found in the photo. Try closer and sharper.',scanErrNet:'No internet. The receipt is loaded from the Tax Administration website.',scanErrSuf:'The Tax Administration website is not responding. Try again in a minute.',scanErrInv:'The Tax Administration does not recognise this receipt.',scanErrUrl:'Invalid link. It must be from suf.purs.gov.rs',scanBtnF:'Scan fiscal receipt (QR)',
+rcT:'Receipt review',rcItems:'Each item separately',rcOne:'One expense (total)',rcAll:'Category for all',rcKeep:'— keep suggestions —',rcSave:'Save',rcSaveN:'Save {n}',rcSaved:'Saved from receipt: {n}',rcDup:'This receipt was already added ({d}). Saving again will duplicate it.',rcRef:'This is a refund receipt – it is recorded as income (refund).',rcSel:'Selected {n} of {m} · {v}',rcArt:'items',rcNone:'Select at least one item.',rcNoItems:'No items to show on this receipt – it will be saved as one expense.',rcCat:'Category',rcNote:'Description',rcFrom:'From receipt',rcList:'Items on the receipt',rcNoT:'Receipt no.'});
+IP.qr='M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2 M14 18h2 M18 18h2v2h-2z M7 7h0.01 M17 7h0.01 M7 17h0.01';
+IP.alert='M12 3 2 20h20z M12 10v4 M12 17h.01';
+
+/* --- Zvonce --- */
+function bellItems(){const n=ntCfg(),lim=Math.max(7,n.days||0),out=[];
+ (D.subs||[]).filter(x=>!x.paused&&x.next).forEach(x=>out.push({k:'s|'+x.id+'|'+x.next,nm:x.name,d:x.next,v:x.amount,img:x.img,ic:x.icon||cat('out',x.cat).em,go:'subs'}));
+ (D.loans||[]).filter(l=>l.paid<l.count&&l.next).forEach(l=>out.push({k:'l|'+l.id+'|'+l.next,nm:l.name,d:l.next,v:l.rate,ic:'🏦',go:'loans'}));
+ const r=out.filter(x=>daysTo(x.d)<=lim).sort((a,b)=>a.d<b.d?-1:1);
+ if(n.low>0){const a=mTx(today().slice(0,7)),bal=sum(a,'in')-sum(a,'out');if((sum(a,'in')||sum(a,'out'))&&bal<n.low)r.unshift({k:'low|'+today().slice(0,7)+'|'+Math.floor(bal/1000),low:1,bal})}
+ return r}
+function bellBadge(){const b=document.getElementById('belB');if(!b)return;let seen={};try{seen=JSON.parse(localStorage.getItem('mn_bell')||'{}')}catch(e){}
+ const k=bellItems().filter(x=>!seen[x.k]).length;b.innerHTML=icon('bell',20)+(k?`<i class="bdg">${k>9?'9+':k}</i>`:'');b.setAttribute('aria-label',t('bellT')+(k?' ('+k+')':''))}
+function bellOpen(){const it=bellItems(),n=ntCfg();
+ const row=x=>{if(x.low)return`<div class="row bel low"><div class="em" style="background:var(--prb);color:var(--prc)">${icon('alert',20)}</div><div class="grow"><div class="t1">${t('bellLow')}</div><div class="t2">${t('bellLowB',{v:money(x.bal),g:money(n.low)})}</div></div></div>`;
+  const dd=daysTo(x.d),tag=dd<0?`<span class="bt late">${t('bellLate',{n:-dd})}</span>`:dd===0?`<span class="bt now">${t('bellToday')}</span>`:dd===1?`<span class="bt soon">${t('bellTom')}</span>`:`<span class="bt">${t('bellIn',{n:dd})}</span>`;
+  return`<div class="row bel" data-bgo="${x.go}"><div class="em" style="background:#fff">${x.img?`<img src="${x.img}" alt="">`:x.ic}</div><div class="grow"><div class="t1">${esc(x.nm)}</div><div class="t2">${fmtDate(x.d)} · ${tag}</div></div><div class="amt out">${money(x.v)}</div></div>`};
+ modal(t('bellT'),(it.length?it.map(row).join(''):`<div class="empty" style="padding:26px 6px;text-align:center;color:var(--mut)">${icon('bell',30)}<div style="margin-top:8px">${t('bellNone')}</div></div>`)+`<button type="button" class="btn sec full" style="margin-top:14px" id="belS">${icon('gear',18)} ${t('bellSet')}</button>`,()=>{},t('ok'));
+ const seen={};it.forEach(x=>seen[x.k]=1);try{localStorage.setItem('mn_bell',JSON.stringify(seen))}catch(e){}bellBadge();
+ document.getElementById('belS').onclick=()=>settings();
+ document.querySelectorAll('[data-bgo]').forEach(b=>b.onclick=()=>{closeM();tab=b.dataset.bgo;if(typeof lastObl!=='undefined')lastObl=tab;render();window.scrollTo(0,0)})}
+
+/* --- Kategorija po nazivu artikla --- */
+const RC_CYR={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'DJ','Е':'E','Ж':'Z','З':'Z','И':'I','Ј':'J','К':'K','Л':'L','Љ':'LJ','М':'M','Н':'N','Њ':'NJ','О':'O','П':'P','Р':'R','С':'S','Т':'T','Ћ':'C','У':'U','Ф':'F','Х':'H','Ц':'C','Ч':'C','Џ':'DZ','Ш':'S'};
+function rcNorm(s){return String(s||'').toUpperCase().replace(/[А-ЯЂЈЉЊЋЏ]/g,c=>RC_CYR[c]||c).replace(/Đ/g,'DJ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9%&\/.,+ ]/g,' ').replace(/\s+/g,' ').trim()}
+const RC_STORE=[
+ [/APOTEK|\bBENU\b|GALEN|DR\.? ?MAX|FARMAC|LAURUS|ZEGIN/,'zdravlje','Apoteka / lekovi'],
+ [/WOLT|GLOVO|DONESI|MISTER D/,'hrana','Dostava hrane'],
+ [/MCDONALD|\bKFC\b|BURGER|SUBWAY|FAST FOOD/,'hrana','Brza hrana'],
+ [/SALAD|ZDRAVA HRANA|HEALTHY/,'hrana','Salate i zdrava hrana'],
+ [/PICERIJ|PIZZ/,'hrana','Picerija'],
+ [/PEKAR|BUREK|PEKARSK|HLEB I KIFLE|ZITO PEK/,'hrana','Pekara i doručak'],
+ [/POSLASTIC|SLADOLED|TORTE/,'hrana','Poslastičarnica'],
+ [/KAFE|CAFFE|CAFE|COFFEE|ESPRESSO|MACCHIATO|KAFETERIJ|COFFE|\bBAR\b|PREDAH/,'hrana','Kafić'],
+ [/RESTORAN|RESTAURANT|KAFANA|BISTRO|GRILL|ROSTILJ|TAVERNA|TRATTORIA|KONOBA|SALAD BAR|GASTRO|KUHINJA|FOOD/,'hrana','Restoran'],
+ [/\bDM\b|DROGERIE|LILLY|DROGERIJ|KOZMETIK|PARFIMERIJ|SEPHORA|MUELLER|\bMULLER/,'lepota','Kozmetika i šminka'],
+ [/LC WAIKIKI|\bZARA\b|H ?& ?M|TOM TAILOR|GARBINO|DEICHMANN|C ?& ?A\b|RESERVED|NEW YORKER|SPORT ?VISION|\bBUZZ\b|INTERSPORT|OFFICE SHOES|TERRANOVA|PULL ?& ?BEAR|BERSHKA|STRADIVARIUS|MANGO|LEVI|KOTON|DEFACTO|PEPCO|TEXTIL|MODA|FASHION|OBUC/,'odeca',''],
+ [/GIGATRON|TEHNOMANIJ|WINWIN|WIN WIN|EMMI|\bALTI\b|DR TECHNO|BC GROUP|COMTRADE|IDEAPLUS|TEHNIK/,'tehnika',''],
+ [/KIDDY|DEXY|BEBA KIDS|BABY CENTAR|BEBI SHOP|DECIJ|TOYS|IGRACK/,'deca',''],
+ [/PET CENT|PETCITY|PET CITY|PET SHOP|\bZOO\b|ZOOMARKET|VETERIN|VIVOG/,'ljubimci','Hrana za ljubimce'],
+ [/JYSK|IKEA|WOBY|HOMA|MERKUR|DOM ?& ?BASTA|MOEMAX|MOMAX|EMMEZETA|FORMA IDEALE|\bLESNINA|KUCNA HEMIJ|DEPO|BAUHAUS|GVOZDJAR|ELEKTRO|MATERIJAL/,'kuca',''],
+ [/KNJIZAR|VULKAN|LAGUNA|DELFI|COPY|KOPIRNIC|SKOLSK|PAPIR/,'obrazovanje',''],
+ [/TRAFIK|TOBACCO|DUVAN|NOVINSK|KIOSK/,'trafika',''],
+ [/NAFTNA INDUSTRIJA|\bNIS\b|\bOMV\b|LUKOIL|\bMOL\b|GAZPROM|\bEKO\b|CORAL|KNEZ PETROL|\bAVIA\b|PETROL|BENZINSK|PUMPA|SHELL/,'prevoz','Gorivo'],
+ [/PARKING|GARAZ/,'prevoz','Parking'],
+ [/PUTEVI SRBIJE|PUTARIN/,'prevoz','Putarina']];
+const RC_ITEM=[
+ [/\bBMB\b|EURO ?DIESEL|EURODIZEL|EVRODIZEL|\bDIZEL|DIESEL|BENZIN|UNLEADED|G-?DRIVE|FUELSAVE|OPTI ?D|\bMAXX|ULTIMATE|V-POWER|BMB ?95|BMB ?100/,'prevoz','Gorivo'],
+ [/\bTNG\b|AUTO ?GAS|\bLPG\b/,'prevoz','Gas (TNG)'],
+ [/MOTORNO ULJE|ULJE ZA MOTOR|ANTIFRIZ|TECNOST ZA STAKL|AD ?BLUE|MIRISNA JELKICA|PRANJE VOZILA|AUTOPRAONIC/,'auto',''],
+ [/HEETS|TEREA|IQOS|\bGLO\b|NEO STICK/,'navike','Grejani duvan (IQOS i sl.)'],
+ [/CIGAR|MARLBORO|MALBORO|WINSTON|\bLD\b|L ?& ?M|PALL MALL|\bDRINA|CAMEL|ROTHMANS|PHILIP MORRIS|DAVIDOFF|\bMORAVA|CHESTERFIELD|KENT\b|PARLIAMENT|\bVOGUE\b/,'navike','Cigarete'],
+ [/DUVAN ZA MOT|RIZLE|FILTERI ZA CIG/,'navike','Duvan za motanje'],
+ [/\bLOTO\b|SRECK|LOTARIJ|BINGO/,'navike','Loto i srećke'],
+ [/DOPUNA|\bBON ZA\b|PREPAID/,'trafika','Dopuna na trafici'],
+ [/NOVINE|\bBLIC\b|\bKURIR\b|POLITIKA|INFORMER|NOVOSTI|CASOPIS|DANAS\b/,'trafika','Novine i časopisi'],
+ [/NAPOJNIC|BAKSIS|\bTIP\b/,'baksis',''],
+ [/^DOSTAVA|DOSTAVA HRANE|DELIVERY/,'hrana','Dostava hrane'],
+ [/PEDIGREE|WHISKAS|FRISKIES|\bFELIX\b|PURINA|ROYAL CANIN|BRIT\b|HRANA ZA PS|HRANA ZA MAC|ZA PSE|ZA MACKE|GRANULE ZA|KONZERVA ZA PS|KONZERVA ZA MAC|MACJA|PASJA|ZA PTICE|ZA RIBICE/,'ljubimci','Hrana za ljubimce'],
+ [/POSIP ZA MAC|PESAK ZA MAC|PESAK ZA MAC|SILIKONSKI PESAK/,'ljubimci','Pesak i higijena'],
+ [/PELENE|PAMPERS|HUGGIES|BABYDREAM|BABY DREAM|PELENA/,'beba','Pelene'],
+ [/VLAZNE MARAMIC|VL\.? MARAM/,'beba','Vlažne maramice'],
+ [/ADAPTIRAN|APTAMIL|BEBELAC|NUTRILON|NAN OPTIPRO|HUMANA/,'beba','Adaptirano mleko'],
+ [/CUCL|FLASIC|AVENT|NUK\b/,'beba','Flašice i cucle'],
+ [/KASICA ZA BEB|\bHIPP\b|BEBI KASIC|ZA BEBE OD/,'namirnice','Hrana za bebe'],
+ [/BEBI |BABY |JOHNSON/,'beba','Bebi kozmetika'],
+ [/IGRACK|\bLEGO\b|SLAGALIC|PUZZLE|LUTK|PLISAN|KOCKA ZA BEB/,'deca',''],
+ [/SAMPON|SHAMPOO|BALZAM ZA KOS|REGENERATOR|MASKA ZA KOS/,'lepota','Šampon i balzam'],
+ [/DEZODORANS|\bDEO\b|ANTIPERSPIR|ROLL ?ON/,'lepota','Dezodorans'],
+ [/PARFEM|TOALETNA VODA|\bEDT\b|\bEDP\b|EAU DE/,'lepota','Parfemi'],
+ [/BOJA ZA KOS|PALETTE|SYOSS COLOR|CASTING/,'lepota','Boja za kosu kućna'],
+ [/BRIJAC|ZILET|GILLETTE|PENA ZA BRIJ|GEL ZA BRIJ|POSLE BRIJ|AFTER SHAVE/,'lepota','Brijanje'],
+ [/ZA SUNCANJE|SPF ?\d|POSLE SUNC/,'lepota','Krema za sunčanje'],
+ [/MASKARA|KARMIN|PUDER|LAK ZA NOKT|SMINK|OLOVKA ZA OC|SENKA|KOREKTOR|TUS ZA OC|GUMICA ZA KOS|SNALA|CESALJ|CETKA ZA KOS/,'lepota','Kozmetika i šminka'],
+ [/KREMA|LOSION|NIVEA|GARNIER|\bSERUM|MICELAR|TONIK|BODY MILK|MLEKO ZA TELO|ULJE ZA TELO|BALZAM ZA US/,'lepota','Nega kože'],
+ [/TOALET PAPIR|TOALETNI PAPIR|TOAL\.? PAP|WC PAPIR|UBRUS|PAPIRNE MARAMIC|MARAMICE|SALVET|PASTA ZA ZUB|CETKICA ZA ZUB|KONAC ZA ZUB|TECNOST ZA USTA|SAPUN|GEL ZA TUS|TUSIRANJ|KUPKA|ULOSCI|ULOSAK|TAMPON|\bVATA\b|STAPICI ZA US|BLAZINIC|CLEANIC|ALWAYS|DISCREET|COLGATE|SIGNAL|ORAL ?B|PALMOLIVE|DUSCH/,'namirnice','Higijena i toalet papir'],
+ [/KESE ZA SMEC|KESA ZA SMEC|VRECE ZA SMEC/,'kuca','Kese za smeće'],
+ [/DETERDZ|OMEKSIV|PRASAK ZA VES|SREDSTVO ZA|CISTAC|IZBELJIV|VARIKIN|PERSIL|ARIEL|LENOR|FAIRY|\bMER\b|DOMESTOS|\bCIF\b|SANITAR|\bWC\b|SUNDJER|KRPA|TABLETE ZA SUD|TABLETE ZA MAS|FINISH|CALGON|OSVEZIVAC|\bAXEL|\bDUEL\b|BREF|AJAX|VANISH|SOMAT|MR\.? PROPER|SAMPON ZA TEPIH|RUKAVICE ZA DOM|FOLIJA|ALU FOLIJ|PAPIR ZA PEC/,'namirnice','Hemija za kuću'],
+ [/BATERIJ|DURACELL|VARTA|ENERGIZER|PUNJAC/,'kuca','Baterije i sitnice'],
+ [/SIJALIC|LED LAMP|LED SIJAL|\bLAMPA/,'kuca','Rasveta i sijalice'],
+ [/STOLNJAK|POSTELJ|JASTUK|PESKIR|PREKRIVAC|JORGAN|CARSAV|ZAVES|TEPIH|PROSTIRK|PLED\b/,'kuca','Posteljina i tekstil'],
+ [/TANJIR|CASA|SOLJ|SERPA|TIGANJ|LONAC|PRIBOR ZA JEL|KASIKA|VILJUSK|NOZ ZA|POSUD|CINIJ|KUTIJA ZA HRAN/,'kuca','Posuđe'],
+ [/SAKSIJ|ZEMLJA ZA CVEC|CVECE|BILJK|SEME ZA|DJUBRIV|SUPSTRAT/,'kuca','Cveće i biljke'],
+ [/SVECA|SVECE|MIRISNI STAP|MIRIS ZA DOM/,'kuca','Sveće i mirisi za dom'],
+ [/VITAMIN|MAGNEZIJ|\bCINK\b|OMEGA ?3|PROBIOT|SUPLEMENT|\bD3\b|\bB12\b|KALCIJ|GVOZDJE|MULTIVIT|EFFERVESC|SUMEC/,'zdravlje','Vitamini i suplementi'],
+ [/FLASTER|ZAVOJ|GAZA|HANZAPLAST|DEZINFIC|ALKOHOL 70|HIDROGEN/,'zdravlje','Prva pomoć – zavoji'],
+ [/BRUFEN|PANADOL|ANDOL|KAFETIN|FERVEX|NIMULID|\bLEK\b|SIRUP ZA KAS|KAPI ZA|PASTILE|TERMOMETAR|ASPIRIN|NUROFEN|PARACETAMOL|IBUPROFEN|DIKLOFEN|TABLETE/,'zdravlje','Apoteka / lekovi'],
+ [/MAJIC|PANTALON|FARMERK|JEANS|DZEMPER|JAKNA|HALJIN|SUKNJ|CARAP|PIDZAM|DONJI VES|GACIC|BOKSERIC|PATIK|CIPEL|CIZM|PAPUC|\bKAPA\b|\bSAL\b|RUKAVIC|DUKSER|TRENERK|SORC|KOSULJ|BLUZ|PRSLUK|KUPAC|BRUSHALTER|TORBA|RANAC|NOVCANIK|KAIS|HELANKE|BODI|ZERSEJ|SAKO|KAPUT/,'odeca',''],
+ [/SVESK|OLOVK|HEMIJSK|FLOMASTER|BOJICE|\bA4\b|FOTOKOP|KOPIR|STAMPA|REGISTRATOR|FASCIKL|LENJIR|ZVRK|SPIRALA|KNJIGA|UDZBENIK/,'obrazovanje',''],
+ [/PUNJAC ZA TEL|KABL|SLUSALIC|USB|MEMORIJSK|MOUSE|MIS ZA|TASTATUR|ZASTITNO STAKLO|MASKA ZA TEL/,'tehnika',''],
+ [/\bPIVO|\bPIVA\b|\bBIRR?A\b|MORETTI|PERONI|GUINNESS|KOZEL|PILSNER|JELEN|LAV PIVO|ZAJECARSK|NIKSICK|HEINEKEN|TUBORG|CARLSBERG|STELLA|AMSTEL|\bBECKS|ERDINGER|PAULANER|STAROPRAMEN|KRUSOVICE|BUDWEISER|CORONA|LASKO|SOMERSBY|\bAPATINSK|BEER|\bIPA\b|\bLAGER|SVETLO 0|TAMNO 0/,'namirnice','Pivo'],
+ [/\bVINO\b|\bVINA\b|CABERNET|MERLOT|CHARDONNAY|SAUVIGNON|PROSECCO|SAMPANJ|SPRICER|TAMJANIK|VRANAC|PROKUPAC|RIZLING|ROSE\b|\bBELO 0|\bCRNO 0/,'namirnice','Vino'],
+ [/RAKIJ|VOTKA|VODKA|VISKI|WHISK|JAGERMEISTER|JAGER|\bGIN\b|\bRUM\b|VERMUT|BRENDI|BRANDY|VINJAK|LIKER|TEQUILA|SLJIVOVIC|LOZOVAC|VILJAMOVK|DUNJEVAC|KAJSIJEVAC|PELINKOVAC|BALLANTINE|JACK DANIEL|JOHNNIE|CHIVAS|JAMESON|SMIRNOFF|ABSOLUT|MARTINI|APEROL|CAMPARI|BAILEYS|STOCK|MANASTIRK/,'namirnice','Žestoka pića'],
+ [/\bLED\b|KOCKICE LEDA/,'namirnice','Led i kockice'],
+ [/RED BULL|MONSTER|\bBURN\b|GUARANA|HELL ENERGY|ENERGY DRINK|ENERGETS/,'navike','Energetska pića'],
+ [/\bVODA\b|AQUA ?VIVA|\bROSA\b|KNJAZ|PROLOM|MIVELA|\bHEBA\b|VODAVODA|SMART WATER|ROMANIJA|JAZAK|DUBOKI POTOK|GORSKA|EVIAN|AQUA PANNA|SAN PELLEGRINO|MINERALN|KISELA VODA|NEGAZ|GAZIR/,'namirnice','Voda'],
+ [/\bSOK\b|SOKOVI|NEKTAR|COCA|\bCOLA|PEPSI|FANTA|SPRITE|SCHWEPPES|\bNEXT\b|CEDEVITA|LEDENI CAJ|ICE TEA|NESTEA|FUZE|7UP|MIRINDA|BITTER|TONIC|LIMUNAD|GUSTI SOK|\bSIRUP\b|DJUS|SMOOTHIE|ELIXIR|GAZIRAN/,'namirnice','Pića i sokovi'],
+ [/\bKAFA|NESCAFE|DONCAFE|DON CAFE|GRAND KAFA|\bGRAND\b|JACOBS|BARCAFFE|BAR CAFFE|ESPRESSO|CAPPUCCINO|\bCAPP|LAVAZZA|ILLY|NESPRESSO|DOLCE GUSTO|KAPSULE|\bCAJ\b|CAJA|\bTEA\b|KAKAO|NESQUIK/,'namirnice','Kafa i čaj'],
+ [/HLEB|KIFL|PECIV|ZEMICK|BAGET|LEPINJ|PROJA|KROASAN|CROISSANT|BUREK|\bPITA\b|\bTOST|SENDVIC|PEREC|PLETENIC|KORE ZA|JUFK|TORTILJ|TORTILL/,'namirnice','Hleb i pekara'],
+ [/JOGURT|KISELO MLEKO|SKYR|ACIDOFIL|\bKEFIR|PROBIOTIK JOG|ACTIVIA/,'namirnice','Jogurt i kiselo mleko'],
+ [/\bSIR\b|\bSIRA\b|KAJMAK|GAUDA|EDAMER|TRAPIST|MOCARELA|MOZZARELLA|\bFETA\b|PARMEZAN|PARMIGIAN|RENDANI|KRIM SIR|ZDENKA|EMENTAL|CHEDDAR|RIKOT|MASKARPON|MASCARPONE|BRIE|GORGONZOL|TOPLJENI|LISNATI SIR|ITALIJANSKI REND/,'namirnice','Sir i kajmak'],
+ [/MLEKO|MLEKA\b|PAVLAK|MILERAM|SURUTK|SLATKA PAVL|NAPITAK OD MLEK|\bIMLEK|MLEKARA/,'namirnice','Mleko i mlečni proizvodi'],
+ [/SALAM|SUNKA|SLANINA|PRSUT|PANCET|KULEN|CAJN|HRENOVK|PECENIC|PASTET|PARIZER|VIRSL|KOBASIC|SUDZUK|CVARC|DIMLJEN|SUVI VRAT|MORTADEL|PILECA PRS.*NAREZ|NAREZAK/,'namirnice','Suhomesnato'],
+ [/RIBA|RIBLJ|TUNJ|SARDIN|LOSOS|OSLIC|SKUSA|PASTRMK|SKAMP|LIGNJ|SURIMI|STAPICI|SARAN|SOM\b|SMUDJ|BRANCIN|ORADA|DAGNJ|HOBOTNIC|INCUN|HARINGA|FRESH STAPI/,'namirnice','Riba'],
+ [/\bMESO|\bPILE|PILEC|PILET|BATAK|KRILA|\bFILE\b|JUNET|JUNEC|JUNECI|SVINJ|TELET|TELEC|MLEVENO|\bKARE\b|\bBUT\b|PLECK|CEVAP|PLJESKAV|CURET|CURECE|CURCI|JAGNJ|KOTLET|RAZNJ|KOBAS ZA ROS|ROLOVANO|BIFTEK|RAMSTEK|VESALIC|SNICL|PLJESKAVIC|BATACI|ZABATAK|KARABAT/,'namirnice','Meso i mesara'],
+ [/\bJAJA|\bJAJE/,'namirnice','Jaja'],
+ [/BANAN|JABUK|POMORAND|MANDARIN|LIMUN|LIMETA|GROZDJ|KRUSK|BRESK|KAJSIJ|SLJIV|JAGOD|MALIN|KUPIN|BOROVNIC|LUBENIC|DINJ|\bKIVI|ANANAS|AVOKAD|\bNAR\b|SMOKV|TRESNJ|VISNJ|GREJPFRUT|MANGO\b|KRASTAV|PARADAJZ|PAPRIK|KUPUS|KELJ|SARGAREP|TIKVIC|PATLIDZ|SALATA|ZELENA SALAT|ZELEN\b|SPANAC|BROKOL|KARFIOL|PECURK|SAMPINJ|BUKOVAC|BLITVA|CVEKL|PERSUN|MIROdJ|MIRODJ|CELER|PASTRNAK|ROTKV|ROTKVIC|RUKOL|BOSILJAK SVE|KROMPIR|\bLUK\b|CRNI LUK|BELI LUK|PRAZILUK|MLADI LUK|PASULJ|GRASAK|BORANIJ|KUKURUZ|SOCIVO|LEBLEBIJ|DJUMBIR|MIX SALAT|POVRCE|VOCE/,'namirnice','Voće i povrće'],
+ [/TESTENIN|SPAGET|MAKARON|PENNE|FUSILI|TAGLIATELL|LAZANJ|PIRINAC|\bRIZA\b|RIZOTO|NJOKE|REZANC|KUSKUS|PALENT|\bGRIZ|BULGUR|HELDA|KINOA|QUINOA|INSTANT SUPA|SUPA\b|CORBA/,'namirnice','Testenina i pirinač'],
+ [/BRASNO|SECER|KVASAC|PRASAK ZA PEC|VANIL|PUDING|SLAG|KREM ZA TORT|KAKAO PRAH|PREZLA|SKROB|GUSTIN/,'namirnice','Brašno i šećer'],
+ [/\bULJE|MARGARIN|PUTER|\bMAST\b|MASLAC|MASLINOVO|SUNCOKRETOV|DIJAMANT ULJE/,'namirnice','Ulje i masti'],
+ [/KECAP|KETCHUP|MAJONEZ|SENF|ZACIN|VEGET|\bSO\b|\bSOL\b|MORSKA SO|BIBER|ALEVA|ORIGANO|BOSILJ|SIRCE|\bSOS\b|PESTO|DRESING|CIMET|LOVOR|KARI|CURRY|KIM\b|MUSKATNI|SENFA|HREN|TABASCO|BUJON|KOCKA ZA SUPU/,'namirnice','Začini i dodaci'],
+ [/KONZERV|DZEM|MARMELAD|AJVAR|PINDJUR|PELAT|PASIRAN|KISELI KRAS|KORNISON|TURSIJ|MASLIN|PASTA OD PARAD|GRASAK KONZ|KUKURUZ SECER|KUKURUZ SLAT|PASTETA|\bLIMENK/,'namirnice','Konzerve'],
+ [/SMRZNUT|ZAMRZNUT|FROZEN|\bPICA\b|PIZZA|POMFRIT|POHOVAN|NUGGETS|PLJESKAVICE SMR|GOTOVO TESTO|LISNATO TESTO|KNEDL/,'namirnice','Smrznuta hrana'],
+ [/MUSLI|MUESLI|CORN ?FLAKES|PAHULJIC|OVSEN|ZITARIC|GRANOLA|CHOCAPIC|NESQUIK ZIT|CRUNCH|FITNESS ZIT|CINI MINIS/,'namirnice','Žitarice za doručak'],
+ [/\bMED\b|BAGREMOV|LIVADSKI MED/,'namirnice','Med'],
+ [/ORAS|BADEM|LESNIK|INDIJSK|PISTAC|SUVO GROZDJ|SUVE SLJIV|URMA|SUVE SMOKV|BRUSNIC|SEMENKE|SUNCOKRET JEZG|TIKVINO SEM|CHIA|LAN SEME|SUSAM/,'namirnice','Orašasti plodovi'],
+ [/PROTEIN|WHEY|PROTEINSK/,'namirnice','Proteinski proizvodi'],
+ [/BEZ GLUTENA|GLUTEN FREE|DIJABET|INTEGRALN|SPELT|ORGANSK|\bBIO\b/,'namirnice','Zdrava i organska hrana'],
+ [/GOTOVO JELO|SARMA|PASULJ SA|GULAS|RUCAK|MENI\b|PLJESKAV.*LEPINJ/,'namirnice','Gotova jela'],
+ [/COKOLAD|CHOCO|MILKA|NAJLEPSE|BANANIC|KEKS|NAPOLITANK|BISKVIT|BOMBON|LIZALIC|ZVAK|ORBIT|CIPS|CHIPS|SMOKI|FLIPS|KREKER|STAPIC|PERECI|KIKIRIKI|PRIGANIC|VAFL|TORTA|KOLAC|SLADOLED|NUTELLA|PLAZMA|JAFFA|SNICKERS|\bMARS\b|TWIX|KINDER|HARIBO|BAJADER|ROLAT|7 ?DAYS|MEDENJ|KROKI|TICKET|GRISINE|SLANI|SLATKO|BOUNTY|KITKAT|KIT KAT|TOBLERONE|MERCI|FERRERO|RAFFAELLO|LINDT|DORINA|TAKOVO|SWISSLION|BAMBI|NIRVANA|CHIPSY|PRINGLES|LAYS|PARDON|TORTIC|KRISPI|POPCORN|KOKICE|ZELE BOMB|ZVAKA/,'namirnice','Slatkiši i grickalice'],
+ [/\bKESA|KESICA|NAJLON KES|PAPIRNA KES/,'namirnice','Kesa i ambalaža']];
+const RC_BIZ=[
+ [/\bBMB\b|EURO ?DIESEL|EURODIZEL|\bDIZEL|DIESEL|BENZIN|UNLEADED|G-?DRIVE|FUELSAVE|OPTI ?D|\bTNG\b|AUTO ?GAS/,'b_vozila','Gorivo'],
+ [/PAPIR|TONER|KERTRIDZ|OLOVK|HEMIJSK|REGISTRATOR|FASCIKL|\bA4\b|SPAJALIC|HEFTALIC|KOVERT|SVESK|BLOK\b|MARKER|SELOTEJP/,'b_kanc',''],
+ [/TOALET|UBRUS|SAPUN|DETERDZ|SREDSTVO ZA|CISTAC|SALVET|MARAMIC|KESE ZA SMEC|SUNDJER|KRPA/,'b_kanc','Higijena za kancelariju'],
+ [/\bKAFA|NESCAFE|ESPRESSO|\bCAJ\b|\bVODA\b|\bSOK\b|MLEKO|SECER|KEKS|COKOLAD|GRICKALIC/,'b_kanc','Voda i namirnice za kancelariju'],
+ [/LAPTOP|RACUNAR|MONITOR|STAMPAC|TELEFON|TABLET|RUTER|MIS ZA|TASTATUR|KABL|USB/,'b_oprema','']];
+const RC_BIZST=[[/NAFTNA INDUSTRIJA|\bNIS\b|\bOMV\b|LUKOIL|\bMOL\b|GAZPROM|\bEKO\b|CORAL|PETROL|SHELL/,'b_vozila','Gorivo'],[/RESTORAN|RESTAURANT|KAFANA|BISTRO|PICERIJ|PIZZ|KAFE|CAFFE|CAFE|COFFEE|WOLT|GLOVO|DONESI/,'b_repr','Poslovni ručak'],[/GIGATRON|TEHNOMANIJ|WINWIN|EMMI|\bALTI\b|DR TECHNO|BC GROUP/,'b_oprema',''],[/KNJIZAR|COPY|KOPIRNIC|PAPIR|BIRO/,'b_kanc',''],[/APOTEK|BENU|GALEN/,'b_ostalo','Razno'],[/PARKING/,'b_vozila',''],[/PUTEVI SRBIJE/,'b_vozila','Putarina']];
+function rcSubOk(type,c,sb){return !sb||subList(type,c).some(x=>x.k===sb)?sb:''}
+function rcGuess(name,store){const n=rcNorm(name),st=rcNorm(store),hit=(L,s)=>{for(const r of L)if(r[0].test(s))return r;return null};
+ if(isBiz()){const r=hit(RC_BIZST,st)||hit(RC_BIZ,n);return r?{cat:r[1],sub:rcSubOk('out',r[1],r[2])}:{cat:'b_roba',sub:''}}
+ const s=hit(RC_STORE,st),i=hit(RC_ITEM,n);
+ const strong=s&&['hrana','odeca','tehnika','zdravlje','lepota','deca','ljubimci','kuca','obrazovanje'].includes(s[1]);
+ let r=strong?(i&&i[1]===s[1]?i:s):(i||s);
+ if(strong&&s[1]==='zdravlje'&&i&&['lepota','beba','namirnice'].includes(i[1]))r=i;
+ if(strong&&s[1]==='lepota'&&i&&['namirnice','beba','zdravlje'].includes(i[1]))r=i;
+ if(strong&&s[1]==='deca'&&i&&i[1]==='beba')r=i;
+ if(strong&&s[1]==='hrana'&&i&&['navike','baksis'].includes(i[1]))r=i;
+ if(s&&s[1]==='prevoz'&&s[2]==='Gorivo'&&i&&i[1]==='namirnice')r=['', 'hrana','Hrana na benzinskoj'];
+ if(!r)return{cat:'namirnice',sub:''};
+ return{cat:r[1],sub:rcSubOk('out',r[1],r[2])}}
+
+/* --- Skener --- */
+const RC_API=()=>PUSH_URL+'/racun';
+let rcJsQR=null;
+function rcLoadJsQR(){if(window.jsQR)return Promise.resolve(window.jsQR);if(rcJsQR)return rcJsQR;
+ rcJsQR=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=()=>window.jsQR?ok(window.jsQR):no();s.onerror=()=>{rcJsQR=null;no()};document.head.appendChild(s)});return rcJsQR}
+async function rcDetector(){try{if('BarcodeDetector' in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code')){const d=new BarcodeDetector({formats:['qr_code']});return async src=>{const r=await d.detect(src);return r&&r[0]?r[0].rawValue:''}}}}catch(e){}
+ const jq=await rcLoadJsQR();const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ return async src=>{const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return'';const k=Math.min(1,1100/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cx.drawImage(src,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jq(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});return r?r.data:''}}
+function rcIsUrl(s){try{const u=new URL(String(s).trim());return u.hostname==='suf.purs.gov.rs'&&!!u.searchParams.get('vl')}catch(e){return false}}
+function scanReceipt(){let stream=null,busy=false,done=false;
+ modal(t('scanT'),`<div class="rcam" id="rcCam"><video id="rcV" playsinline muted autoplay></video><div class="rfr"><i></i><i></i><i></i><i></i></div><div class="rst" id="rcSt">${t('scanStart')}</div></div>
+ <div class="hint" style="text-align:center">${t('scanHint')}</div>
+ <button type="button" class="btn sec full" style="margin-top:12px" id="rcPh">${icon('camera',18)} ${t('scanPhoto')}</button><input type="file" id="rcF" accept="image/*" capture="environment" style="display:none">
+ <label style="margin-top:14px">${t('scanLink')}</label><input id="rcU" inputmode="url" autocomplete="off" placeholder="${t('scanLinkPh')}">`,()=>{const v=document.getElementById('rcU').value.trim();if(!v){toast(t('scanErrUrl'));return false}go(v);return false},t('scanLoad'));
+ const V=document.getElementById('rcV'),st=document.getElementById('rcSt');
+ const stop=()=>{if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}};
+ const go=async txt=>{if(done)return;if(!rcIsUrl(txt)){toast(t(/^https?:/i.test(String(txt).trim())?'scanErrUrl':'scanNotRc'));return}done=true;stop();await rcLoad(String(txt).trim())};
+ let det=null;rcDetector().then(d=>det=d).catch(()=>{});
+ document.getElementById('rcPh').onclick=()=>document.getElementById('rcF').click();
+ document.getElementById('rcF').onchange=async e=>{const f=e.target.files[0];if(!f)return;st.textContent=t('scanLook');
+  try{const d=det||await rcDetector();let src;try{src=await createImageBitmap(f)}catch(er){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}
+   const r=await d(src);if(r)go(r);else{toast(t('scanNoQr'));st.textContent=t('scanNoQr')}}catch(er){toast(t('scanNoQr'))}};
+ (async()=>{try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(!document.body.contains(V)){stop();return}V.srcObject=stream;await V.play().catch(()=>{});st.textContent=t('scanLook');
+  const tick=async()=>{if(!document.body.contains(V)||done){stop();return}if(det&&!busy&&V.readyState>=2){busy=true;try{const r=await det(V);if(r){go(r)}}catch(e){}busy=false}setTimeout(tick,220)};tick()}
+  catch(e){document.getElementById('rcCam')&&document.getElementById('rcCam').classList.add('off');if(st)st.textContent=t('scanNoCam')}})()}
+async function rcLoad(url){const w=document.getElementById('modal');
+ const busyM=()=>modal(t('scanT'),`<div style="text-align:center;padding:30px 8px"><div class="spin"></div><div style="margin-top:14px;color:var(--mut)">${t('scanLoading')}</div></div>`,()=>false,t('scanLoad'));
+ busyM();
+ if(!navigator.onLine){modal(t('scanT'),`<div class="hint" style="color:var(--red)">${t('scanErrNet')}</div>`,()=>{},t('ok'));return}
+ try{const r=await fetch(RC_API(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const j=await r.json();
+  if(!j||!j.ok){const m=j&&j.error==='url'?'scanErrUrl':j&&j.error==='invalid'?'scanErrInv':'scanErrSuf';modal(t('scanT'),`<div class="hint" style="color:var(--red);font-size:14px">${t(m)}</div>`,()=>{scanReceipt();return false},t('scanT'));return}
+  j.url=url;rcReview(j)}catch(e){modal(t('scanT'),`<div class="hint" style="color:var(--red);font-size:14px">${t(navigator.onLine?'scanErrSuf':'scanErrNet')}</div>`,()=>{scanReceipt();return false},t('scanT'))}}
+function rcPrep(items,refund){const a=[];(items||[]).forEach(x=>{let v=refund?Math.abs(x.total):x.total;if(!refund&&v<0&&a.length&&a[a.length-1].v+v>0){a[a.length-1].v=Math.round((a[a.length-1].v+v)*100)/100;a[a.length-1].disc=(a[a.length-1].disc||0)+v;return}a.push({n:x.name,q:x.qty,u:x.unit,p:x.price,v:Math.round(v*100)/100,vat:x.vat})});return a}
+function rcReview(r){const items=rcPrep(r.items,r.refund),store=(r.store||'').trim(),date=r.date||today(),biz=isBiz();
+ items.forEach(x=>{const g=rcGuess(x.n,store);x.cat=g.cat;x.sub=g.sub;x.on=x.v>0});
+ const dup=r.no&&D.tx.find(x=>x.rcn===r.no);
+ const tot=r.refund?Math.abs(r.total):r.total;
+ let mode=(!items.length||r.refund)?'one':'items';
+ const g1=rcGuess(items.length?items.slice().sort((a,b)=>b.v-a.v)[0].n:'',store);
+ let one={cat:r.refund?'povracaj':g1.cat,sub:r.refund?'':g1.sub};
+ const catOpts=(sel,type)=>LIST(type).map(c=>`<option value="${c[0]}" ${c[0]===sel?'selected':''}>${c[3]} ${esc(S.lang==='sr'?c[1]:c[2])}</option>`).join('');
+ const subOpts=(type,c,sel)=>`<option value="">—</option>`+subList(type,c).filter(s=>s.k).map(s=>`<option value="${esc(s.k)}" ${s.k===sel?'selected':''}>${esc(s.n)}</option>`).join('');
+ const conv2=v=>S.cur==='RSD'?v:Math.round(conv(v,'RSD',S.cur)*100)/100;
+ const head=`<div class="rch"><div class="rci">${icon('receipt',24)}</div><div class="grow"><div class="t1">${esc(store||t('rcFrom'))}</div><div class="t2">${esc(r.loc||'')}${r.loc?' · ':''}${fmtDate(date)}${r.pm?' · '+pmLbl(r.pm).replace(/^\S+\s/,''):''}</div><div class="t2">${t('rcNoT')}: ${esc(r.no||'—')}</div></div><div class="rct">${money(conv2(tot))}</div></div>
+ ${dup?`<div class="lowc" style="margin:10px 0"><b>${icon('alert',18)}</b><span>${t('rcDup',{d:fmtDate(dup.date)})}</span></div>`:''}${r.refund?`<div class="hint" style="color:var(--a1);font-weight:700">${t('rcRef')}</div>`:''}`;
+ const body=()=>{if(mode==='one')return`<label>${t('rcCat')}</label><select id="rcOC">${catOpts(one.cat,r.refund?'in':'out')}</select><label>${t('subcat')}</label><select id="rcOS">${subOpts(r.refund?'in':'out',one.cat,one.sub)}</select><label>${t('rcNote')}</label><input id="rcON" value="${esc(store)}">${items.length?`<div class="hint">${items.length} ${t('rcArt')} – ${t('rcList').toLowerCase()} ${S.lang==='sr'?'ostaju sačuvani uz trošak':'are kept with the expense'}.</div>`:`<div class="hint">${t('rcNoItems')}</div>`}`;
+  return`<div class="rcall"><label style="margin:0">${t('rcAll')}</label><select id="rcAC"><option value="">${t('rcKeep')}</option>${catOpts('', 'out')}</select></div>
+  <div class="rcl">${items.map((x,i)=>{const c=cat('out',x.cat);return`<div class="rci2 ${x.on?'':'off'}" data-ri="${i}"><label class="rck"><input type="checkbox" data-rck="${i}" ${x.on?'checked':''}></label><div class="grow"><div class="t1">${esc(x.n)}</div><div class="t2">${String(x.q).replace('.',',')} ${esc(x.u||'')} × ${fmtC(x.p,'RSD')}${biz&&x.vat!=null?' · PDV '+x.vat+'%':''}${x.disc?' · '+(S.lang==='sr'?'popust ':'discount ')+fmtC(x.disc,'RSD'):''}</div><div class="rsel"><select data-rcc="${i}">${catOpts(x.cat,'out')}</select><select data-rcs="${i}">${subOpts('out',x.cat,x.sub)}</select></div></div><div class="amt out">${money(conv2(x.v))}</div></div>`}).join('')}</div>`};
+ const selInfo=()=>{const s=items.filter(x=>x.on);return t('rcSel',{n:s.length,m:items.length,v:money(conv2(s.reduce((a,x)=>a+x.v,0)))})};
+ const draw=()=>{modal(t('rcT'),head+`${items.length&&!r.refund?`<div class="seg" id="rcSeg" style="margin:12px 0"><button type="button" data-rm="items" class="${mode==='items'?'on':''}">${t('rcItems')}</button><button type="button" data-rm="one" class="${mode==='one'?'on':''}">${t('rcOne')}</button></div>`:''}<div id="rcB">${body()}</div>${mode==='items'?`<div class="hint" id="rcInf" style="font-weight:700">${selInfo()}</div>`:''}`,doSave,mode==='items'?t('rcSaveN',{n:items.filter(x=>x.on).length}):t('rcSave'));wire()};
+ const okLbl=()=>{const b=document.querySelector('#modal .mf .btn:not(.sec)');if(b&&mode==='items')b.innerHTML=icon('check',18)+' '+t('rcSaveN',{n:items.filter(x=>x.on).length});const i=document.getElementById('rcInf');if(i)i.textContent=selInfo()};
+ const wire=()=>{document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{mode=b.dataset.rm;draw()});
+  if(mode==='one'){const oc=document.getElementById('rcOC');oc.onchange=()=>{one.cat=oc.value;one.sub='';document.getElementById('rcOS').innerHTML=subOpts(r.refund?'in':'out',one.cat,'')};document.getElementById('rcOS').onchange=e=>one.sub=e.target.value;return}
+  document.querySelectorAll('[data-rck]').forEach(c=>c.onchange=()=>{const i=+c.dataset.rck;items[i].on=c.checked;c.closest('.rci2').classList.toggle('off',!c.checked);okLbl()});
+  document.querySelectorAll('[data-rcc]').forEach(s=>s.onchange=()=>{const i=+s.dataset.rcc;items[i].cat=s.value;items[i].sub='';document.querySelector(`[data-rcs="${i}"]`).innerHTML=subOpts('out',s.value,'')});
+  document.querySelectorAll('[data-rcs]').forEach(s=>s.onchange=()=>{items[+s.dataset.rcs].sub=s.value});
+  const ac=document.getElementById('rcAC');ac.onchange=()=>{if(!ac.value)return;items.forEach(x=>{x.cat=ac.value;x.sub=''});const v=ac.value;document.getElementById('rcB').innerHTML=body();wire();document.getElementById('rcAC').value=v}};
+ const doSave=()=>{const base={date,pm:r.pm||S.lastPm||'card',rcn:r.no||undefined,rcs:store||undefined};const fo=S.cur!=='RSD';
+  const mk=(type,c,sb,v,note,extra)=>{const o=Object.assign({id:uid(),ts:Date.now(),type,cat:c,sub:sb||'',amount:fo?conv2(v):v,oa:fo?v:undefined,oc:fo?'RSD':undefined,note},base,extra||{});if(biz){o.ptn=store;o.inv=r.no||'';if(o.vat==null)o.vat=D.vatp?20:0}return o};
+  let add=[];
+  if(mode==='one'){const n=(document.getElementById('rcON').value||store).trim();const c=document.getElementById('rcOC').value,sb=document.getElementById('rcOS').value;
+   add.push(mk(r.refund?'in':'out',c,sb,Math.round(tot*100)/100,n,{items:items.map(x=>({n:x.n,q:x.q,u:x.u,p:x.p,v:x.v})).slice(0,200)}))}
+  else{const s=items.filter(x=>x.on);if(!s.length){toast(t('rcNone'));return false}add=s.map(x=>mk('out',x.cat,x.sub,x.v,x.n,biz&&x.vat!=null?{vat:x.vat}:null))}
+  add.forEach(o=>{Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);D.tx.push(o)});
+  cm=date.slice(0,7);save();render();toast(t('rcSaved',{n:add.length}))};
+ draw()}
+
 const IC=(n,z)=>icon(n,z);
 const fBan=(ic,cl,ti,de,extra)=>`<div class="fb"><span class="fbi ${cl}">${icon(ic,22)}</span><div><b>${ti}</b><p>${de}</p>${extra||''}</div></div>`;
 function wave(){let l='';for(let i=0;i<36;i++)l+=`<path d="M-10 ${205+i*2} C150 ${250-i*3} 220 ${15+i*7} 385 ${106+i*2} S560 ${178-i*5} 736 ${-60+i*4}"/>`;return`<svg class="wave" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv"><stop offset="0" style="stop-color:var(--hl);stop-opacity:0"/><stop offset=".48" style="stop-color:var(--hl);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--hl);stop-opacity:.6"/></linearGradient></defs><g stroke="url(#wv)" fill="none" stroke-width=".85">${l}</g></svg>`}
@@ -641,7 +875,7 @@ document.documentElement.lang=S.lang;document.title=t('app').replace('💰 ','')
 document.getElementById('appT').textContent=isBiz()?D.name:t('app').replace('💰 ','');
 document.getElementById('appS').innerHTML=isBiz()?`${D.pib?'PIB '+esc(D.pib)+' · ':''}<span class="pro">PRO</span>`:t('personalFree');
 const lg=document.getElementById('logoI');lg.innerHTML=isBiz()?firmLogo(D):icon('wallet',22);lg.classList.toggle('biz',isBiz());
-document.getElementById('chevI').innerHTML=icon('down',17);document.getElementById('setB').innerHTML=icon('gear',20);document.getElementById('pm').innerHTML=icon('left',18);document.getElementById('nm').innerHTML=icon('right',18);
+document.getElementById('chevI').innerHTML=icon('down',17);document.getElementById('setB').innerHTML=icon('gear',20);bellBadge();document.getElementById('pm').innerHTML=icon('left',18);document.getElementById('nm').innerHTML=icon('right',18);
 const[y,m]=cm.split('-').map(Number);document.getElementById('ml').innerHTML=icon('calendar',17)+'<span>'+MON[S.lang][m-1]+' '+y+'</span>';
 document.getElementById('pgT').textContent=tab==='home'?t(isBiz()?'pgBiz':'pgHome'):t(tab==='subs'||tab==='loans'?'obl':tab);
 document.getElementById('mnav').style.display=['home','tx','rep'].includes(tab)?'flex':'none';
@@ -658,7 +892,7 @@ function countUp(root){if(S.hide)return;root.querySelectorAll('[data-n]').forEac
 function spark(v){const w=300,h=74,mx=Math.max(1,...v),n=v.length;const pts=v.map((y,i)=>[Math.round(i*w/(n-1)),Math.round(h-8-(y/mx)*(h-20))]);let d='M'+pts[0];for(let i=1;i<n;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h} Z" fill="url(#spg)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/><circle cx="${pts[n-1][0]-3}" cy="${pts[n-1][1]}" r="4" fill="#fff"/></svg>`}
 
 function txSub(x){if(x.type!=='out')return null;if(x.sid){const s=D.subs.find(z=>z.id===x.sid);if(s)return s}return x.note?D.subs.find(z=>z.img&&z.name===x.note&&z.cat===x.cat)||null:null}
-function txRow(x){const c=cat(x.type,x.cat),sb=txSub(x);return`<div class="row" data-etx="${x.id}">${sb&&sb.img?`<div class="em" style="background:#fff"><img src="${sb.img}" alt=""></div>`:`<div class="em" style="background:${cCol(x.type,x.cat,.15)}">${c.em}</div>`}<div class="grow"><div class="t1">${esc(x.note||subName(x.type,x.cat,x.sub)||c.name)}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))} · ${fmtDate(x.date)}${x.ptn?' · '+esc(x.ptn):''}${x.inv?' · #'+esc(x.inv):''}${x.pm?' · '+pmLbl(x.pm).replace(/^\S+\s/,''):''}</div></div><div style="text-align:right"><div class="amt ${x.type}">${x.type==='in'?'+':'−'}${money(x.amount)}</div>${x.oc?`<div class="t2">${fmtC(x.oa,x.oc)}</div>`:''}</div></div>`}
+function txRow(x){const c=cat(x.type,x.cat),sb=txSub(x);return`<div class="row" data-etx="${x.id}">${sb&&sb.img?`<div class="em" style="background:#fff"><img src="${sb.img}" alt=""></div>`:`<div class="em" style="background:${cCol(x.type,x.cat,.15)}">${c.em}</div>`}<div class="grow"><div class="t1">${esc(x.note||subName(x.type,x.cat,x.sub)||c.name)}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))} · ${fmtDate(x.date)}${x.ptn?' · '+esc(x.ptn):x.rcs?' · 🧾 '+esc(x.rcs):''}${x.inv?' · #'+esc(x.inv):''}${x.pm?' · '+pmLbl(x.pm).replace(/^\S+\s/,''):''}</div></div><div style="text-align:right"><div class="amt ${x.type}">${x.type==='in'?'+':'−'}${money(x.amount)}</div>${x.oc?`<div class="t2">${fmtC(x.oa,x.oc)}</div>`:''}</div></div>`}
 const subIcon=s=>s.img?`<img src="${s.img}" alt="">`:(s.icon||cat('out',s.cat).em);
 
 const PAL=['#078873','#57c7b5','#7389e8','#f7b159','#ced8e1'];
@@ -680,6 +914,7 @@ ${inc&&!S.hide?`<div class="hbar"><i style="width:${Math.min(pct,100)}%;backgrou
 <div class="summary"><button data-txf="in"><span class="round rin">${icon('in',19)}</span><span class="sm0">${t('income')}<strong data-n="${inc}" data-u="1">${moneyU(inc)}</strong>${trend(inc,pInc)}</span></button><button data-txf="out"><span class="round rout">${icon('out',19)}</span><span class="sm0">${t('expense')}<strong data-n="${out}" data-u="1">${moneyU(out)}</strong>${trend(out,pOut)}</span></button></div></div>`;
 h+=donutCard(a,false);
 h+=`<div class="qa span h-qa"><button data-qa="out"><b class="p-rose">${icon('out',22)}</b>${t('qOut')}</button><button data-qa="in"><b class="p-mint">${icon('in',22)}</b>${t('qIn')}</button><button data-qa="sub"><b class="p-lav">${icon('repeat',22)}</b>${t('qSub')}</button>${isBiz()?`<button data-qa="rep"><b class="p-sand">${icon('print',22)}</b>${t('qRep')}</button>`:`<button data-qa="fx"><b class="p-sand">${icon('swap',22)}</b>${t('qConv')}</button>`}</div>`;
+h+=`<button type="button" class="scanc span h-scan" data-qa="scan"><i class="qi">${icon('qr',26)}</i><i style="font-style:normal"><b>${t('scanCardT')}</b><span>${t('scanCardS')}</span></i><i class="go">${icon('right',20)}</i></button>`;
 const isCur=cm===today().slice(0,7),[yy,mo]=cm.split('-').map(Number),days=isCur?new Date().getDate():new Date(yy,mo,0).getDate();
 const fixed=D.subs.reduce((s,x)=>s+subMonthly(x),0)+D.loans.filter(loanActive).reduce((s,l)=>s+l.rate,0);
 h+=`<div class="st span h-st">${isCur?`<div><span>${icon('calendar',15)} ${t('todaySp')}</span><b>${money(a.filter(x=>x.type==='out'&&x.date===today()).reduce((s,x)=>s+x.amount,0))}</b></div>`:''}<div><span>${icon('chart',15)} ${t('dayAvg')}</span><b>${money(Math.round(out/days))}</b></div><div><span>${icon('repeat',15)} ${t('fixedS')}</span><b>${money(Math.round(fixed))}</b></div></div>`;
@@ -761,11 +996,12 @@ const upsell=()=>`<div class="card upsell" data-upsell="1"><div class="ct"><span
 /* ---------- FORME ---------- */
 function txForm(x,init){const ed=!!x;init=init||{};x=x||{type:init.type||'out',cat:isBiz()?(init.type==='in'?'b_prodaja':'b_roba'):(init.type==='in'?'plata':'namirnice'),sub:'',date:cm===today().slice(0,7)?today():cm+'-01',amount:init.amount||'',note:'',pm:S.lastPm||'card',oc:init.cur&&init.cur!==S.cur?init.cur:'',oa:init.amount||''};
 const c0=x.oc||S.cur,a0=x.oc?x.oa:x.amount;
-modal(ed?t('editTx'):t('addTx'),`${ed?'':fBan('receipt','p-mint',t('fbTxT'),t('fbTx'),`<div class="fbl"><button type="button" class="chip" data-sw="sub">${icon('repeat',15)} ${t('qSub')}</button><button type="button" class="chip" data-sw="loan">${icon('bank',15)} ${t('loanL')}</button></div>`)}<div class="seg" id="seg"><button class="${x.type==='out'?'on':''}" data-ty="out">− ${t('expense')}</button><button class="${x.type==='in'?'on':''}" data-ty="in">+ ${t('income')}</button></div>
+modal(ed?t('editTx'):t('addTx'),`${ed?'':fBan('receipt','p-mint',t('fbTxT'),t('fbTx'),`<div class="fbl"><button type="button" class="chip" data-sw="sub">${icon('repeat',15)} ${t('qSub')}</button><button type="button" class="chip" data-sw="loan">${icon('bank',15)} ${t('loanL')}</button><button type="button" class="chip" data-sw="scan">${icon('qr',15)} ${t('scanQa')}</button></div>`)}<div class="seg" id="seg"><button class="${x.type==='out'?'on':''}" data-ty="out">− ${t('expense')}</button><button class="${x.type==='in'?'on':''}" data-ty="in">+ ${t('income')}</button></div>
 <label>${t('amount')}</label><div class="amtrow"><input id="fA" inputmode="decimal" value="${a0}" placeholder="0"><select id="fC">${curOpts(c0)}</select></div><div class="hint" id="fCv"></div>
 <label>${t('cat')}</label><div id="pk"></div>
 <div class="two"><div><label>${t('date')}</label><input id="fD" type="date" value="${x.date}"></div><div><label>${t('pmL')}</label>${pmSelect('fP',x.pm||'card')}</div></div>
 <label>${t('note')}</label><input id="fN" value="${esc(x.note)}" placeholder="${t('notePh')}">
+${x.items&&x.items.length?`<div class="txit"><div style="font-weight:800">${icon('receipt',15)} ${t('rcList')} (${x.items.length})</div>${x.items.map(i=>`<div><span>${esc(i.n)} <em style="color:var(--mut);font-style:normal">${String(i.q).replace('.',',')} ${esc(i.u||'')}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>`:''}
 ${isBiz()?`<label>${t('partner')}</label><input id="fPt" value="${esc(x.ptn||'')}" placeholder="${t('partnerPh')}" list="ptl" autocomplete="off"><datalist id="ptl">${partners().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
 <div class="two"><div><label>${t('invNo')}</label><input id="fIn" value="${esc(x.inv||'')}"></div><div><label>${t('vat')}</label><select id="fV">${[0,10,20].map(v=>`<option value="${v}" ${v==(x.vat!=null?x.vat:(D.vatp?20:0))?'selected':''}>${v?v+'%':t('vatNone')}</option>`).join('')}</select></div></div><div class="hint" id="fVh"></div>`:''}
 ${ed?`<button class="btn dan full" style="margin-top:16px" id="fDel">${icon('trash',18)} ${t('del')}</button>`:''}`,()=>{
@@ -783,7 +1019,7 @@ document.getElementById('seg').onclick=e=>{const b=e.target.closest('[data-ty]')
 const cvh=()=>{const am=parseAmt(document.getElementById('fA').value),cc=document.getElementById('fC').value;document.getElementById('fCv').textContent=cc!==S.cur&&am?'≈ '+money(conv(am,cc,S.cur))+'  ('+fxInfo()+')':'';
 const vh=document.getElementById('fVh');if(vh){const v=+document.getElementById('fV').value,A=am?conv(am,cc,S.cur):0,va=v?A*v/(100+v):0;vh.textContent=v&&A?t('vatInfo',{v:money(va),b:money(A-va)}):''}};
 document.getElementById('fA').oninput=cvh;document.getElementById('fC').onchange=cvh;if(document.getElementById('fV'))document.getElementById('fV').onchange=cvh;cvh();
-document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const w=b.dataset.sw;closeM();setTimeout(()=>w==='sub'?subForm():loanForm(),0)});
+document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const w=b.dataset.sw;closeM();setTimeout(()=>w==='sub'?subForm():w==='scan'?scanReceipt():loanForm(),0)});
 if(!ed)setTimeout(()=>document.getElementById('fA').focus(),50);
 if(ed)document.getElementById('fDel').onclick=()=>confirmDel(()=>{D.tx=D.tx.filter(z=>z.id!==x.id)})}
 
@@ -1075,7 +1311,7 @@ document.getElementById('nav').onclick=e=>{if(e.target.closest('#navAdd'))return
 document.getElementById('tnav').onclick=e=>document.getElementById('nav').onclick(e);
 document.getElementById('pm').onclick=()=>{cm=addMonths(cm+'-01',-1).slice(0,7);txF='all';render()};
 document.getElementById('nm').onclick=()=>{cm=addMonths(cm+'-01',1).slice(0,7);txF='all';render()};
-document.getElementById('setB').onclick=settings;
+document.getElementById('setB').onclick=settings;document.getElementById('belB').onclick=bellOpen;
 document.getElementById('addD').onclick=()=>document.getElementById('fab').click();
 document.getElementById('ml').onclick=monthPicker;
 document.getElementById('prof').onclick=switcher;
@@ -1096,7 +1332,7 @@ if(b=g('data-obl')){tab=lastObl=b.dataset.obl;return render()}
 if(b=g('data-rep'))return report(b.dataset.rep);
 if(b=g('data-csv'))return csv(b.dataset.csv);
 if(g('data-upsell'))return switcher();
-if(b=g('data-qa')){const q=b.dataset.qa;return q==='rep'?report('m'):q==='fx'?converter():q==='sub'?subForm():txForm(null,{type:q})}
+if(b=g('data-qa')){const q=b.dataset.qa;return q==='scan'?scanReceipt():q==='rep'?report('m'):q==='fx'?converter():q==='sub'?subForm():txForm(null,{type:q})}
 if(b=g('data-go')){tab=b.dataset.go==='obl'?lastObl:b.dataset.go;render();window.scrollTo(0,0);return}
 if(b=g('data-gorc')){tab='rep';repCat=b.dataset.gorc;render();window.scrollTo(0,0);return}
 if(b=g('data-rc')){repCat=repCat===b.dataset.rc?'':b.dataset.rc;return render()}
