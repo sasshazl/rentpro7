@@ -1,0 +1,4 @@
+# Moj Novčanik – Cloudflare Pages (odvojeno od RENT PRO 7)
+name = "moj-novcanik"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
