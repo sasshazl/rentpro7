@@ -20,32 +20,36 @@ const cekaj = (p, fn, arg, ms = 12000) => p.waitForFunction(fn, arg, { timeout: 
     ok('Nalog za čišćenje napravljen automatski', !!w);
     ok('Cena za vlasnika NIJE u nalogu, nego u zasebnom zapisu', await A.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); return w.price == null && __rp7.S.wocene[id] > 0 }, w.id));
     await A.waitForFunction(() => Cloud._stanje().pend === 0, null, { timeout: 15000 });
-    await A.evaluate(() => { __rp7.S.settings.rad = { cisc: 1000, post: 150, pesk: 50 }; save() });
+    await A.evaluate(() => { __rp7.S.settings.rad = { cisc: 1000, post: 300, pesk: 80 }; save() });
     const cid = await A.evaluate(() => (__rp7.S.users.find(u => u.name === 'Milica Radnica') || {}).id);
-    await A.evaluate(([id, cid]) => { const w = __rp7.S.wos.find(x => x.id === id); w.workerId = cid; w.status = 'dodeljen'; save() }, [w.id, cid]);
+    // admin dodeljuje nalog i upisuje zaradu 12 € i perionicu
+    await A.evaluate(id => openWO(id), w.id); await A.waitForSelector('#w_z');
+    ok('Admin u nalogu: zarada spremačice predložena 10 € i prikaz u RSD', await A.inputValue('#w_z') === '10,00' && /1\.172 RSD/.test(await A.evaluate(() => document.getElementById('w_zr').textContent)));
+    ok('Admin u nalogu: perionica predlog (3 kompleta, 6 peškira = 13,80 €)', await A.inputValue('#w_pp') === '3' && await A.inputValue('#w_pk') === '6' && await A.inputValue('#w_pi') === '13,80');
+    await A.selectOption('#w_w', cid); await A.fill('#w_z', '12'); await A.fill('#w_pk', '8'); await A.dispatchEvent('#w_pk', 'input');
+    ok('Perionica: iznos se sam preračuna (8 peškira → 15,40 €)', await A.inputValue('#w_pi') === '15,40');
+    await A.screenshot({ path: OUT + 'I3-nalog-admin.png' });
+    await A.click('#mok'); await A.waitForTimeout(400);
+    ok('Sačuvano: zarada 12 €, perionica u zasebnom zapisu', await A.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); const p = __rp7.S.wocene[id + '_p']; return w.zarada === 1200 && w.workerId && p && p.post === 3 && p.pesk === 8 && p.iz === 1540 }, w.id));
     await A.waitForFunction(() => Cloud._stanje().pend === 0, null, { timeout: 15000 });
     // radnica
     const C = await ctx.newPage(); C.on('pageerror', e => err.push(e.message)); await C.setViewportSize({ width: 412, height: 900 });
     await C.goto('http://localhost:8090/'); await C.click('#uvod-kreni'); await C.waitForSelector('#lg_m'); await C.fill('#lg_m', 'm@zpm.rs'); await C.fill('#lg_p', 'lozinka123'); await C.click('button[type=submit]');
     await C.waitForFunction(() => Cloud._stanje().faza === 'app', null, { timeout: 20000 }); await C.waitForTimeout(800); await C.evaluate(() => closeM());
     ok('Radnica dobija nalog', await cekaj(C, id => __rp7.S.wos.some(x => x.id === id), w.id));
-    ok('Telefon radnice NE preuzima cenu za vlasnika (ni u nalogu ni zasebno)', await C.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); return w.price == null && !Object.keys(__rp7.S.wocene || {}).length }, w.id));
-    await C.evaluate(id => { U.woOpen = id; render() }, w.id); await C.waitForSelector('#pr_post');
+    ok('Telefon radnice NE preuzima cenu za vlasnika ni perionicu', await C.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); return w.price == null && !Object.keys(__rp7.S.wocene || {}).length }, w.id));
+    await C.evaluate(id => { U.woOpen = id; render() }, w.id); await C.waitForSelector('.zr');
     const txt = await C.evaluate(() => document.body.innerText);
-    ok('Na ekranu radnice nema cene za vlasnika (30 €), ima zarada 10 €', !/30,00|30 €/.test(txt) && /Vaša zarada/.test(txt));
-    ok('Pranje: predlog posteljina = 3 gosta, peškiri = 6', await C.inputValue('#pr_post') === '3' && await C.inputValue('#pr_pesk') === '6');
-    await C.click('button[onclick*="prQ"][onclick*="pesk\',1"]'); await C.waitForTimeout(150);
-    const z = await C.evaluate(() => document.getElementById('zr_n').textContent);
-    ok('Zarada: 10 € + 3×1,50 € + 7×0,50 € = 18,00 €', /18,00/.test(z), z);
-    await C.locator('.card.sec:has-text("Pranje veša")').scrollIntoViewIfNeeded(); await C.screenshot({ path: OUT + 'I0-nalog-radnice.png' });
-    // završi
+    ok('Radnica vidi svoju zaradu 12,00 € i 1.406 RSD', /12,00 €/.test(txt) && /1\.406 RSD/.test(txt), (txt.match(/Vaša zarada[\s\S]{0,60}/) || [''])[0].replace(/\n/g, ' '));
+    ok('Radnica ne vidi pranje veša ni cenu za vlasnika', !/Pranje veša|Perionica|15,40|cena za vlasnika/.test(txt));
+    await C.locator('.zr').scrollIntoViewIfNeeded(); await C.screenshot({ path: OUT + 'I0-nalog-radnice.png' });
     await C.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); w.checklist = Object.fromEntries(CHECK.map(c => [c, true])); w.kontrola = { ts: nowStamp(), by: 'M', ned: [] }; save() }, w.id);
     await C.evaluate(id => finishWO(id), w.id); await C.click('#mok'); await C.waitForTimeout(400);
-    ok('Završen nalog čuva pranje i zaradu', await C.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); return w.status === 'zavrsen' && w.zarada === 1800 && w.pranje.post === 3 && w.pranje.pesk === 7 }, w.id));
+    ok('Završen nalog zadržava zaradu koju je upisao admin', await C.evaluate(id => { const w = __rp7.S.wos.find(x => x.id === id); return w.status === 'zavrsen' && w.zarada === 1200 }, w.id));
     await C.waitForFunction(() => Cloud._stanje().pend === 0, null, { timeout: 15000 });
     ok('Server prihvatio nalog radnice', await C.evaluate(() => Cloud._stanje().pend === 0));
     await C.evaluate(() => { U.tab = 'hist'; U.woOpen = null; render() }); await C.waitForTimeout(300);
-    ok('Radnica vidi svoju zaradu za mesec', await C.evaluate(() => /Moja zarada/.test(document.body.innerText) && /18,00/.test(document.body.innerText)));
+    ok('Radnica vidi zaradu za mesec u € i RSD', await C.evaluate(() => /Moja zarada/.test(document.body.innerText) && /12,00/.test(document.body.innerText) && /1\.406 RSD/.test(document.body.innerText)));
     await C.screenshot({ path: OUT + 'I1-zarada-radnice.png' });
     // admin
     ok('Admin dobija završen nalog', await cekaj(A, id => __rp7.S.wos.find(x => x.id === id)?.status === 'zavrsen', w.id));
@@ -54,9 +58,9 @@ const cekaj = (p, fn, arg, ms = 12000) => p.waitForFunction(fn, arg, { timeout: 
     await A.evaluate(id => { closeM(); verifyWO(id) }, w.id); await A.waitForTimeout(300);
     ok('Provera naloga knjiži uslugu vlasniku po staroj ceni (obračun isti)', await A.evaluate(id => { const e = __rp7.S.expenses.find(x => x.woId === id); return e && e.amount === __rp7.S.wocene[id] && e.amount > 0 }, w.id));
     await A.evaluate(() => go('clean')); await A.waitForTimeout(300);
-    ok('Admin: obračun rada osoblja (Milica: 1 čišćenje, 18,00 €)', await A.evaluate(() => { const t = document.body.innerText; return /Obračun rada osoblja/.test(t) && /Milica Radnica/.test(t) && /18,00/.test(t) }));
-    await A.locator('.card:has-text("Obračun rada osoblja")').screenshot({ path: OUT + 'I2-obracun-rada.png' });
-    await A.evaluate(() => editRadCene()); await A.waitForSelector('#rc_c'); await A.screenshot({ path: OUT + 'I3-cene-rada.png' }); await A.evaluate(() => closeM());
+    ok('Admin: obračun spremačica (Milica: 1 čišćenje, 12,00 € / 1.406 RSD) i perionica (3 / 8 / 15,40 €)', await A.evaluate(() => { const t = document.body.innerText; return /Zarada spremačica/.test(t) && /Milica Radnica/.test(t) && /12,00/.test(t) && /1\.406 RSD/.test(t) && /Perionica/.test(t) && /15,40/.test(t) }));
+    await A.locator('.card:has-text("Zarada spremačica")').screenshot({ path: OUT + 'I2-obracun-rada.png' });
+    
     ok('Nema grešaka', !err.length, err.join(' | '));
   } catch (e) { console.log('TEST PAO', e.message); ok('Test bez pada', false, e.message) }
   await b.close(); const f = R.filter(x => x.r === 'FAIL').length; console.log(`UKUPNO: ${R.length - f} PASS, ${f} FAIL`); process.exit(f ? 1 : 0);

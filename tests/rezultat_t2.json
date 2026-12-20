@@ -102,12 +102,12 @@
  {
   "t": "Dve istovremene rezervacije istog termina: sačuvana samo jedna",
   "r": "PASS",
-  "det": "uređaj 1: Gost A · uređaj 2: Gost A"
+  "det": "uređaj 1: Gost B · uređaj 2: Gost B"
  },
  {
   "t": "Bez interneta: traka pokazuje OFFLINE i izmenu na čekanju",
   "r": "PASS",
-  "det": "● OFFLINE · izmene se čuvaju na uređaju · 1 čeka slanje · sinhronizovano 12:52"
+  "det": "● OFFLINE · izmene se čuvaju na uređaju · 1 čeka slanje · sinhronizovano 13:21"
  },
  {
   "t": "Bez interneta: rezervacija označena „čeka potvrdu servera\"",
