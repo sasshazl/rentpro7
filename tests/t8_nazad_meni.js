@@ -13,13 +13,13 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL' 
     await p.click('.lg-tabs >> text=Nova agencija'); await p.fill('#lg_a', 'Zlatibor Property'); await p.fill('#lg_i', 'Saša Jakovljević'); await p.fill('#lg_m', 's@zpm.rs'); await p.fill('#lg_p', 'lozinka123'); await p.fill('#lg_p2', 'lozinka123'); await p.click('button:has-text("Registruj se")');
     await p.waitForFunction(() => window.Cloud && Cloud._stanje().faza === 'app', null, { timeout: 20000 }); await p.waitForTimeout(3000); await p.evaluate(() => closeM());
     // meni
-    await p.click('.ham'); await p.waitForTimeout(400);
-    ok('Tri crte otvaraju meni (klizi sa strane)', await p.evaluate(() => document.querySelector('.side').classList.contains('open') && getComputedStyle(document.querySelector('.scrim')).opacity === '1'));
+    await p.click('.mbn button:has-text("Više")'); await p.waitForTimeout(400);
+    ok('„Više" otvara meni (klizi sa strane)', await p.evaluate(() => document.querySelector('.side').classList.contains('open') && getComputedStyle(document.querySelector('.scrim')).opacity === '1'));
     ok('Meni prikazuje ko je prijavljen', await p.evaluate(() => /Saša Jakovljević/.test(document.querySelector('.side-u').innerText)));
     await p.screenshot({ path: OUT + 'B0-meni-telefon.png' });
     await p.click('.scrim', { position: { x: 390, y: 400 } }); await p.waitForTimeout(400);
     ok('Klik pored menija ga zatvara', await p.evaluate(() => !document.querySelector('.side').classList.contains('open')));
-    await p.click('.ham'); await p.waitForTimeout(350); await p.click('.side nav button:has-text("Finansije")'); await p.waitForTimeout(300);
+    await p.click('.mbn button:has-text("Više")'); await p.waitForTimeout(350); await p.click('.side nav button:has-text("Finansije")'); await p.waitForTimeout(300);
     ok('Izbor u meniju otvara stranu i zatvara meni', await p.evaluate(() => U.view === 'finansije' && !document.querySelector('.side').classList.contains('open')));
     // nazad
     await p.goBack(); await p.waitForTimeout(400);
@@ -27,7 +27,7 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL' 
     await p.evaluate(() => go('rezervacije')); await p.evaluate(() => editBooking()); await p.waitForTimeout(200);
     await p.goBack(); await p.waitForTimeout(300);
     ok('Nazad zatvara otvoren prozor, strana ostaje', await p.evaluate(() => !document.getElementById('modal').innerHTML && U.view === 'rezervacije'));
-    await p.click('.ham'); await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(300);
+    await p.click('.mbn button:has-text("Više")'); await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(300);
     ok('Nazad zatvara meni', await p.evaluate(() => !document.querySelector('.side').classList.contains('open') && U.view === 'rezervacije'));
     await p.goBack(); await p.waitForTimeout(300);
     ok('Nazad sa Rezervacija vraća na Pregled', await p.evaluate(() => U.view === 'pregled'));
