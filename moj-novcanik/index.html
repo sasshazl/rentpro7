@@ -414,6 +414,9 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 .rp .pfoot{border-top:1px solid #dfe5ea;padding-top:10px}
 @media (max-width:600px){.rpper{flex-basis:100%;text-align:left!important;margin-top:6px}.rp .phead .grow{min-width:0;flex:1}.rp .phead h2{font-size:18px}.kp,.kp.k4{grid-template-columns:1fr 1fr}.rdn{flex-direction:column;align-items:flex-start}.rp .phead{flex-wrap:wrap}.rpper{text-align:left}}
 @media print{@page{size:A4;margin:12mm 11mm}#prt,#prt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ppage.rp{max-width:none}.kp{grid-template-columns:repeat(3,1fr)!important}.kp.k4{grid-template-columns:repeat(4,1fr)!important}}
+
+.fullnm{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--chip);margin-bottom:14px}.fullnm b{display:block;font-size:16px;line-height:1.3;word-break:break-word}.fullnm span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
+.row .t1{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 </style>
 </head>
 <body>
@@ -624,9 +627,9 @@ function report0(per){const f=D,biz=isBiz(),rows=perTx(per),inc=sum(rows,'in'),o
  // računi
  const rcs=rows.filter(x=>x.rcn||x.items);const rcArt=rcs.reduce((s,x)=>s+(x.items?x.items.length:1),0);
  const rcGroups={};rcs.forEach(x=>{const k=x.rcn||x.id;(rcGroups[k]=rcGroups[k]||[]).push(x)});
- const rcHtml=Object.values(rcGroups).map(g=>{const x0=g[0],items=x0.items?x0.items.map(i=>({n:i.n,q:i.q,u:i.u,p:i.p,v:i.v})):g.map(z=>({n:z.note,q:'',u:'',p:'',v:z.amount,c:catLabel(z.type,z.cat,z.sub)}));const tot=g.reduce((s,z)=>s+z.amount,0);
+ const rcHtml=Object.values(rcGroups).map(g=>{const x0=g[0],items=x0.items?x0.items.map(i=>({n:i.n,q:i.q,u:i.u,p:i.p,v:i.v})):g.map(z=>({n:z.note,q:'',u:'',p:'',v:z.amount,c:catLabel(z.type,z.cat,z.sub),d:1}));const tot=g.reduce((s,z)=>s+z.amount,0);
   return`<div class="rcb"><div class="rch2"><div><b>🧾 ${esc(x0.rcs||x0.ptn||x0.note||'')}</b><span>${fmtDate(x0.date)} · ${esc(pmLbl(x0.pm).replace(/^\S+\s/,''))}${x0.rcn?' · '+esc(x0.rcn):''}</span></div><b>${x0.type==='in'?'+':''}${money(tot)}</b></div>
-  <table class="rpt sm"><thead><tr><th>${t('rpArt')}</th><th class="r">${t('rcvQty')}</th><th class="r">${t('rcvPrice')}</th><th class="r">${t('amount')}</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.n)}${i.c?'<br><span class="rpm">'+esc(i.c)+'</span>':''}</td><td class="r">${i.q!==''?String(i.q).replace('.',',')+' '+esc(i.u||''):''}</td><td class="r">${i.p!==''&&i.p!=null?fmtC(i.p,'RSD'):''}</td><td class="r">${i.c!=null?money(i.v):fmtC(i.v,'RSD')}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+  <table class="rpt sm"><thead><tr><th>${t('rpArt')}</th><th class="r">${t('rcvQty')}</th><th class="r">${t('rcvPrice')}</th><th class="r">${t('amount')}</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.n)}${i.d&&i.c?'<br><span class="rpm">'+esc(i.c)+'</span>':(!i.d&&i.c?'<br><span class="rpm">'+esc(catLabel('out',i.c,i.s||''))+'</span>':'')}</td><td class="r">${i.q!==''&&i.q!=null?String(i.q).replace('.',',')+' '+esc(i.u||''):''}</td><td class="r">${i.p!==''&&i.p!=null?fmtC(i.p,'RSD'):''}</td><td class="r">${i.d?money(i.v):fmtC(i.v,'RSD')}</td></tr>`).join('')}</tbody></table></div>`}).join('');
  // obaveze
  const subs=(D.subs||[]).filter(s=>!s.paused),loans=(D.loans||[]).filter(l=>l.paid<l.count);
  const fixed=subs.reduce((s,x)=>s+subMonthly(x),0)+loans.reduce((s,l)=>s+l.rate,0);
@@ -662,7 +665,7 @@ function report0(per){const f=D,biz=isBiz(),rows=perTx(per),inc=sum(rows,'in'),o
 /* --- pregled skeniranog računa --- */
 function rcView(x){const it=x.items||[];
  modal(t('rcvT'),`<div class="rch"><div class="rci">${icon('receipt',24)}</div><div class="grow"><div class="t1">${esc(x.rcs||x.note||'')}</div><div class="t2">${fmtDate(x.date)} · ${esc(pmLbl(x.pm).replace(/^\S+\s/,''))}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))}</div>${x.rcn?`<div class="t2">${t('rcNoT')}: ${esc(x.rcn)}</div>`:''}</div><div class="rct">${x.type==='in'?'+':''}${money(x.amount)}</div></div>
- <div class="rcvl">${it.map(i=>`<div><span class="grow"><b>${esc(i.n)}</b><em>${String(i.q).replace('.',',')} ${esc(i.u||'')} × ${fmtC(i.p,'RSD')}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>
+ <div class="rcvl">${it.map(i=>`<div><span class="grow"><b>${esc(i.n)}</b><em>${i.q!=null?String(i.q).replace('.',',')+' '+esc(i.u||'')+' × '+fmtC(i.p,'RSD'):esc(catLabel('out',i.c||x.cat,i.s||''))}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>
  <div class="rcvt"><span>${t('total')} · ${it.length} ${t('rpItems')}</span><b>${money(x.amount)}</b></div>`,()=>{setTimeout(()=>txForm(x),0)},t('rcvEdit'))}
 
 /* --- dugme Nazad (Android) --- */
@@ -1122,12 +1125,12 @@ const upsell=()=>`<div class="card upsell" data-upsell="1"><div class="ct"><span
 /* ---------- FORME ---------- */
 function txForm(x,init){const ed=!!x;init=init||{};x=x||{type:init.type||'out',cat:isBiz()?(init.type==='in'?'b_prodaja':'b_roba'):(init.type==='in'?'plata':'namirnice'),sub:'',date:cm===today().slice(0,7)?today():cm+'-01',amount:init.amount||'',note:'',pm:S.lastPm||'card',oc:init.cur&&init.cur!==S.cur?init.cur:'',oa:init.amount||''};
 const c0=x.oc||S.cur,a0=x.oc?x.oa:x.amount;
-modal(ed?t('editTx'):t('addTx'),`${ed?'':fBan('receipt','p-mint',t('fbTxT'),t('fbTx'),`<div class="fbl"><button type="button" class="chip" data-sw="sub">${icon('repeat',15)} ${t('qSub')}</button><button type="button" class="chip" data-sw="loan">${icon('bank',15)} ${t('loanL')}</button><button type="button" class="chip" data-sw="scan">${icon('qr',15)} ${t('scanQa')}</button></div>`)}<div class="seg" id="seg"><button class="${x.type==='out'?'on':''}" data-ty="out">− ${t('expense')}</button><button class="${x.type==='in'?'on':''}" data-ty="in">+ ${t('income')}</button></div>
-<label>${t('amount')}</label><div class="amtrow"><input id="fA" inputmode="decimal" value="${a0}" placeholder="0"><select id="fC">${curOpts(c0)}</select></div><div class="hint" id="fCv"></div>
+modal(ed?t('editTx'):t('addTx'),`${ed&&(x.note||x.rcs)?`<div class="fullnm"><div class="em" style="background:${cCol(x.type,x.cat,.15)}">${cat(x.type,x.cat).em}</div><div class="grow"><b>${esc(x.note||x.rcs)}</b>${x.rcs&&x.rcs!==x.note?`<span>🧾 ${esc(x.rcs)} · ${fmtDate(x.date)}</span>`:`<span>${fmtDate(x.date)}</span>`}</div></div>`:''}${ed?'':fBan('receipt','p-mint',t('fbTxT'),t('fbTx'),`<div class="fbl"><button type="button" class="chip" data-sw="sub">${icon('repeat',15)} ${t('qSub')}</button><button type="button" class="chip" data-sw="loan">${icon('bank',15)} ${t('loanL')}</button><button type="button" class="chip" data-sw="scan">${icon('qr',15)} ${t('scanQa')}</button></div>`)}<div class="seg" id="seg"><button class="${x.type==='out'?'on':''}" data-ty="out">− ${t('expense')}</button><button class="${x.type==='in'?'on':''}" data-ty="in">+ ${t('income')}</button></div>
+<label>${t('amount')}</label><div class="amtrow"><input id="fA" inputmode="decimal" value="${S.lang==='sr'?String(a0).replace('.',','):a0}" placeholder="0"><select id="fC">${curOpts(c0)}</select></div><div class="hint" id="fCv"></div>
 <label>${t('cat')}</label><div id="pk"></div>
 <div class="two"><div><label>${t('date')}</label><input id="fD" type="date" value="${x.date}"></div><div><label>${t('pmL')}</label>${pmSelect('fP',x.pm||'card')}</div></div>
 <label>${t('note')}</label><input id="fN" value="${esc(x.note)}" placeholder="${t('notePh')}">
-${x.items&&x.items.length?`<div class="txit"><div style="font-weight:800">${icon('receipt',15)} ${t('rcList')} (${x.items.length})</div>${x.items.map(i=>`<div><span>${esc(i.n)} <em style="color:var(--mut);font-style:normal">${String(i.q).replace('.',',')} ${esc(i.u||'')}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>`:''}
+${x.items&&x.items.length?`<div class="txit"><div style="font-weight:800">${icon('receipt',15)} ${t('rcList')} (${x.items.length})</div>${x.items.map(i=>`<div><span>${esc(i.n)} <em style="color:var(--mut);font-style:normal">${i.q!=null?String(i.q).replace('.',',')+' '+esc(i.u||''):''}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>`:''}
 ${isBiz()?`<label>${t('partner')}</label><input id="fPt" value="${esc(x.ptn||'')}" placeholder="${t('partnerPh')}" list="ptl" autocomplete="off"><datalist id="ptl">${partners().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
 <div class="two"><div><label>${t('invNo')}</label><input id="fIn" value="${esc(x.inv||'')}"></div><div><label>${t('vat')}</label><select id="fV">${[0,10,20].map(v=>`<option value="${v}" ${v==(x.vat!=null?x.vat:(D.vatp?20:0))?'selected':''}>${v?v+'%':t('vatNone')}</option>`).join('')}</select></div></div><div class="hint" id="fVh"></div>`:''}
 ${ed?`<button class="btn dan full" style="margin-top:16px" id="fDel">${icon('trash',18)} ${t('del')}</button>`:''}`,()=>{
@@ -1446,6 +1449,19 @@ if(b=g('data-go')){tab=b.dataset.go==='obl'?lastObl:b.dataset.go;render();window
 if(b=g('data-gorc')){tab='rep';repCat=b.dataset.gorc;render();window.scrollTo(0,0);return}
 if(b=g('data-rc')){repCat=repCat===b.dataset.rc?'':b.dataset.rc;return render()}
 if(b=g('data-rcv'))return rcView(D.tx.find(z=>z.id===b.dataset.rcv));if(b=g('data-etx'))return txForm(D.tx.find(z=>z.id===b.dataset.etx))};
+function rcMerge(){if(S.rcMerged)return;let n=0;
+ const books=[S].concat(S.firms||[]);
+ books.forEach(bk=>{const g={};(bk.tx||[]).forEach(x=>{if(x.rcn&&!x.items&&x.type==='out')(g[x.rcn]=g[x.rcn]||[]).push(x)});
+  Object.values(g).forEach(a=>{if(a.length<2)return;if(bk!==S&&new Set(a.map(z=>z.vat||0)).size>1)return;
+   const by={};a.forEach(z=>{const o=by[z.cat]=by[z.cat]||{v:0,s:{}};o.v+=z.amount;o.s[z.sub||'']=(o.s[z.sub||'']||0)+z.amount});
+   const [c,o]=Object.entries(by).sort((p,q)=>q[1].v-p[1].v)[0],ts=Object.entries(o.s).sort((p,q)=>q[1]-p[1])[0];let sb=ts&&ts[1]/o.v>=.6?ts[0]:'';if(!sb&&c==='namirnice')sb='Supermarket';
+   const f=a[0],tot=Math.round(a.reduce((s2,z)=>s2+z.amount,0)*100)/100,fo=a.every(z=>z.oc==='RSD');
+   const m={id:f.id,ts:f.ts,type:'out',cat:c,sub:sb,amount:tot,note:f.rcs||f.note,date:f.date,pm:f.pm,rcn:f.rcn,rcs:f.rcs,items:a.map(z=>({n:z.note,v:fo?z.oa:z.amount,c:z.cat,s:z.sub||''}))};
+   if(fo){m.oa=Math.round(a.reduce((s2,z)=>s2+z.oa,0)*100)/100;m.oc='RSD'}
+   ['ptn','inv','vat'].forEach(k=>{if(f[k]!=null)m[k]=f[k]});
+   const ids=new Set(a.map(z=>z.id));bk.tx=bk.tx.filter(z=>!ids.has(z.id));bk.tx.push(m);n++})});
+ S.rcMerged=1;if(n)save()}
+rcMerge();
 book();
 render();
 if(!S.seen){if(S.tx.length||(S.firms||[]).length||S.subs.length){S.seen=1;save()}else onboard()}
