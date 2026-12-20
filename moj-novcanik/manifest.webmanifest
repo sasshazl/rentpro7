@@ -1,0 +1,18 @@
+{
+  "name": "Moj Novčanik",
+  "short_name": "Novčanik",
+  "description": "Troškovi, prihodi, pretplate, krediti i izveštaji – lično i za firme.",
+  "lang": "sr-Latn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7f9",
+  "theme_color": "#007964",
+  "categories": ["finance", "productivity", "business"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

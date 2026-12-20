@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#007964">
+<meta name="description" content="Moj Novčanik – troškovi, prihodi, pretplate, krediti, budžeti i izveštaji. Besplatno, na srpskom i engleskom. PRO za firme.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Novčanik">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Moj Novčanik</title>
+<style>
+
+/* ===== Moj Novčanik – dizajn v7 (po prototipu) ===== */
+:root{--a1:#007964;--a2:#0bb990;--h1:#052e34;--h2:#005a50;--h3:#007964;--h3b:#15ac8b;--hl:#83ffce;--mint:#e3f6ee;
+--ink:#152735;--mut:#637382;--line:#e6ebef;--bg:#f5f7f9;--card:#fff;--chip:#f1f5f7;--segb:#f0f3f6;--inp:#fcfdfe;--inb:#d8e1e5;--red:#c2412d;--grn:#007964;
+--pmb:#dff7eb;--pmc:#008165;--plb:#f0edff;--plc:#6f5cd0;--psb:#fff3d9;--psc:#b67310;--pbb:#e9f2ff;--pbc:#4975bd;--prb:#ffe9e5;--prc:#b4412f;
+--tx:var(--ink);--pri:var(--a1);--pri2:var(--a1);--sh:0 3px 8px rgba(25,49,70,.012),0 1px 3px rgba(25,49,70,.016)}
+:root[data-accent=teal]{--a1:#0d9488;--a2:#2dd4bf;--h1:#071a1f;--h2:#0f3b3a;--h3:#0d9488;--h3b:#14b8a6;--hl:#99f6e4;--mint:#e0f5f3}
+:root[data-accent=violet]{--a1:#6d4fd6;--a2:#a78bfa;--h1:#150b33;--h2:#3b1a78;--h3:#6d4fd6;--h3b:#8b5cf6;--hl:#d8b4fe;--mint:#efeafe}
+:root[data-accent=ocean]{--a1:#1f62d6;--a2:#38bdf8;--h1:#06122b;--h2:#1e3a8a;--h3:#2563eb;--h3b:#3b82f6;--hl:#93c5fd;--mint:#e6efff}
+:root[data-accent=sunset]{--a1:#c9520f;--a2:#fb923c;--h1:#2a0d06;--h2:#8f2f0e;--h3:#ea580c;--h3b:#f97316;--hl:#fed7aa;--mint:#ffefe5}
+:root[data-accent=gold]{--a1:#a86207;--a2:#f5b342;--h1:#1a1206;--h2:#6b3a0a;--h3:#b8730c;--h3b:#d99a1e;--hl:#fde68a;--mint:#fdf2dc}
+:root[data-accent=graphite]{--a1:#334155;--a2:#94a3b8;--h1:#020617;--h2:#1e293b;--h3:#475569;--h3b:#64748b;--hl:#cbd5e1;--mint:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e7eef1;--mut:#8fa3ad;--line:#1f3139;--bg:#0b1418;--card:#111f25;--chip:#182a31;--segb:#16262c;--inp:#0e1a1f;--inb:#2a3d45;--red:#ff8a75;--grn:#4fd1b0;--mint:color-mix(in srgb,var(--a1) 26%,#111f25);
+--pmb:rgba(0,180,140,.16);--pmc:#5ee0bd;--plb:rgba(124,103,230,.18);--plc:#b3a6ff;--psb:rgba(230,160,40,.16);--psc:#f0bf63;--pbb:rgba(80,130,220,.18);--pbc:#8fb6ff;--prb:rgba(230,90,70,.16);--prc:#ff9a87}}
+:root[data-theme=dark]{--ink:#e7eef1;--mut:#8fa3ad;--line:#1f3139;--bg:#0b1418;--card:#111f25;--chip:#182a31;--segb:#16262c;--inp:#0e1a1f;--inb:#2a3d45;--red:#ff8a75;--grn:#4fd1b0;--mint:color-mix(in srgb,var(--a1) 26%,#111f25);
+--pmb:rgba(0,180,140,.16);--pmc:#5ee0bd;--plb:rgba(124,103,230,.18);--plc:#b3a6ff;--psb:rgba(230,160,40,.16);--psc:#f0bf63;--pbb:rgba(80,130,220,.18);--pbc:#8fb6ff;--prb:rgba(230,90,70,.16);--prc:#ff9a87}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+svg{flex:none;vertical-align:middle}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--a1) 55%,#fff);outline-offset:2px}
+/* zaglavlje */
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:14px;max-width:1160px;margin:0 auto;padding:0 16px;height:64px}
+.profb{flex:1;display:flex;align-items:center;gap:10px;background:0;border:0;color:var(--ink);text-align:left;min-width:0;cursor:pointer;padding:0}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--a2),var(--h2));color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 7px rgba(0,119,98,.09);overflow:hidden}
+.logo.biz{background:#fff;border:1px solid var(--line)}
+.pt h1{font-size:18px;font-weight:700;letter-spacing:-.6px}
+.pt small{font-size:12px;color:var(--mut);font-weight:500}
+.chev{color:var(--mut);display:flex}
+.tnav{display:none}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--chip);border:0;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:hover{background:var(--mint);color:var(--a1)}
+.ctl{max-width:1160px;margin:0 auto;padding:12px 16px 12px;display:flex;align-items:center;gap:10px}
+.ctl h2{font-size:20px;letter-spacing:-.8px;margin-right:auto;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnav{display:flex;align-items:center;gap:4px}
+.mnav button{height:38px;min-width:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.mnav .choose{display:flex;gap:8px;padding:0 12px;color:var(--ink);font-weight:700;font-size:14.5px}
+.mnav .choose svg{color:var(--mut)}
+.mnav button:hover{background:var(--mint)}
+.addd{display:none}
+main{max-width:1160px;margin:0 auto;padding:4px 16px 110px}
+/* kartice */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 12px;margin-bottom:14px;box-shadow:var(--sh);min-width:0}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:17.5px;font-weight:700;letter-spacing:-.55px}
+.ct small{font-weight:500;color:var(--mut)}
+.lnk{display:inline-flex;align-items:center;gap:2px;color:var(--a1);font-weight:700;font-size:13.5px;background:0;border:0;cursor:pointer;white-space:nowrap;letter-spacing:0}
+.lnk:hover{text-decoration:underline}
+.hint{font-size:12.5px;color:var(--mut);margin-top:8px}
+.empty{text-align:center;color:var(--mut);padding:30px 8px;font-size:14.5px}
+.in{color:var(--grn)}.out{color:var(--red)}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:20px 20px 18px;margin-bottom:14px;display:flex;flex-direction:column;min-width:0;background:radial-gradient(ellipse at 100% 0%,var(--h3b) 0%,transparent 60%),linear-gradient(115deg,var(--h1),var(--h2) 70%,var(--h3));box-shadow:0 10px 26px -14px color-mix(in srgb,var(--h2) 70%,transparent)}
+.wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>*:not(.wave){position:relative}
+.heroTitle{display:flex;align-items:center;gap:4px;font-size:15px;color:rgba(255,255,255,.88);font-weight:500}
+.eye{width:34px;height:34px;border-radius:50%;background:0;border:0;color:inherit;display:grid;place-items:center;cursor:pointer}
+.eye:hover{background:rgba(255,255,255,.08)}
+.result{font-size:clamp(1.9rem,9vw,2.6rem);font-weight:700;letter-spacing:-1.3px;line-height:1.16;margin:2px 0 6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.unit{font-size:.59em;letter-spacing:-.4px}
+.note{font-size:14px;color:rgba(255,255,255,.86)}
+.hx{font-size:12.5px;color:rgba(255,255,255,.66);margin-top:3px}
+.hbar{height:6px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:14px;overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:4px}
+.hbl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin-top:6px}
+.summary{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(213,255,244,.21);margin-top:16px;padding-top:16px}
+.summary button{display:flex;align-items:center;gap:10px;background:0;border:0;color:rgba(255,255,255,.85);text-align:left;font-size:13.5px;cursor:pointer;min-width:0;padding:0}
+.summary button+button{border-left:1px solid rgba(213,255,244,.21);padding-left:14px}
+.summary .sm0{min-width:0}
+.summary strong{display:block;font-size:clamp(.95rem,4.3vw,1.3rem);color:#fff;letter-spacing:-.5px;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.round{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rin{background:#a0f2d4;color:#07594d}.rout{background:#ffccc4;color:#933f32}
+.tr{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px;margin-top:4px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+/* brze akcije i pločice */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.qa button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:transform .15s}
+.qa button:active{transform:scale(.97)}
+.qa b{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.p-mint{background:var(--pmb)!important;color:var(--pmc)}.p-lav{background:var(--plb)!important;color:var(--plc)}.p-sand{background:var(--psb)!important;color:var(--psc)}.p-blue{background:var(--pbb)!important;color:var(--pbc)}.p-rose{background:var(--prb)!important;color:var(--prc)}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-bottom:14px}
+.st div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--sh)}
+.st span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:500}
+.st b{display:block;font-size:15px;margin-top:6px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+/* grafikon */
+.chartRow{display:flex;align-items:center;gap:16px}
+.donut{position:relative;width:38%;max-width:170px;flex:none}
+.donut svg{display:block;width:100%;transform:rotate(-90deg)}
+.donut b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.25rem;letter-spacing:-1px}
+.donut small{font-size:12px;color:var(--mut);font-weight:400;letter-spacing:.3px}
+.legend{flex:1;min-width:0}
+.legend button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 4px;border:0;background:0;border-radius:6px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+.legend button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:50%;flex:none}
+.legend button.on,.legend button:hover{background:var(--chip)}
+/* redovi */
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:66px;cursor:pointer;transition:background .15s}
+.row+.row{border-top:1px solid var(--line)}
+.row.dim{opacity:.55}
+.em{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden;background:var(--chip)}
+.em img{width:100%;height:100%;object-fit:cover}
+.em.sm{width:34px;height:34px;font-size:17px;border-radius:10px}
+.grow{flex:1;min-width:0}
+.t1{font-weight:700;letter-spacing:-.25px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mut);margin-top:3px}
+.amt{font-weight:700;white-space:nowrap;letter-spacing:-.25px;font-size:15px;font-variant-numeric:tabular-nums}
+.amt.out{color:var(--ink)}.amt.in{color:var(--grn)}
+.dateBox{width:44px;height:44px;border-radius:13px;background:var(--chip);display:grid;place-content:center;text-align:center;line-height:1.1;font-weight:700;font-size:16px;flex:none}
+.dateBox small{display:block;font-size:10px;letter-spacing:.4px;color:var(--mut)}
+.dueTotal{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:16px 0 6px;color:var(--mut);font-size:14.5px}
+.dueTotal strong{color:var(--ink);font-size:16px}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 2px}
+.dh:first-child{margin-top:4px}
+.dh b{text-transform:none;letter-spacing:0}
+.line{display:flex;align-items:center;gap:10px;width:100%;padding:11px 2px;border:0;background:0;color:var(--ink);font-size:14.5px;text-align:left;cursor:pointer;border-radius:8px}
+.line+.line,.line+.subbox+.line{border-top:1px solid var(--line)}
+.line strong{white-space:nowrap}.line small{color:var(--mut);min-width:38px;text-align:right}
+.line.on,.line:hover{background:var(--chip)}
+.bar{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--a1);border-radius:6px}
+.bar i.w{background:#e3a43b}.bar i.r{background:#d4523c}
+.tag{font-size:11px;padding:2px 7px;border-radius:7px;background:var(--chip);color:var(--mut);margin-left:4px;white-space:nowrap;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.tag.r{background:var(--prb);color:var(--prc)}.tag.w{background:var(--psb);color:var(--psc)}.tag.b{background:var(--plb);color:var(--plc)}
+.bal{text-align:left}.bal .big{font-size:30px;font-weight:700;letter-spacing:-1px;margin:4px 0}
+.three{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.box .l{font-size:12.5px;color:var(--mut)}.box .v{font-weight:700;font-size:17px;margin-top:3px;letter-spacing:-.4px}
+.fxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fxg div{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:10px;min-width:0}
+.fxg b{display:block;margin-top:4px;font-size:14px;letter-spacing:-.3px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:6px}
+.bars .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars .p{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center;border-radius:10px}
+.bars .p i{width:40%;border-radius:6px 6px 2px 2px;min-height:2px}
+.bars .p i.bi{background:#078873}.bars .p i.bo{background:#f7b159}
+.bars small{font-size:11px;color:var(--mut)}
+.bars .m.cur .p{background:var(--chip)}.bars .m.cur small{color:var(--ink);font-weight:700}
+.lgd{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin:-4px 0 8px}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+/* dugmad */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--a1);color:#fff;border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 5px rgba(0,104,88,.05);transition:filter .15s,transform .15s;text-decoration:none}
+.btn:hover{filter:brightness(.92)}.btn:active{transform:scale(.98)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;gap:6px}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--inb);box-shadow:none}
+.btn.sec:hover{background:var(--mint);filter:none}
+.btn.dan{background:var(--red);color:#fff}
+.btn.full{width:100%}
+/* čipovi */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--chip);border:1px solid transparent;color:var(--ink);border-radius:10px;padding:8px 11px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip.on,.chip.hit{background:var(--mint);color:var(--a1);font-weight:700}
+.chip.add{border:1px dashed var(--a1);background:0;color:var(--a1);font-weight:700}
+.seg{display:flex;background:var(--segb);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:0;padding:9px 10px;border-radius:9px;font-weight:700;color:var(--mut);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:var(--card);color:var(--a1);box-shadow:0 2px 5px rgba(24,47,76,.08)}
+.seg3 button{font-size:14px}
+.oseg{margin-bottom:14px}
+/* donja navigacija */
+#nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -5px 22px rgba(24,52,73,.03);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+#nav button{background:0;border:0;color:#63717e;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;height:100%}
+#nav button.on{color:var(--a1)}
+#nav .navadd{width:52px;height:52px;border-radius:17px;justify-self:center;background:var(--a1);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--a1) 30%,transparent)}
+.fab{display:none!important}
+/* prozori */
+#modal{position:fixed;inset:0;background:rgba(12,38,62,.4);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.on{display:flex;animation:fadeIn .18s}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:94vh;max-height:94dvh;border-radius:23px 23px 0 0;display:flex;flex-direction:column;box-shadow:0 14px 80px rgba(14,48,52,.16);animation:sheetUp .3s cubic-bezier(.2,.85,.25,1)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:18px;letter-spacing:-.5px}
+.mh b{font-weight:700}
+.mh .x{width:40px;height:40px;border-radius:50%;background:var(--chip);border:0;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.mb{padding:16px 20px 20px;overflow:auto}
+.mf{display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mf .btn{flex:1}
+label{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:16px 0 7px}
+input,select,textarea{width:100%;height:46px;padding:0 12px;border:1px solid var(--inb);border-radius:11px;background:var(--inp);color:var(--ink);font-size:16px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 14%,transparent)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23637382' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--a1);flex:none}
+input[type=file]{height:auto}
+.srch{margin-bottom:10px;padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23687681' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6'/%3E%3C/svg%3E") no-repeat 12px center}
+.amtrow{display:grid;grid-template-columns:1fr 118px;gap:8px}
+.amtrow input{height:56px;font-size:1.6rem;font-weight:700;letter-spacing:-.5px}
+.amtrow select{height:56px;font-weight:700}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.cg button{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 3px;font-size:10.5px;line-height:1.2;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:66px;cursor:pointer}
+.cg button b{font-size:20px;font-weight:400;display:grid;place-items:center;min-height:24px}
+.cg button.on{background:var(--mint);border-color:var(--a1);color:var(--a1);font-weight:700}
+.cg .ncat{border-style:dashed!important;border-color:var(--a1)!important;color:var(--a1)}
+.subbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.subbox .chips{margin:6px 0 0}
+.subbox .chip{background:var(--card);border-color:var(--line)}
+.subbox .chip.on{background:var(--mint);border-color:transparent}
+.inl{display:flex;gap:6px;margin-top:8px}.inl input{flex:1}.inl .btn{min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;font-weight:500}
+.yr{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;margin-bottom:16px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.months .btn{padding:0 4px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:#e5f8ee;color:#006454;border:1px solid #cfe9da;padding:10px 16px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center;box-shadow:0 8px 22px rgba(0,60,50,.12)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+main.anim>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+/* raspored početne na telefonu */
+@media (max-width:939px){main[data-pg=home]{display:flex;flex-direction:column}
+.h-hero{order:1}.h-qa{order:2}.h-st{order:3}.h-don{order:4}.h-rec{order:5}.h-due{order:6}.h-bud{order:7}.h-fx{order:8}.h-vat{order:9}}
+@media (max-width:380px){.summary strong{font-size:.92rem}.round{width:26px;height:26px}.round svg{width:15px}.legend button{font-size:13px}.qa button{font-size:11.5px}}
+@media (min-width:600px){#modal{align-items:center}.sheet{border-radius:23px;max-height:92vh}}
+/* računar / tablet */
+@media (min-width:940px){
+#nav{display:none}
+.hrow{height:76px;padding:0 24px}
+.profb{flex:none;max-width:310px}
+.tnav{display:flex;flex:1;justify-content:center;height:100%;gap:4px}
+.tnav button{position:relative;background:0;border:0;color:#63717e;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;padding:0 14px;height:100%;cursor:pointer}
+.tnav button.on,.tnav button:hover{color:var(--a1)}
+.tnav button.on:after{content:'';position:absolute;height:3px;bottom:0;left:6px;right:6px;background:var(--a1);border-radius:8px 8px 0 0}
+.ctl{padding:30px 24px 22px;gap:14px}.ctl h2{font-size:30px;letter-spacing:-1.1px}
+.mnav button{height:46px;min-width:42px}.mnav .choose{min-width:170px}
+.addd{display:inline-flex}
+main{padding:0 24px 40px}
+main:not([data-pg=home]){max-width:840px}
+main[data-pg=home]{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+main[data-pg=home]>*{margin:0!important}
+main[data-pg=home] .span{grid-column:1/-1}
+.hero{padding:26px 32px 26px;min-height:300px;align-self:stretch}
+.h-don{min-height:300px;align-self:stretch}
+.result{font-size:3.3rem;letter-spacing:-2px}
+.summary strong{font-size:1.45rem}
+.card{padding:24px 26px 16px}
+.qa{grid-template-columns:repeat(4,1fr)}
+#toast{bottom:28px}
+}
+
+/* --- zadržano iz prethodnih verzija --- */
+.dn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.lg{flex:1;min-width:160px}
+.lg div{display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 4px;border-radius:8px;cursor:pointer}
+.lg div.on{background:rgba(20,184,166,.15)}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.hb2{padding:5px 0;font-size:13px}
+.hb2 div:first-child{display:flex;justify-content:space-between;gap:8px}
+.imgrow{display:flex;align-items:center;gap:12px}
+.imgrow .em{width:64px;height:64px;font-size:30px;border-radius:18px}
+.emo{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.emo button{width:38px;height:38px;border-radius:10px;border:2px solid transparent;background:var(--chip);font-size:19px;cursor:pointer}
+.emo button.on{border-color:var(--pri2)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px}
+.bigin{font-size:30px;font-weight:800;text-align:center;padding:14px}
+.cvrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:10px;align-items:center}
+.swap{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#14b8a6,#6366f1);color:#fff;font-size:20px;cursor:pointer}
+.cvres{text-align:center;font-size:32px;font-weight:800;margin:16px 0 2px;color:var(--pri);font-variant-numeric:tabular-nums}
+.fxr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fxr:last-child{border-bottom:0}
+.fxr b{font-variant-numeric:tabular-nums}
+.pt{min-width:0;display:flex;flex-direction:column}
+.pt h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.pt small{font-size:11.5px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo img,.flogo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ini{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366f1,#0d9488);font-size:18px}
+.pro{display:inline-block;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.5px;vertical-align:middle}
+.prow{cursor:pointer;border-radius:14px;padding:10px 8px}
+.prow.on{background:rgba(20,184,166,.12)}
+.prohero{width:84px;height:84px;margin:4px auto 10px;border-radius:26px;background:linear-gradient(135deg,#f59e0b,#ef4444 50%,#6366f1);display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 10px 26px rgba(239,68,68,.35)}
+.plist{list-style:none;margin:12px 0}
+.plist li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.plans button{position:relative;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:16px 8px 12px;cursor:pointer;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:3px}
+.plans button.best{border-color:#f59e0b;background:rgba(245,158,11,.08)}
+.plans b{font-size:19px}.plans span{font-size:12px;color:var(--mut)}
+.plans i{position:absolute;top:-10px;background:#f59e0b;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:8px}
+.upsell{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(99,102,241,.12));border:1px solid rgba(245,158,11,.35);cursor:pointer}
+#prt{display:none;position:fixed;inset:0;z-index:40;background:#fff;color:#111;overflow:auto}
+#prt.on{display:block}
+.pbar{position:sticky;top:0;display:flex;gap:10px;padding:10px 16px;background:#eef1f6;border-bottom:1px solid #d7dbe3;align-items:center;flex-wrap:wrap}
+.pbar .btn{flex:1}
+.ppage{max-width:820px;margin:0 auto;padding:26px 22px 40px;font-size:13px;line-height:1.45;color:#111}
+.phead{display:flex;gap:16px;align-items:center;border-bottom:3px solid #0d9488;padding-bottom:14px}
+.phead .pl{width:84px;height:84px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;border:1px solid #e3e6ec}
+.phead .pl img{max-width:100%;max-height:100%;object-fit:contain}
+.phead h2{font-size:20px;margin-bottom:2px}
+.pdet{color:#555;font-size:12px}
+.ptitle{margin:18px 0 10px;font-size:17px;font-weight:800}
+.psum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.psum div{border:1px solid #e3e6ec;border-radius:10px;padding:9px}
+.psum span{display:block;font-size:11px;color:#666}.psum b{font-size:15px}
+.ppage h3{font-size:14px;margin:16px 0 4px}
+.ppage table{width:100%;border-collapse:collapse}
+.ppage th,.ppage td{text-align:left;padding:5px 4px;border-bottom:1px solid #e9e9e9;vertical-align:top}
+.ppage th{font-size:11px;color:#666;text-transform:uppercase}
+.ppage .r{text-align:right;white-space:nowrap}
+.pfoot{margin-top:24px;color:#888;font-size:11px;text-align:center}
+@media print{body>*:not(#prt){display:none!important}#prt{position:static;display:block!important}.pbar{display:none!important}body,html{background:#fff!important;padding:0!important}.ppage{padding:0}}
+@keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;transition:transform .15s}
+.sw button.on{box-shadow:0 0 0 3px var(--tx);transform:scale(1.08)}
+#onb{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--h3) 90%,transparent),transparent 60%),radial-gradient(90% 60% at 0% 100%,color-mix(in srgb,var(--a2) 55%,transparent),transparent 60%),linear-gradient(160deg,var(--h1),var(--h2));transition:opacity .3s}
+#onb.out{opacity:0}
+.ob-top{display:flex;justify-content:flex-end}
+.ob-lang{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:4px;border-radius:14px}
+.ob-lang button{border:0;background:0;color:#fff;font-weight:700;padding:7px 10px;border-radius:10px;cursor:pointer;font-size:13px}
+.ob-lang button.on{background:rgba(255,255,255,.22)}
+.ob-art{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:220px}
+.ob-blob{width:190px;height:190px;border-radius:58px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:92px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);animation:float 5s ease-in-out infinite;backdrop-filter:blur(6px)}
+.ob-f{position:absolute;font-size:40px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.3));animation:float 4s ease-in-out infinite}
+.ob-f.f0{left:12%;top:18%;animation-delay:-1s}.ob-f.f1{right:12%;top:26%;animation-delay:-2s}.ob-f.f2{left:22%;bottom:12%;animation-delay:-3s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+.ob-txt{max-width:520px;margin:0 auto;width:100%;animation:rise .5s both}
+.ob-txt h2{font-size:30px;line-height:1.12;letter-spacing:-.8px;font-weight:800}
+.ob-txt p{font-size:16px;opacity:.85;margin-top:10px;line-height:1.45}
+.ob-sw{display:flex;gap:10px;margin-top:18px}
+.ob-sw button{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer}
+.ob-sw button.on{border-color:#fff;transform:scale(1.1)}
+.ob-swl{font-size:12.5px;opacity:.75;margin-top:8px}
+.ob-dots{display:flex;gap:6px;margin:22px 0 16px}
+.ob-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .3s}
+.ob-dots i.on{width:26px;background:#fff}
+.ob-btns{display:flex;gap:10px}
+.ob-btns button{flex:1;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+.ob-skip{background:rgba(255,255,255,.14);color:#fff}
+.ob-next{background:#fff;color:var(--h2);box-shadow:0 12px 26px -10px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.prohero{background:linear-gradient(140deg,var(--a2),var(--h2))!important;color:#fff;box-shadow:0 10px 26px -10px color-mix(in srgb,var(--h2) 60%,transparent)!important}
+.plans button{border-color:var(--line)}
+.upsell{background:linear-gradient(135deg,var(--mint),var(--card))!important;border:1px solid color-mix(in srgb,var(--a1) 30%,transparent)!important}
+.prow{border-radius:14px;padding:10px 8px;cursor:pointer}.prow.on{background:var(--mint)}
+.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.phead{border-bottom-color:var(--a1)!important}
+#onb{background:radial-gradient(ellipse at 100% 0%,var(--h3b) 0%,transparent 60%),linear-gradient(160deg,var(--h1),var(--h2) 70%,var(--h3))!important}
+.ob-next{color:var(--h2)!important}
+.pbar .btn{flex:1}
+
+.btn.addd{display:none}
+.mnav .choose span{white-space:nowrap}
+header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repeat,linear-gradient(var(--line),var(--line)) 0 64px/100% 1px no-repeat;border:0}
+.ctl{padding-top:14px}
+@media (max-width:420px){.mnav .choose{padding:0 9px;font-size:14px}.ctl h2{font-size:18px}}
+@media (min-width:940px){.btn.addd{display:inline-flex}header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 76px no-repeat,linear-gradient(var(--line),var(--line)) 0 76px/100% 1px no-repeat}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><button class="profb" id="prof"><div class="logo" id="logoI"></div><div class="pt"><h1 id="appT">Moj Novčanik</h1><small id="appS"></small></div><span class="chev" id="chevI"></span></button><nav class="tnav" id="tnav"></nav><button class="ib" id="setB" aria-label="settings"></button></div>
+  <div class="ctl"><h2 id="pgT"></h2><div class="mnav" id="mnav"><button id="pm" aria-label="prev"></button><button id="ml" class="choose"></button><button id="nm" aria-label="next"></button></div><button class="btn addd" id="addD"></button></div>
+</header>
+<main id="main"></main>
+<button class="fab" id="fab" aria-label="add">+</button>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<div id="toast"></div>
+<div id="prt"></div>
+<input type="file" id="imgIn" accept="image/*" style="display:none">
+<script>
+const LS='mojNovcanik_v1';
+const T={
+sr:{app:'💰 Moj Novčanik',home:'Početna',tx:'Promet',subs:'Pretplate',loans:'Krediti',rep:'Izveštaji',balance:'Stanje meseca',income:'Prihodi',expense:'Troškovi',fixed:'Fiksne obaveze mesečno',budgets:'Budžeti',noBud:'Nema postavljenih budžeta. Postavite ih u ⚙️ Podešavanjima.',upcoming:'Dospeva uskoro (30 dana)',nothingDue:'Ništa ne dospeva u narednih 30 dana.',recent:'Poslednje transakcije',noTx:'Nema transakcija za ovaj mesec. Dodajte prvu na dugme +',all:'Sve',addTx:'Nova transakcija',editTx:'Izmena transakcije',amount:'Iznos',cat:'Kategorija',date:'Datum',note:'Napomena',notePh:'npr. Maxi, Lidl, račun za struju…',save:'Sačuvaj',cancel:'Otkaži',del:'Obriši',delQ:'Da li sigurno želite da obrišete?',delT:'Brisanje',badAmt:'Unesite ispravan iznos',badName:'Unesite naziv',saved:'Sačuvano',deleted:'Obrisano',paid:'Plaćeno ✔',pay:'Plati',edit:'Izmeni',addSub:'Nova pretplata',editSub:'Izmena pretplate',name:'Naziv',namePhS:'npr. Netflix, teretana, Yettel',cycle:'Period plaćanja',nextPay:'Sledeće plaćanje',subsTotal:'Pretplate ukupno mesečno',noSubs:'Nema pretplata. Dodajte Netflix, teretanu, telefon…',inDays:'za {n} dana',today:'danas',late:'kasni {n} dana',addLoan:'Novi kredit',editLoan:'Izmena kredita',namePhL:'npr. Keš kredit, kartica, auto',loanTotal:'Ukupan iznos za otplatu',rate:'Mesečna rata',count:'Broj rata',paidCount:'Već plaćeno rata',nextRate:'Sledeća rata',debtLeft:'Preostali dug',ratesSum:'Rate mesečno',noLoans:'Nema kredita. Dodajte kredit ili ratu na kartici.',ratesOf:'{a} od {b} rata',done:'Otplaćen 🎉',byCat:'Troškovi po kategorijama',last6:'Prihodi i troškovi – 6 meseci',top:'Najveći troškovi',noData:'Nema podataka za ovaj mesec.',settings:'Podešavanja',lang:'Jezik / Language',cur:'Valuta',budPer:'Mesečni budžet po kategoriji (prazno = bez limita)',backup:'Rezervna kopija',exp:'⬇️ Izvezi podatke',imp:'⬆️ Uvezi podatke',demo:'Učitaj primer podataka',wipe:'Obriši sve podatke',wipeQ:'Obrisati SVE podatke? Ovo se ne može vratiti.',impOk:'Podaci uvezeni',impBad:'Neispravan fajl',over:'prekoračen',left:'ostalo',of:'od',savings:'Ušteda',
+subcat:'Potkategorija',searchCat:'Pretraži: kafa, gume, frizer, vrtić…',addOwn:'Dodaj svoju',ownPh:'Naziv nove potkategorije',noRes:'Nema rezultata – izaberite kategoriju i dodajte svoju potkategoriju',pmL:'Način plaćanja',pm_card:'💳 Kartica',pm_cash:'💵 Gotovina',pm_trans:'🏦 Prenos',pm_ips:'📲 IPS / QR',pm_other:'🔁 Ostalo',quick:'⚡ Brzo dodavanje – popularne pretplate',icon:'Slika ili ikonica',photo:'📷 Dodaj sliku',chPhoto:'📷 Promeni sliku',rmImg:'Ukloni sliku',imgBad:'Slika ne može da se učita',full:'Memorija je puna – uklonite neke slike',trial:'Probni period traje do (opciono)',trialTag:'probno do {d}',paused:'Pauzirano',pause:'Pauziraj (ne računa se u troškove)',cyc_w:'Nedeljno',cyc_m:'Mesečno',cyc_q:'Tromesečno',cyc_h:'Polugodišnje',cyc_y:'Godišnje',per_w:'nedeljno',per_m:'mesečno',per_q:'tromesečno',per_h:'polugodišnje',per_y:'godišnje',active:'aktivnih',yearly:'godišnje',mySubs:'Moje potkategorije',noneOwn:'Nemate svojih potkategorija. Dodajte ih pri unosu troška (+ Dodaj svoju).',search:'Pretraži promet…',byPm:'Po načinu plaćanja',subsOf:'Potkategorije: {c}',tapCat:'Dodirnite kategoriju za detalje po potkategorijama',noSubSel:'bez potkategorije',hello_m:'Dobro jutro',hello_d:'Dobar dan',hello_e:'Dobro veče',vsPrev:'od {m}',spentOfInc:'Potrošeno {p}% prihoda',noInc:'Unesite prihode da vidite koliko trošite',qOut:'Trošak',qIn:'Prihod',qSub:'Pretplata',qConv:'Konvertor',todaySp:'Danas potrošeno',dayAvg:'Prosek dnevno',fixedS:'Fiksno mesečno',where:'Gde odlazi novac',seeAll:'Vidi sve',fxT:'Kursna lista',conv:'Konvertor valuta',fxRefresh:'Osveži kurs',asExpense:'Upiši kao trošak',ok:'U redu',fxOk:'Kurs osvežen',fxFail:'Kurs nije osvežen – proverite internet',fxNbs:'NBS srednji kurs',fxAlt:'Međunarodni kurs',fxApprox:'Približan kurs – osvežite uz internet',fxMan:'Ručno unet kurs',fxRates:'Kursevi – koliko dinara vredi 1 jedinica (možete ručno izmeniti)',convAll:'Preračunaj sve postojeće iznose u novu valutu',personal:'Lično',dlT:'Preuzmi aplikaciju',dlBtn:'Preuzmi i instaliraj aplikaciju',dlSub:'Besplatno · ikonica na početnom ekranu · radi i bez interneta',dlDone:'Aplikacija je instalirana na ovom uređaju',dlAnd:'U Chrome-u otvorite meni ⋮ gore desno → „Instaliraj aplikaciju“ (ili „Dodaj na početni ekran“).',dlIos:'Otvorite ovu stranicu u Safariju → dugme Podeli (kvadrat sa strelicom) → „Dodaj na početni ekran“ → Dodaj.',dlPc:'U Chrome-u ili Edge-u kliknite ikonicu „Instaliraj“ desno u adresnoj traci (ili meni ⋮ → „Instaliraj Moj Novčanik“).',inst:'Instaliraj na telefon / računar',instIos:'Na iPhone-u: dugme Podeli → „Dodaj na početni ekran“',instDone:'Aplikacija je instalirana',pgHome:'Pregled',pgBiz:'Pregled poslovanja',newTx:'Nova transakcija',pickMonth:'Izaberi mesec',hidN:'Iznosi su sakriveni',eqN:'Prihodi i rashodi su jednaki',underN:'Rashodi su {p}% ispod prihoda',overN:'Rashodi su {p}% iznad prihoda',showA:'Prikaži iznose',hideA:'Sakrij iznose',loanL:'Kredit',details:'Detalji',otherG:'Ostalo',expOverview:'Pregled rashoda',totalDue:'Ukupno za plaćanje',look:'Izgled',th_auto:'Auto',th_light:'Svetla',th_dark:'Tamna',pickColor:'Izaberite svoju boju – može i kasnije u ⚙️',obSkip:'Preskoči',obNext:'Dalje',obStart:'Počni',obl:'Obaveze',todayL:'Danas',yest:'Juče',personalFree:'Lično · besplatno',switchT:'Izaberi profil',addFirm:'Dodaj firmu',editFirm:'Podaci firme',fName:'Naziv firme',fNamePh:'npr. Stolarija Jovanović',fLogo:'Logo firme',addLogo:'📷 Dodaj logo',chLogo:'📷 Promeni logo',pib:'PIB',mb:'Matični broj',addr:'Adresa',city:'Mesto',phone:'Telefon',email:'Email',acct:'Tekući račun',act:'Delatnost',actPh:'npr. Proizvodnja nameštaja',vatPayer:'Firma je u sistemu PDV-a',delFirm:'Obriši firmu i sve njene podatke',delFirmQ:'Obrisati firmu „{n}“ i sve njene podatke? Ovo se ne može vratiti.',badPib:'PIB mora imati 9 cifara',badMb:'Matični broj mora imati 8 cifara',result:'Rezultat meseca',margin:'Marža',partner:'Partner (dobavljač / kupac)',partnerPh:'npr. Metalac doo',invNo:'Broj fakture',vat:'PDV',vatNone:'Bez PDV-a',vatInfo:'u tome PDV {v} · osnovica {b}',vatIn:'Ulazni PDV',vatOut:'Izlazni PDV',vatDue:'Za uplatu',vatRef:'Za povraćaj',vatT:'PDV ovog meseca',newCat:'Nova kategorija',newCatPh:'Naziv, npr. Drvo i ploče',myCats:'Moje kategorije',noneCats:'Nema sopstvenih kategorija. Dodajte ih dugmetom „➕ Nova kategorija“ pri unosu.',report:'Izveštaj za knjigovođu',repTitle:'Izveštaj o prihodima i rashodima',print:'Štampaj / PDF',csvB:'Excel (CSV)',yearL:'Godina {y}',txs:'Transakcije',byPartner:'Najveći partneri',generated:'Izrađeno u aplikaciji Moj Novčanik PRO · {d}',closeB:'Zatvori',total:'Ukupno',proT:'Moj Novčanik PRO',proSub:'Za preduzetnike, paušalce i firme',proF1:'🏢 Više firmi, svaka sa svojim logom i podacima',proF2:'🗂️ 40+ poslovnih kategorija i 650+ stavki – za svaku delatnost',proF3:'📝 Blanko: sopstvene kategorije i stavke troškova',proF4:'🧾 PDV, partneri i brojevi faktura',proF5:'🖨️ Izveštaj sa logom firme za knjigovođu (PDF)',proF6:'📊 Izvoz u Excel (CSV)',proF7:'👤 Lični novčanik ostaje besplatan zauvek',trial14:'Probaj besplatno 14 dana',buyM:'mesečno',buyY:'godišnje',saveY:'UŠTEDI 30%',trialLeft:'PRO probni period: još {n} dana',trialEnd:'Probni period je istekao – podaci firme su sačuvani i čekaju vas',proActive:'⭐ PRO je aktivan',billNA:'Plaćanje se aktivira u Android verziji preko Google Play-a',trialOn:'🎁 Probni period je počeo – 14 dana besplatno',upsT:'Imate firmu ili radnju?',upsS:'Moj Novčanik PRO: logo firme, poslovne kategorije, PDV i izveštaj za knjigovođu',qRep:'Izveštaj',firmData:'🏢 Podaci firme',firmsPro:'🏢 Firme – PRO'},
+en:{app:'💰 My Wallet',home:'Home',tx:'Activity',subs:'Subscriptions',loans:'Loans',rep:'Reports',balance:'Monthly balance',income:'Income',expense:'Expenses',fixed:'Fixed monthly obligations',budgets:'Budgets',noBud:'No budgets set. Set them in ⚙️ Settings.',upcoming:'Due soon (30 days)',nothingDue:'Nothing due in the next 30 days.',recent:'Recent transactions',noTx:'No transactions this month. Add the first one with the + button',all:'All',addTx:'New transaction',editTx:'Edit transaction',amount:'Amount',cat:'Category',date:'Date',note:'Note',notePh:'e.g. supermarket, electricity bill…',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Are you sure you want to delete this?',delT:'Delete',badAmt:'Enter a valid amount',badName:'Enter a name',saved:'Saved',deleted:'Deleted',paid:'Paid ✔',pay:'Pay',edit:'Edit',addSub:'New subscription',editSub:'Edit subscription',name:'Name',namePhS:'e.g. Netflix, gym, phone plan',cycle:'Billing period',nextPay:'Next payment',subsTotal:'Subscriptions per month',noSubs:'No subscriptions. Add Netflix, gym, phone…',inDays:'in {n} days',today:'today',late:'{n} days late',addLoan:'New loan',editLoan:'Edit loan',namePhL:'e.g. Personal loan, credit card, car',loanTotal:'Total amount to repay',rate:'Monthly installment',count:'Number of installments',paidCount:'Installments already paid',nextRate:'Next installment',debtLeft:'Remaining debt',ratesSum:'Installments per month',noLoans:'No loans. Add a loan or card installment.',ratesOf:'{a} of {b} installments',done:'Paid off 🎉',byCat:'Expenses by category',last6:'Income and expenses – 6 months',top:'Top expenses',noData:'No data for this month.',settings:'Settings',lang:'Language / Jezik',cur:'Currency',budPer:'Monthly budget per category (empty = no limit)',backup:'Backup',exp:'⬇️ Export data',imp:'⬆️ Import data',demo:'Load sample data',wipe:'Delete all data',wipeQ:'Delete ALL data? This cannot be undone.',impOk:'Data imported',impBad:'Invalid file',over:'over',left:'left',of:'of',savings:'Savings',
+subcat:'Subcategory',searchCat:'Search: coffee, tires, haircut, daycare…',addOwn:'Add your own',ownPh:'New subcategory name',noRes:'No results – pick a category and add your own subcategory',pmL:'Payment method',pm_card:'💳 Card',pm_cash:'💵 Cash',pm_trans:'🏦 Transfer',pm_ips:'📲 Instant / QR',pm_other:'🔁 Other',quick:'⚡ Quick add – popular subscriptions',icon:'Image or icon',photo:'📷 Add image',chPhoto:'📷 Change image',rmImg:'Remove image',imgBad:'Image could not be loaded',full:'Storage full – remove some images',trial:'Free trial ends (optional)',trialTag:'trial until {d}',paused:'Paused',pause:'Pause (not counted in expenses)',cyc_w:'Weekly',cyc_m:'Monthly',cyc_q:'Quarterly',cyc_h:'Half-yearly',cyc_y:'Yearly',per_w:'per week',per_m:'per month',per_q:'per quarter',per_h:'per half-year',per_y:'per year',active:'active',yearly:'per year',mySubs:'My subcategories',noneOwn:'You have no custom subcategories. Add them when entering an expense (+ Add your own).',search:'Search activity…',byPm:'By payment method',subsOf:'Subcategories: {c}',tapCat:'Tap a category to see its subcategories',noSubSel:'no subcategory',hello_m:'Good morning',hello_d:'Good afternoon',hello_e:'Good evening',vsPrev:'vs {m}',spentOfInc:'Spent {p}% of income',noInc:'Add income to see how much you spend',qOut:'Expense',qIn:'Income',qSub:'Subscription',qConv:'Converter',todaySp:'Spent today',dayAvg:'Daily average',fixedS:'Fixed monthly',where:'Where the money goes',seeAll:'See all',fxT:'Exchange rates',conv:'Currency converter',fxRefresh:'Refresh rates',asExpense:'Add as expense',ok:'OK',fxOk:'Rates updated',fxFail:'Rates not updated – check internet',fxNbs:'NBS middle rate',fxAlt:'International rate',fxApprox:'Approximate rates – refresh when online',fxMan:'Manually entered rate',fxRates:'Rates – value of 1 unit in RSD (you can edit manually)',convAll:'Convert all existing amounts to the new currency',personal:'Personal',dlT:'Download the app',dlBtn:'Download and install the app',dlSub:'Free · icon on your home screen · works offline',dlDone:'The app is installed on this device',dlAnd:'In Chrome open the ⋮ menu top right → “Install app” (or “Add to Home screen”).',dlIos:'Open this page in Safari → Share button (square with arrow) → “Add to Home Screen” → Add.',dlPc:'In Chrome or Edge click the “Install” icon on the right of the address bar (or ⋮ menu → “Install My Wallet”).',inst:'Install on phone / computer',instIos:'On iPhone: Share button → “Add to Home Screen”',instDone:'App is installed',pgHome:'Overview',pgBiz:'Business overview',newTx:'New transaction',pickMonth:'Choose month',hidN:'Amounts are hidden',eqN:'Income and expenses are equal',underN:'Expenses are {p}% below income',overN:'Expenses are {p}% above income',showA:'Show amounts',hideA:'Hide amounts',loanL:'Loan',details:'Details',otherG:'Other',expOverview:'Expense overview',totalDue:'Total to pay',look:'Appearance',th_auto:'Auto',th_light:'Light',th_dark:'Dark',pickColor:'Pick your color – change it anytime in ⚙️',obSkip:'Skip',obNext:'Next',obStart:'Start',obl:'Bills',todayL:'Today',yest:'Yesterday',personalFree:'Personal · free',switchT:'Choose profile',addFirm:'Add business',editFirm:'Business details',fName:'Business name',fNamePh:'e.g. Johnson Carpentry',fLogo:'Business logo',addLogo:'📷 Add logo',chLogo:'📷 Change logo',pib:'Tax ID (PIB)',mb:'Company reg. no.',addr:'Address',city:'City',phone:'Phone',email:'Email',acct:'Bank account',act:'Business activity',actPh:'e.g. Furniture manufacturing',vatPayer:'Business is VAT registered',delFirm:'Delete business and all its data',delFirmQ:'Delete business “{n}” and all its data? This cannot be undone.',badPib:'Tax ID must have 9 digits',badMb:'Reg. no. must have 8 digits',result:'Monthly result',margin:'Margin',partner:'Partner (supplier / customer)',partnerPh:'e.g. Acme Ltd',invNo:'Invoice number',vat:'VAT',vatNone:'No VAT',vatInfo:'incl. VAT {v} · net {b}',vatIn:'Input VAT',vatOut:'Output VAT',vatDue:'To pay',vatRef:'Refund',vatT:'VAT this month',newCat:'New category',newCatPh:'Name, e.g. Wood & boards',myCats:'My categories',noneCats:'No custom categories. Add them with “➕ New category” when entering.',report:'Report for the accountant',repTitle:'Income and expense report',print:'Print / PDF',csvB:'Excel (CSV)',yearL:'Year {y}',txs:'Transactions',byPartner:'Top partners',generated:'Created with My Wallet PRO · {d}',closeB:'Close',total:'Total',proT:'My Wallet PRO',proSub:'For entrepreneurs, freelancers and companies',proF1:'🏢 Multiple businesses, each with its own logo and details',proF2:'🗂️ 40+ business categories and 650+ items – for every industry',proF3:'📝 Blank: your own expense categories and items',proF4:'🧾 VAT, partners and invoice numbers',proF5:'🖨️ Report with your logo for the accountant (PDF)',proF6:'📊 Export to Excel (CSV)',proF7:'👤 Personal wallet stays free forever',trial14:'Try free for 14 days',buyM:'per month',buyY:'per year',saveY:'SAVE 30%',trialLeft:'PRO trial: {n} days left',trialEnd:'Trial has ended – your business data is saved and waiting',proActive:'⭐ PRO is active',billNA:'Payment is enabled in the Android version via Google Play',trialOn:'🎁 Trial started – 14 days free',upsT:'Own a business or shop?',upsS:'My Wallet PRO: business logo, business categories, VAT and accountant report',qRep:'Report',firmData:'🏢 Business details',firmsPro:'🏢 Businesses – PRO'}};
+const MON={sr:['Januar','Februar','Mart','April','Maj','Jun','Jul','Avgust','Septembar','Oktobar','Novembar','Decembar'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const MS={sr:['jan','feb','mar','apr','maj','jun','jul','avg','sep','okt','nov','dec'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+/* [id, srpski, english, emoji, potkategorije "sr|en;sr|en"] */
+const CO=[
+['namirnice','Namirnice','Groceries','🛒','Supermarket|Supermarket;Pijaca|Farmers market;Hleb i pekara|Bread & bakery;Meso i mesara|Meat & butcher;Riba|Fish;Mleko i mlečni proizvodi|Dairy;Voće i povrće|Fruit & vegetables;Jaja|Eggs;Slatkiši i grickalice|Sweets & snacks;Pića i sokovi|Drinks & juices;Voda|Water;Kafa i čaj|Coffee & tea;Smrznuta hrana|Frozen food;Začini i dodaci|Spices & condiments;Hemija za kuću|Household cleaning;Higijena i toalet papir|Hygiene & toilet paper;Hrana za bebe|Baby food;Zdrava i organska hrana|Organic & health food;Bez glutena / dijetalno|Gluten-free / diet;Online dostava namirnica|Grocery delivery;Prodavnica u komšiluku|Corner shop;Testenina i pirinač|Pasta & rice;Brašno i šećer|Flour & sugar;Ulje i masti|Oil & fats;Konzerve|Canned food;Suhomesnato|Cured meats;Sir i kajmak|Cheese & kajmak;Jogurt i kiselo mleko|Yogurt & sour milk;Med|Honey;Orašasti plodovi|Nuts;Žitarice za doručak|Cereal;Gotova jela|Ready meals;Pivo|Beer;Vino|Wine;Žestoka pića|Spirits;Led i kockice|Ice;Kesa i ambalaža|Bags & packaging;Veleprodaja (Metro i sl.)|Wholesale store;Hrana za posni period|Fasting food;Proteinski proizvodi|Protein products'],
+['hrana','Hrana i restorani','Food & dining','🍔','Restoran|Restaurant;Brza hrana|Fast food;Dostava hrane|Food delivery;Kafić|Café;Kafa za poneti|Coffee to go;Pekara i doručak|Bakery & breakfast;Poslastičarnica|Pastry shop;Sladoled|Ice cream;Picerija|Pizzeria;Roštilj i ćevapi|Grill;Giros i palačinke|Gyros & crepes;Suši i azijska hrana|Sushi & Asian food;Ručak na poslu|Lunch at work;Menza|Canteen;Ketering|Catering;Kafana|Tavern;Riblji restoran|Fish restaurant;Burek i pita|Burek & pie;Sendvič|Sandwich;Pljeskavica|Burger (pljeskavica);Hot dog i brza užina|Hot dog & snack;Kebab|Kebab;Salate i zdrava hrana|Salads & healthy food;Vegetarijanski / veganski|Vegetarian / vegan;Smoothie i sveži sokovi|Smoothies & fresh juice;Bubble tea|Bubble tea;Doručak u gradu|Breakfast out;Brunch|Brunch;Hrana na benzinskoj|Gas station food;Hrana na aerodromu|Airport food;Automat za hranu|Vending machine'],
+['racuni','Računi i komunalije','Bills & utilities','💡','Struja|Electricity;Voda|Water;Infostan|Infostan bill;Grejanje|Heating;Gas|Gas;Drva i pelet|Firewood & pellets;Ugalj|Coal;Lož ulje|Heating oil;Smeće|Garbage;Kanalizacija|Sewage;Održavanje zgrade|Building maintenance;Kablovska TV|Cable TV;Dimničar|Chimney sweep;Interfon i lift|Intercom & elevator;Komunalna taksa|Municipal fee;Osvetljenje zgrade|Building lighting;Čišćenje zgrade|Building cleaning;Fond za investiciono održavanje|Building repair fund;Servis kotla|Boiler service;Očitavanje i priključak|Meter & connection fees;Kamata za kašnjenje računa|Late payment interest'],
+['stan','Stanovanje i kirija','Housing & rent','🏠','Kirija|Rent;Depozit|Deposit;Agencija za nekretnine|Real estate agency;Selidba|Moving;Garaža / parking mesto|Garage / parking space;Vikendica|Weekend house;Studentski dom|Student dorm;Ostava|Storage unit;Zajednički troškovi sa cimerom|Shared costs with roommate;Agencijska provizija|Agency commission;Stan na dan|Short-term stay;Hotel za smeštaj|Hotel stay;Hostel|Hostel;Osiguranje kirije|Rent insurance;Čišćenje pri useljenju|Move-in cleaning'],
+['telefon','Telefon i internet','Phone & internet','📱','Mobilni račun|Mobile bill;Dopuna|Top-up;Kućni internet|Home internet;Fiksni telefon|Landline;Paket TV+net+tel|TV+internet bundle;Mobilni internet|Mobile data;Roming|Roaming;Novi telefon|New phone;Oprema za telefon|Phone accessories;Popravka telefona|Phone repair;Futrola i zaštitno staklo|Case & screen protector;Punjač i kabl|Charger & cable;Prekoračenje paketa|Plan overage;Plaćanje preko računa telefona|Carrier billing;Ruter i modem|Router & modem;eSIM i strana kartica|eSIM / foreign SIM;Satelitska TV|Satellite TV;Internet na vikendici|Internet at weekend house'],
+['prevoz','Gorivo i prevoz','Fuel & transport','⛽','Gorivo|Fuel;Gas (TNG)|LPG;Punjenje električnog auta|EV charging;Gradski prevoz|Public transport;Mesečna karta|Monthly pass;Taksi|Taxi;Prevoz aplikacijom|Ride-hailing app;Autobus|Bus;Voz|Train;Parking|Parking;Putarina|Highway toll;Trotinet / bicikl|Scooter / bike;Rent-a-car|Car rental;Prevoz do posla|Commute;Avio prevoz u zemlji|Domestic flight;Prevoz na aerodrom|Airport transfer;Kombi prevoz|Van shuttle;Međugradski autobus|Intercity bus;Peronska karta|Platform ticket;Prevoz za decu do škole|School transport;Iznajmljivanje bicikla|Bike rental;Car sharing|Car sharing;Kazna u prevozu|Transit fine;Gorivo za agregat|Generator fuel'],
+['auto','Automobil','Car','🚗','Registracija|Registration;Tehnički pregled|Inspection;Servis|Service;Mali servis i ulje|Oil change;Gume|Tires;Delovi|Parts;Akumulator|Battery;Limarija i farbanje|Bodywork & paint;Pranje|Car wash;Kozmetika za auto|Car care;Autoosiguranje|Car insurance;Kasko|Comprehensive insurance;Kazne|Traffic fines;Lizing|Leasing;Šlep / pomoć na putu|Towing / roadside;Vinjete|Vignettes;Kupovina auta|Car purchase;AdBlue|AdBlue;Antifriz i tečnosti|Antifreeze & fluids;Brisači|Wipers;Sijalice za auto|Car bulbs;Kočnice i pločice|Brakes & pads;Zupčasti kaiš|Timing belt;Klima servis|Car AC service;Elektrika i dijagnostika|Electrics & diagnostics;Auto-staklo|Windshield;Felne|Rims;Zimska oprema i lanci|Winter gear & chains;Prva pomoć i trougao|First aid kit & triangle;Nosač za bicikl i krovni kofer|Bike rack & roof box;Mirisni osveživač|Air freshener;Parking pretplata|Parking subscription;Garaža zakup|Garage rental;Prepis vozila|Vehicle transfer;Tablice|License plates;GPS uređaj i kamera|GPS & dash cam;Ugradnja plina|LPG installation'],
+['pretplate','Pretplate','Subscriptions','📺','Striming video|Video streaming;Muzika|Music;Igrice|Gaming;Cloud skladište|Cloud storage;Softver i aplikacije|Software & apps;AI alati|AI tools;Novine i časopisi|News & magazines;Knjige i audio knjige|Books & audiobooks;Sportski kanali|Sports channels;Teretana članarina|Gym membership;Članarine klubovi|Club memberships;VPN i bezbednost|VPN & security;Dostava pretplata|Delivery subscription;Pretplatne kutije|Subscription boxes;Podrška autorima|Creator support;Aplikacije za upoznavanje|Dating apps;Domen i hosting|Domain & hosting;Lozinke i menadžeri|Password managers;Antivirus|Antivirus;Kursevi pretplata|Course subscriptions;Fitnes aplikacije|Fitness apps;Meditacija i san|Meditation & sleep apps;Fotografije i editovanje|Photo editing apps;Veb sajt alati|Website builders;Email pretplata|Email service;Premium društvene mreže|Social media premium;Kanali i članstva na YouTube-u|YouTube memberships;Telegram / Discord premium|Telegram / Discord premium;Mapa i navigacija premium|Maps & navigation premium;Parking aplikacija|Parking app;Pretplata na kafu|Coffee subscription;Pretplata na cveće|Flower subscription;Kutije za ljubimce|Pet boxes;Kutije sa hranom|Meal kits;Pranje auta pretplata|Car wash membership'],
+['krediti','Krediti i rate','Loans & installments','🏦','Keš kredit|Cash loan;Stambeni kredit|Mortgage;Auto kredit|Car loan;Rate na kartici|Card installments;Minus na računu|Overdraft;Kreditna kartica|Credit card;Kupovina na rate|Buy now pay later;Pozajmica od prijatelja|Loan from a friend;Kamata|Interest;Mikrokredit|Microloan;Lizing|Leasing;Kredit za renoviranje|Renovation loan;Studentski kredit otplata|Student loan repayment;Kredit za poljoprivredu|Agricultural loan;Refinansiranje|Refinancing;Prevremena otplata|Early repayment;Troškovi obrade kredita|Loan processing fee;Osiguranje kredita|Loan insurance;Zalagaonica|Pawn shop'],
+['zdravlje','Zdravlje','Health','💊','Apoteka / lekovi|Pharmacy / medicines;Vitamini i suplementi|Vitamins & supplements;Privatni lekar|Private doctor;Stomatolog|Dentist;Ortodont / proteza|Orthodontist / braces;Oftalmolog i naočare|Optician & glasses;Sočiva|Contact lenses;Laboratorija|Lab tests;Ultrazvuk / snimanja|Scans & imaging;Participacija|Co-payment;Fizioterapija|Physiotherapy;Psiholog / terapija|Psychologist / therapy;Ginekolog|Gynecologist;Dermatolog|Dermatologist;Bolnica / operacija|Hospital / surgery;Dopunsko zdravstveno|Supplementary health insurance;Medicinska pomagala|Medical aids;Banja i rehabilitacija|Spa & rehab;Slušni aparat|Hearing aid;Hitna pomoć privatna|Private emergency;Lekar opšte prakse|General practitioner;Pedijatar|Pediatrician;Kardiolog|Cardiologist;Endokrinolog|Endocrinologist;Neurolog|Neurologist;Ortoped|Orthopedist;Urolog|Urologist;ORL|ENT;Psihijatar|Psychiatrist;Logoped|Speech therapist;Nutricionista|Nutritionist;Kućna poseta lekara|Doctor home visit;Vakcine|Vaccines;Lekarsko uverenje|Medical certificate;Sistematski pregled|Health checkup;Test na Covid i grip|Covid & flu test;Stomatološka higijena|Dental cleaning;Implantati|Dental implants;Krunice i mostovi|Crowns & bridges;Izbeljivanje zuba|Teeth whitening;Laserska korekcija vida|Laser eye surgery;Ortopedska obuća i ulošci|Orthopedic shoes & insoles;Steznici i ortoze|Braces & supports;Aparat za pritisak i šećer|BP & glucose meter;Trakice za šećer|Glucose strips;Inhalator|Inhaler;Testovi za trudnoću|Pregnancy tests;Kontracepcija|Contraception;Prva pomoć – zavoji|First aid supplies;Homeopatija i čajevi|Herbal remedies'],
+['lepota','Lepota i nega','Beauty & care','💄','Frizer|Hairdresser;Berber|Barber;Farbanje kose|Hair coloring;Kozmetika i šminka|Cosmetics & makeup;Parfemi|Perfume;Manikir|Manicure;Pedikir|Pedicure;Nokti (gel, izlivanje)|Nails (gel);Trepavice i obrve|Lashes & brows;Depilacija / laser|Hair removal / laser;Kozmetički salon|Beauty salon;Masaža|Massage;Solarijum|Tanning;Nega kože|Skincare;Brijanje|Shaving;Tetovaža i pirsing|Tattoo & piercing;Keratin i tretmani kose|Keratin & hair treatments;Nadogradnja kose|Hair extensions;Šminkanje za događaj|Event makeup;Botoks i fileri|Botox & fillers;Estetska hirurgija|Cosmetic surgery;Mikrobleding|Microblading;Tretmani lica|Facials;Anticelulit tretmani|Anti-cellulite treatments;Sauna i spa|Sauna & spa;Dezodorans|Deodorant;Šampon i balzam|Shampoo & conditioner;Krema za sunčanje|Sunscreen;Boja za kosu kućna|Home hair dye;Fen i pegla za kosu|Hair dryer & straightener;Aparat za brijanje|Shaver'],
+['odeca','Odeća i obuća','Clothing & shoes','👕','Odeća|Clothes;Obuća|Shoes;Donji veš i čarape|Underwear & socks;Sportska odeća|Sportswear;Jakne i kaputi|Jackets & coats;Odela i svečana odeća|Suits & formal wear;Torbe i novčanici|Bags & wallets;Nakit|Jewelry;Satovi|Watches;Naočare za sunce|Sunglasses;Kaiševi i dodaci|Belts & accessories;Online kupovina odeće|Online clothes shopping;Krojač / popravka|Tailor / repair;Obućar|Shoe repair;Hemijsko čišćenje|Dry cleaning;Pidžame|Pajamas;Kupaći kostimi|Swimwear;Kape, šalovi i rukavice|Hats, scarves & gloves;Kišobran|Umbrella;Radna obuća|Work shoes;Čizme|Boots;Papuče|Slippers;Haljine|Dresses;Farmerke|Jeans;Košulje|Shirts;Džemperi|Sweaters;Majice|T-shirts;Kožna galanterija|Leather goods;Second hand|Second hand;Outlet i sniženja|Outlet & sales;Iznajmljivanje odeće|Clothing rental;Pranje i peglanje|Laundry & ironing;Perionica|Laundromat'],
+['deca','Deca','Kids','🧸','Vrtić|Kindergarten;Škola|School;Školski pribor|School supplies;Udžbenici|Textbooks;Užina|School snack;Džeparac|Pocket money;Igračke|Toys;Pelene|Diapers;Bebi oprema|Baby gear;Mleko za bebe|Baby formula;Odeća za decu|Kids clothes;Obuća za decu|Kids shoes;Sekcije i treninzi|Activities & training;Privatni časovi|Tutoring;Ekskurzije|School trips;Dečiji rođendani|Kids parties;Dadilja|Babysitter;Igraonica|Play center;Produženi boravak|After-school care;Rođendanski pokloni za decu drugara|Gifts for kids\' friends;Školska torba|School bag;Školska uniforma|School uniform;Fotografisanje u školi|School photos;Roditeljski fond|Class parent fund;Priredbe i kostimi|Shows & costumes;Letovanje / kamp za decu|Summer camp;Zimovanje|Winter camp;Škola u prirodi|Outdoor school;Plivanje za decu|Kids swimming;Fudbal / sport za decu|Kids sports;Balet i ples|Ballet & dance;Muzička škola|Music school;Robotika i programiranje|Robotics & coding;Strani jezik za decu|Kids languages;Logoped za decu|Kids speech therapy;Dečiji lekovi|Kids medicines;Mobilni telefon za dete|Kids phone;Bicikl i trotinet za decu|Kids bike & scooter;Dečiji nameštaj|Kids furniture;Slikovnice i knjige|Picture books;Video igre za decu|Kids video games;Mesečna pretplata (crtaći, igrice)|Kids subscriptions;Sitnice i slatkiši|Treats for kids'],
+['obrazovanje','Obrazovanje','Education','🎓','Školarina|Tuition;Kursevi|Courses;Online kursevi|Online courses;Strani jezici|Languages;Knjige i literatura|Books;Ispiti i prijave|Exams & fees;Seminari i konferencije|Seminars & conferences;Sertifikati|Certifications;Auto škola|Driving school;Studentski troškovi|Student costs;Fotokopiranje i štampa|Printing & copies;Upisnina|Enrollment fee;Doktorske studije|PhD studies;Master studije|Master\'s studies;Nostrifikacija diplome|Diploma recognition;Prevod i overa dokumenata|Translation & certification;Pripremna nastava|Prep classes;Prijemni ispit|Entrance exam;Laptop za školu|Laptop for school;Kalkulator i pribor|Calculator & supplies;Skripte|Lecture notes;Online platforme za učenje|Learning platforms;Kotizacije za takmičenja|Competition fees;Studentska razmena|Student exchange'],
+['zabava','Zabava i izlasci','Entertainment','🎉','Izlasci / klub|Nightlife;Kafana|Tavern;Bioskop|Cinema;Pozorište|Theater;Koncerti|Concerts;Festivali|Festivals;Utakmice|Sports events;Kuglanje / bilijar|Bowling / billiards;Escape room / igre|Escape room / games;Knjige|Books;Hobi|Hobbies;Video igre|Video games;Muzeji i izložbe|Museums & exhibitions;Proslave i žurke|Parties & celebrations;Fotografija|Photography;Muzički instrumenti|Musical instruments;Karaoke|Karaoke;Stand-up komedija|Stand-up comedy;Opera i balet|Opera & ballet;Zabavni park|Amusement park;Zoo vrt|Zoo;Akvapark|Water park;Kviz u kafiću|Pub quiz;Paintball|Paintball;Karting|Karting;Splav|River club;Rezervacija separea|VIP table booking;Bioskop – kokice i piće|Cinema snacks;Iznajmljivanje sale za druženje|Party room rental;Streaming filmova pojedinačno|Movie rental'],
+['sport','Sport i rekreacija','Sport & fitness','🏋️','Teretana|Gym;Fitnes / joga / pilates|Fitness / yoga / pilates;Bazen|Swimming pool;Treninzi|Training;Personalni trener|Personal trainer;Sportska oprema|Sports equipment;Bicikl|Bicycle;Skijanje|Skiing;Ribolov|Fishing;Lov|Hunting;Planinarenje|Hiking;Iznajmljivanje terena|Court rental;Kotizacije i takmičenja|Race & event fees;Borilački sportovi|Martial arts;Ples|Dance;Tenis|Tennis;Padel|Padel;Fudbal sa ekipom|5-a-side football;Košarka|Basketball;Odbojka|Volleyball;Golf|Golf;Jahanje|Horse riding;Penjanje|Climbing;Ronjenje|Diving;Surf i kajt|Surf & kite;Kajak i rafting|Kayak & rafting;Biciklizam oprema|Cycling gear;Trčanje i maratoni|Running & marathons;Suplementi i proteini|Supplements & protein;Sportska masaža|Sports massage;Sportski klub članarina|Sports club fee;Ski pas|Ski pass;Iznajmljivanje ski opreme|Ski rental;Klizanje|Ice skating;Šah|Chess'],
+['navike','Navike','Habits & vices','🚬','Cigarete|Cigarettes;Elektronske cigarete / duvan|Vapes / tobacco;Alkohol|Alcohol;Kladionica|Betting;Loto i srećke|Lottery;Kazino|Casino;Energetska pića|Energy drinks;Grickalice usput|Snacks on the go;Nargila|Hookah;Kafa van kuće|Coffee out;Impulsivna kupovina|Impulse buys;Duvan za motanje|Rolling tobacco;Grejani duvan (IQOS i sl.)|Heated tobacco;Snus i kesice nikotina|Nicotine pouches;Online kladionica|Online betting;Poker|Poker;Slot aparati|Slot machines;Gaming kupovine bez kontrole|Uncontrolled in-game spending;Brza hrana iz navike|Habitual fast food'],
+['ljubimci','Kućni ljubimci','Pets','🐾','Hrana za ljubimce|Pet food;Poslastice|Treats;Veterinar|Vet;Vakcine i čipovanje|Vaccines & chip;Lekovi i antiparazitici|Meds & parasite control;Pesak i higijena|Litter & hygiene;Šišanje i nega|Grooming;Igračke i oprema|Toys & gear;Pansion / čuvanje|Pet boarding;Dresura|Training;Akvarijum i terarijum|Aquarium & terrarium;Osiguranje ljubimca|Pet insurance;Kupovina ljubimca|Buying a pet;Udomljavanje|Adoption fee;Sterilizacija|Spaying / neutering;Operacija ljubimca|Pet surgery;Kućica i krevet|Pet bed & house;Povodac i ogrlica|Leash & collar;Kavez i transporter|Cage & carrier;Hrana za ptice|Bird food;Hrana za ribice|Fish food;Glodari i mali ljubimci|Rodents & small pets;Šetač pasa|Dog walker;Pasoš za ljubimca|Pet passport;Taksa za psa|Dog tax;Hrana za ulične životinje|Stray animal food'],
+['kuca','Kuća i održavanje','Home & repairs','🔧','Nameštaj|Furniture;Kuhinja|Kitchen;Bela tehnika|Appliances;Mali kućni aparati|Small appliances;Popravke|Repairs;Majstori (vodoinstalater, električar)|Tradesmen (plumber, electrician);Alat|Tools;Građevinski materijal|Building materials;Krečenje|Painting;Podovi i pločice|Floors & tiles;Prozori i vrata|Windows & doors;Klima uređaj|Air conditioning;Dekoracija|Decor;Posteljina i tekstil|Bedding & textiles;Posuđe|Kitchenware;Bašta i dvorište|Garden & yard;Cveće i biljke|Plants;Spremačica / čišćenje|Cleaning service;Rasveta i sijalice|Lighting;Alarm i obezbeđenje|Alarm & security;Bojler i kotao|Water heater & boiler;Brave i ključevi|Locks & keys;Sredstva za čišćenje|Cleaning supplies;Dezinsekcija|Pest control;Baterije i sitnice|Batteries & small items;Madraci|Mattresses;Zavese i garnišne|Curtains & rails;Tepisi|Rugs;Ogledala|Mirrors;Ormari i police|Wardrobes & shelves;Kupatilo oprema|Bathroom fittings;Slavine i sanitarije|Taps & sanitary;Bojler|Water heater;Peć i šporet|Stove & oven;Frižider i zamrzivač|Fridge & freezer;Veš mašina i sušilica|Washer & dryer;Mašina za sudove|Dishwasher;Usisivač i robot usisivač|Vacuum & robot vacuum;Pegla|Iron;Ventilator i grejalica|Fan & heater;Ovlaživač i prečišćivač vazduha|Humidifier & air purifier;Kosačica i trimer|Mower & trimmer;Roštilj i oprema za dvorište|BBQ & yard gear;Bazen|Pool;Ograda i kapija|Fence & gate;Hidroizolacija|Waterproofing;Odgušenje odvoda|Drain unclogging;Popravka bele tehnike|Appliance repair;Servis klime|AC service;Čišćenje dimnjaka i peći|Chimney & stove cleaning;Ključar|Locksmith;Kese za smeće|Garbage bags;Sveće i mirisi za dom|Candles & home scents;Novogodišnja jelka i ukrasi|Christmas tree & decor'],
+['tehnika','Elektronika i tehnika','Electronics','💻','Mobilni telefon|Mobile phone;Računar / laptop|Computer / laptop;Tablet|Tablet;Televizor|TV;Slušalice i zvučnici|Headphones & speakers;Konzola|Console;Foto i video oprema|Camera gear;Pametni sat|Smartwatch;Kablovi i punjači|Cables & chargers;Štampač i toner|Printer & ink;Memorije i diskovi|Storage drives;Popravka uređaja|Device repair;Kupovina aplikacija|App purchases;Pametna kuća|Smart home;Baterije i punjive baterije|Batteries;Navigacija|GPS navigation;Pametni TV boks|TV box;Projektor|Projector;Ruter i mreža|Router & networking;Miš i tastatura|Mouse & keyboard;Monitor|Monitor;Web kamera i mikrofon|Webcam & mic;Grafička kartica i delovi|PC parts;E-čitač|E-reader;Elektronska cigareta uređaj|Vape device;Pametne sijalice|Smart bulbs;Sigurnosne kamere|Security cameras;Dron|Drone;Produžena garancija|Extended warranty'],
+['putovanja','Putovanja i odmor','Travel & holidays','✈️','Avionske karte|Flights;Smeštaj / hotel|Accommodation;Turistički aranžman|Package holiday;Apartman|Apartment;Autobuske karte|Bus tickets;Vozne karte|Train tickets;Trajekt|Ferry;Hrana na putu|Food while traveling;Izleti i ture|Tours & excursions;Ulaznice|Admission tickets;Suveniri|Souvenirs;Putno osiguranje|Travel insurance;Viza i pasoš|Visa & passport;Menjačnica|Currency exchange;Gorivo i putarina na putu|Fuel & tolls on trip;Prtljag|Luggage;Ski smeštaj|Ski accommodation;Banja|Spa resort;Kampovanje|Camping;Prenoćište na putu|Overnight stop;Taksi i prevoz na odmoru|Taxi on holiday;Rent-a-car na odmoru|Car rental on holiday;Ležaljke i suncobran|Sunbeds & umbrella;Boravišna taksa|Tourist tax;Roming na putu|Roaming abroad;Duty free|Duty free;Krstarenje|Cruise;Hodočašće|Pilgrimage;Viza i ETIAS|Visa & ETIAS;Zeleni karton|Green card insurance;Čuvanje prtljaga|Luggage storage;Doplata za prtljag|Baggage fee;Biranje sedišta|Seat selection;Brza traka na aerodromu|Fast track'],
+['pokloni','Pokloni i donacije','Gifts & donations','🎁','Rođendanski pokloni|Birthday gifts;Venčanje|Wedding;Krštenje|Christening;Slava|Slava (family feast);Novogodišnji pokloni|New Year gifts;Božić i Uskrs|Christmas & Easter;Dan žena / Dan zaljubljenih|Women\'s / Valentine\'s Day;Cveće|Flowers;Rođenje deteta|New baby;Donacije|Donations;Crkva / verska zajednica|Church / religious community;Humanitarne akcije|Charity;Pomoć porodici|Family support;Sahrana i pomen|Funeral & memorial;Pokloni za kolege|Gifts for colleagues;Pokloni za učiteljicu|Gifts for teacher;Pokloni za kumove|Gifts for godparents;Pokloni za Svetog Nikolu|St. Nicholas gifts;Paketići za Novu godinu|New Year gift bags;Pokloni za Materice i Oce|Materice & Oci gifts;Vaučeri kao poklon|Gift vouchers;Ukrasno pakovanje|Gift wrapping;Čestitke|Greeting cards;Donacija za lečenje|Donation for treatment;SMS donacije|SMS donations;Udruženja i fondacije|Associations & foundations;Prilog u crkvi|Church offering;Sadaka i zekat|Sadaqah & zakat'],
+['osiguranje','Osiguranje','Insurance','🛡️','Životno osiguranje|Life insurance;Privatno zdravstveno|Private health insurance;Osiguranje stana / kuće|Home insurance;Osiguranje od nezgode|Accident insurance;Putno osiguranje|Travel insurance;Dobrovoljni penzijski fond|Voluntary pension fund;Osiguranje telefona / uređaja|Device insurance;Osiguranje od odgovornosti|Liability insurance;Osiguranje za decu|Child insurance;Osiguranje useva|Crop insurance;Osiguranje kredita|Credit insurance;Ski osiguranje|Ski insurance;Osiguranje od kritičnih bolesti|Critical illness insurance'],
+['porezi','Porezi i takse','Taxes & fees','🏛️','Porez na imovinu|Property tax;Porez na dohodak|Income tax;RTS taksa|TV licence;Administrativne takse|Administrative fees;Lična karta / pasoš|ID card / passport;Notar|Notary;Advokat|Lawyer;Sudski troškovi|Court costs;Kazne|Fines;Doprinosi|Social contributions;Porez na nasleđe / poklon|Inheritance / gift tax;Saobraćajna dozvola|Vehicle registration doc;Vozačka dozvola|Driving licence;Izvod iz matične knjige|Birth / marriage certificate;Overa potpisa|Signature certification;Katastar i uknjižba|Land registry;Građevinska dozvola i takse|Building permit fees;Porez na prenos apsolutnih prava|Property transfer tax;Taksa za isticanje firme|Business sign tax;Porez na kapitalni dobitak|Capital gains tax;Uplata za sud|Court fee;Izvršitelj|Bailiff;Posrednik / medijator|Mediator'],
+['banka','Bankarski troškovi','Bank fees','💳','Održavanje računa|Account fee;Provizije|Commissions;Podizanje gotovine|ATM fee;Članarina kartice|Card fee;Kamata na minus|Overdraft interest;Kursna razlika|Exchange difference;Slanje novca (Western Union, i sl.)|Money transfer;Plaćanje računa na pošti|Post office bill payment;Mesečni paket računa|Monthly account package;Izdavanje kartice|Card issuance;Zamena kartice|Card replacement;SMS obaveštenja banke|Bank SMS alerts;Konverzija valute na kartici|Card currency conversion;Plaćanje u inostranstvu|Foreign card payment;Sef u banci|Safe deposit box;Provizija menjačnice|Exchange office fee;Online plaćanje provizija|Online payment fee;PayPal i Revolut naknade|PayPal & Revolut fees'],
+['posao','Posao i firma','Work & business','💼','Kancelarijski materijal|Office supplies;Knjigovođa|Accountant;Paušalni porez|Flat-rate tax;Oprema za posao|Work equipment;Službeni put|Business trip;Reklama i marketing|Advertising & marketing;Sajt i domen|Website & domain;Poslovni ručak|Business lunch;Coworking / kancelarija|Coworking / office;Radna odeća|Workwear;Licence i softver|Licenses & software;Telefon za posao|Work phone;Internet za posao|Work internet;Gorivo za posao|Work fuel;Kurirske usluge za posao|Business courier;Štampanje i vizit karte|Printing & business cards;Pečat|Company stamp;Bankarski račun firme|Business bank account;Registracija firme (APR)|Company registration;Fiskalna kasa|Fiscal cash register;E-fakture i softver|E-invoicing software;Obuke zaposlenih|Staff training;Plate radnicima|Staff wages;Honorari saradnicima|Contractor fees;Zakup lokala|Shop rental;Roba za prodaju|Stock for resale;Ambalaža|Packaging;Reklama na mrežama|Social media ads;Google oglasi|Google ads;Sajmovi|Trade fairs;Advokat za firmu|Business lawyer'],
+['stednja','Štednja i ulaganja','Savings & investing','🐷','Štednja|Savings;Oročena štednja|Term deposit;Fond za hitne slučajeve|Emergency fund;Investicioni fond|Investment fund;Akcije|Stocks;Kripto|Crypto;Zlato|Gold;Štednja za decu|Savings for kids;Štednja za odmor|Holiday savings;Štednja za auto / stan|Savings for car / home;Penzija – dobrovoljni fond|Voluntary pension fund;Štednja za svadbu|Wedding savings;Štednja za školovanje|Education savings;Štednja za slavu i praznike|Holiday & Slava savings;Kasica prasica|Piggy bank;Dečija štedna knjižica|Kids savings book;Obveznice|Bonds;ETF fondovi|ETF funds;Nekretnina kao ulaganje|Property investment;Pozajmica uz kamatu drugima|Peer lending'],
+['online','Online kupovina','Online shopping','🛍️','Temu|Temu;AliExpress|AliExpress;Shein|Shein;Amazon|Amazon;eBay|eBay;Domaći web šopovi|Local web shops;KupujemProdajem|KupujemProdajem;Instagram prodavnice|Instagram shops;Poštarina i kurir|Shipping & courier;Carina i PDV za uvoz|Customs & import VAT;Troškovi vraćanja robe|Return costs;Vaučeri i gift kartice|Vouchers & gift cards;Wolt market i Glovo|Wolt / Glovo market;Kupovina na Facebook marketplace|Facebook marketplace;Polovna roba online|Second-hand online;Preprodaja – kupovina|Resale purchases;Lutrija i online nagradne|Online raffles'],
+['beba','Trudnoća i beba','Pregnancy & baby','🍼','Trudnički pregledi|Prenatal checkups;Vitamini za trudnice|Prenatal vitamins;Trudnička garderoba|Maternity clothes;Kolica|Stroller;Autosedište|Car seat;Krevetac i dušek|Crib & mattress;Pelene|Diapers;Vlažne maramice|Wet wipes;Adaptirano mleko|Formula;Flašice i cucle|Bottles & pacifiers;Izdajalica|Breast pump;Bebi kozmetika|Baby care products;Bebi odeća|Baby clothes;Kadica i kupanje|Bath gear;Bebi monitor|Baby monitor;Nosiljka|Baby carrier;Porodilište|Maternity ward;Babine – pokloni|Baby visit gifts'],
+['ljubav','Ljubav i partner','Love & partner','💕','Izlazak u dvoje|Date night;Večera za dvoje|Dinner for two;Pokloni partneru|Gifts for partner;Cveće|Flowers;Godišnjica|Anniversary;Dan zaljubljenih|Valentine\'s Day;Vikend putovanje|Weekend getaway;Nakit|Jewelry;Iznenađenja|Surprises;Veridba i prsten|Engagement & ring'],
+['proslave','Slava i proslave','Slava & celebrations','🥂','Slava – hrana i piće|Slava – food & drinks;Slavski kolač i žito|Slava bread & wheat;Sveće i tamjan|Candles & incense;Rođendanska proslava|Birthday party;Torta|Cake;Svadba|Wedding;Venčanica i odelo|Wedding dress & suit;Matura|Prom;Punoletstvo|18th birthday;Ispraćaj u vojsku|Army send-off;Krštenje|Christening;Doček Nove godine|New Year\'s Eve;Dekoracija i baloni|Decor & balloons;Fotograf i snimatelj|Photographer & video;Muzika i bend|Music & band;Iznajmljivanje sale|Venue rental;Ketering za proslavu|Party catering'],
+['baksis','Bakšiš i napojnice','Tips','🪙','Konobar|Waiter;Muzičari u kafani|Tavern musicians;Dostavljač|Delivery driver;Taksista|Taxi driver;Frizer i kozmetičarka|Hairdresser & beautician;Majstor|Tradesman;Hotel i sobarica|Hotel staff;Benzinska pumpa|Gas station attendant;Vodič|Tour guide'],
+['zimnica','Zimnica i domaća radinost','Preserves & homemade','🫙','Paprika za ajvar|Peppers for ajvar;Paradajz za sok|Tomatoes for juice;Kupus za kiseljenje|Cabbage for pickling;Krastavci i turšija|Pickles;Voće za džem i slatko|Fruit for jam;Tegle i poklopci|Jars & lids;Šećer, so i sirće|Sugar, salt & vinegar;Rakija – voće i pečenje|Rakija – fruit & distilling;Domaće vino|Homemade wine;Svinjokolj i suvo meso|Pig slaughter & cured meat;Kobasice i čvarci|Sausages & cracklings;Nabavka za zamrzivač|Freezer stock-up;Oprema (mašina za meso, kazan)|Equipment'],
+['selo','Selo i poljoprivreda','Farm & village','🚜','Seme i rasad|Seeds & seedlings;Đubrivo|Fertilizer;Zaštita bilja i prskanje|Plant protection;Gorivo za traktor|Tractor fuel;Mehanizacija i popravke|Machinery & repairs;Hrana za stoku|Livestock feed;Stoka|Livestock;Veterinar za stoku|Livestock vet;Živina|Poultry;Pčelarstvo|Beekeeping;Navodnjavanje|Irrigation;Zakup zemlje|Land lease;Oranje i usluge|Plowing & services;Plastenik|Greenhouse;Voćnjak i vinograd|Orchard & vineyard'],
+['stariji','Briga o starijima','Elderly care','👵','Pomoć roditeljima|Support for parents;Lekovi za roditelje|Medicines for parents;Negovateljica|Caregiver;Dom za stare|Nursing home;Medicinska pomagala|Medical aids;Pelene za odrasle|Adult diapers;Kupovina za roditelje|Shopping for parents;Prevoz do lekara|Transport to doctor;Kućna nega|Home care'],
+['hobi','Hobi i kolekcionarstvo','Hobbies & collecting','🎨','Slikanje i crtanje|Painting & drawing;Ručni rad i pletenje|Crafts & knitting;Šivenje|Sewing;Modelarstvo|Model building;Kolekcionarstvo|Collecting;Lego|Lego;Društvene igre|Board games;Slagalice|Puzzles;Muzički instrumenti|Musical instruments;Fotografija|Photography;Baštovanstvo|Gardening;Akvaristika|Aquaristics;Ribolovačka oprema|Fishing gear;Dronovi i RC modeli|Drones & RC;3D štampa|3D printing;Astronomija|Astronomy'],
+['digital','Igrice i digitalno','Games & digital','🕹️','Kupovina igrica|Game purchases;Kupovine u igrici|In-game purchases;Skinovi i dodaci|Skins & add-ons;Tokeni i dijamanti|Tokens & gems;Gift kartice (Steam, PSN, Xbox)|Gift cards (Steam, PSN, Xbox);Mobilne aplikacije|Mobile apps;Donacije strimerima|Streamer donations;E-knjige|E-books;Stikeri i teme|Stickers & themes;Gaming oprema|Gaming gear'],
+['gradnja','Gradnja i renoviranje','Building & renovation','🏗️','Projekat i arhitekta|Project & architect;Dozvole i priključci|Permits & connections;Plac|Building plot;Iskop i temelji|Excavation & foundations;Cement, pesak, šljunak|Cement, sand, gravel;Cigla i blokovi|Bricks & blocks;Armatura i gvožđe|Rebar & steel;Beton|Concrete;Krov i crep|Roof & tiles;Oluci|Gutters;Fasada i izolacija|Facade & insulation;Stolarija (PVC, alu)|Windows & doors (PVC, alu);Elektroinstalacije|Electrical installation;Vodovod i kanalizacija|Plumbing;Centralno grejanje|Central heating;Toplotna pumpa|Heat pump;Solarni paneli|Solar panels;Gips i pregradni zidovi|Drywall;Glet i krečenje|Plastering & painting;Keramika i pločice|Ceramic tiles;Parket i laminat|Parquet & laminate;Stepenice i ograde|Stairs & railings;Radna snaga|Labor;Kontejner za šut|Debris container;Iznajmljivanje mašina|Machine rental;Skela|Scaffolding;Nadzorni organ|Site supervisor;Legalizacija|Legalization'],
+['vikend','Vikendica i plac','Weekend house & land','🏡','Održavanje vikendice|Weekend house upkeep;Struja i voda vikendica|Utilities at weekend house;Košenje i čišćenje placa|Mowing & clearing;Ograđivanje|Fencing;Bunar i pumpa|Well & pump;Septička jama|Septic tank;Drva za ogrev|Firewood;Alat za dvorište|Yard tools;Porez na vikendicu|Weekend house tax;Čuvar|Caretaker'],
+['moto','Motor, bicikl i trotinet','Motorbike, bike & scooter','🛵','Registracija motora|Motorbike registration;Servis motora|Motorbike service;Gorivo za motor|Motorbike fuel;Kaciga i oprema|Helmet & gear;Gume za motor|Motorbike tires;Osiguranje motora|Motorbike insurance;Električni trotinet|E-scooter;Električni bicikl|E-bike;Servis bicikla|Bike service;Delovi za bicikl|Bike parts;Katanac i zaštita|Lock & security;Punjenje baterije|Battery charging'],
+['nautika','Čamac i nautika','Boat & nautical','⛵','Gorivo za čamac|Boat fuel;Vez i marina|Mooring & marina;Registracija čamca|Boat registration;Servis motora čamca|Outboard service;Oprema za čamac|Boat equipment;Osiguranje čamca|Boat insurance;Skiper ispit|Skipper licence;Iznajmljivanje čamca|Boat rental'],
+['groblje','Sahrana i groblje','Funeral & cemetery','🕯️','Pogrebne usluge|Funeral services;Grobno mesto|Burial plot;Grobnica|Tomb;Spomenik|Gravestone;Održavanje groba|Grave maintenance;Cveće i venci|Flowers & wreaths;Sveće za groblje|Cemetery candles;Parte i čitulje|Obituaries;Daća i pomen|Memorial meal;Četrdesetnica i godišnji pomen|40-day & yearly memorial;Zadušnice|All Souls\' Day;Prevoz pokojnika|Transport of deceased;Kremacija|Cremation'],
+['vera','Vera i duhovnost','Faith & spirituality','⛪','Prilog crkvi|Church donation;Sveće u crkvi|Church candles;Osvećenje vodice|House blessing;Venčanje u crkvi|Church wedding;Krštenje u crkvi|Church christening;Ikone|Icons;Brojanice i krstići|Prayer beads & crosses;Poseta manastiru|Monastery visit;Hodočašće|Pilgrimage;Verska literatura|Religious books;Džamija i vakuf|Mosque donation;Bajram troškovi|Eid costs;Ramazan|Ramadan;Joga i meditacija|Yoga & meditation'],
+['razvoj','Lični razvoj','Personal growth','🌱','Koučing|Coaching;Radionice|Workshops;Knjige samopomoći|Self-help books;Online kursevi veština|Skills courses;Mentorstvo|Mentoring;Seminari motivacije|Motivation seminars;Aplikacije za navike|Habit apps;Planer i rokovnik|Planner & notebook;Konferencije|Conferences;Networking događaji|Networking events'],
+['student','Studentski život','Student life','🎒','Studentski dom|Student dorm;Kirija za studenta|Student rent;Menza – bonovi|Canteen vouchers;Skripte i knjige|Notes & books;Školarina rata|Tuition installment;Prijava ispita|Exam registration;Overa semestra|Semester enrollment;Studentski izlasci|Student nights out;Prevoz kući vikendom|Weekend trips home;Paket od kuće|Package from home;Laptop i oprema|Laptop & gear;Žurke i proslave|Parties'],
+['trafika','Trafika i sitni troškovi','Kiosk & small expenses','🧃','Novine i časopisi|Newspapers & magazines;Žvake i bombone|Gum & candy;Kafa iz automata|Vending coffee;Voda i sok usput|Drinks on the go;Dopuna na trafici|Kiosk top-up;Karta za prevoz na trafici|Transit ticket at kiosk;Upaljač|Lighter;Maramice|Tissues;Baterije|Batteries;Kesa u prodavnici|Shopping bag;Parking SMS|Parking by SMS;Loto tiket|Lottery ticket'],
+['hitno','Hitni i neočekivani troškovi','Emergencies','🚨','Kvar auta na putu|Car breakdown;Hitna popravka u stanu|Emergency home repair;Poplava i curenje|Flood & leak;Hitna stomatološka intervencija|Dental emergency;Hitni let / putovanje|Emergency travel;Gubitak dokumenata|Lost documents;Krađa|Theft;Kazna|Fine;Pomoć porodici u nevolji|Family emergency;Veterinar hitno|Vet emergency'],
+['ostalo','Ostalo','Other','📦','Podignuta gotovina|Cash withdrawal;Pozajmio nekome|Lent money;Vratio dug|Debt repaid;Pošta i kurirske usluge|Post & courier;Kopiranje ključeva|Key copying;Kazne za kašnjenje|Late fees;Izgubljeno ili ukradeno|Lost or stolen;Neplanirano|Unplanned;Razno|Miscellaneous;Fotokopiranje i štampa|Printing & copies;Javni toalet|Public toilet;Garderoba i ostava|Cloakroom;Prosjacima i pomoć na ulici|Street donations;Pozajmica koju neću dobiti nazad|Money I will not get back;Nepoznat trošak|Unknown expense;Greška i povraćaj na čekanju|Pending refund']];
+const CI=[
+['plata','Plata','Salary','💼','Plata|Salary;Akontacija|Advance;Topli obrok|Meal allowance;Regres|Holiday allowance;Prekovremeni rad|Overtime;Bonus / 13. plata|Bonus;Naknada za prevoz|Travel allowance;Dnevnice|Per diem;Noćni rad|Night shift;Rad vikendom i praznikom|Weekend & holiday pay;Jubilarna nagrada|Long-service award;Otpremnina|Severance pay;Bolovanje|Sick pay;Porodiljsko od firme|Company maternity pay'],
+['honorar','Honorar i dodatni posao','Freelance & side job','💰','Honorar|Fee;Frilens|Freelance;Dodatni posao|Side job;Ugovor o delu|Service contract;Napojnice|Tips;Online zarada|Online earnings;Prodaja sopstvenih proizvoda|Selling own products;Časovi i podučavanje|Tutoring income;Prevodi|Translation work;Fotografisanje|Photography gigs;Dizajn i programiranje|Design & coding;YouTube i TikTok zarada|YouTube & TikTok earnings;Prodaja na Etsy i sl.|Etsy sales;Dostava (Wolt, Glovo)|Delivery driver income;Vožnja (Uber, CarGo)|Ride-hailing income;Čuvanje dece i ljubimaca|Babysitting & pet sitting;Čišćenje i održavanje|Cleaning jobs;Majstorski poslovi|Handyman jobs'],
+['penzija','Penzija','Pension','👴','Penzija|Pension;Porodična penzija|Survivor pension;Invalidnina|Disability pension;Inostrana penzija|Foreign pension'],
+['socijalno','Dodaci i pomoć','Benefits','🤝','Dečiji dodatak|Child benefit;Roditeljski dodatak|Parental allowance;Porodiljsko|Maternity pay;Naknada za nezaposlene|Unemployment benefit;Socijalna pomoć|Social aid;Alimentacija|Alimony / child support;Stipendija|Scholarship;Studentski kredit|Student loan;Pomoć države|State aid'],
+['izdavanje','Izdavanje','Rental income','🏘️','Izdavanje stana|Apartment rent;Izdavanje na dan (apartman)|Short-term rental;Izdavanje garaže|Garage rent;Izdavanje lokala|Commercial rent;Izdavanje zemlje|Land lease;Izdavanje sobe|Room rent;Izdavanje vikendice|Weekend house rent;Izdavanje opreme|Equipment rental;Izdavanje parking mesta|Parking space rent'],
+['prodaja','Prodaja','Sales','🏷️','Prodaja polovnih stvari|Selling used items;Online oglasi|Online marketplace;Prodaja auta|Car sale;Prodaja nekretnine|Property sale;Prodaja poljoprivrednih proizvoda|Selling farm products;Prodaja garderobe|Selling clothes;Prodaja telefona i tehnike|Selling electronics;Prodaja nameštaja|Selling furniture;Prodaja zlata|Selling gold;Prodaja na buvljaku|Flea market sales;Prodaja kolekcionarskih predmeta|Selling collectibles'],
+['ulaganja','Kamate i ulaganja','Interest & investments','📈','Kamata na štednju|Savings interest;Dividende|Dividends;Prodaja akcija|Stock sale;Kripto zarada|Crypto gains;Povraćaj iz fonda|Fund payout'],
+['poklon','Poklon','Gift','🎁','Novac od porodice|Money from family;Za rođendan|Birthday money;Za praznike|Holiday money;Za venčanje / krštenje|Wedding / christening money'],
+['povracaj','Povraćaj','Refund','↩️','Povraćaj novca za kupovinu|Purchase refund;Povraćaj poreza|Tax refund;Keš bek|Cashback;Vraćen dug meni|Debt repaid to me;Naknada od osiguranja|Insurance payout;Refundacija troškova|Expense reimbursement;Povraćaj PDV-a (tax free)|Tax-free VAT refund;Povraćaj od avio kompanije|Airline refund;Povraćaj kaucije|Deposit returned;Povraćaj participacije|Co-payment refund'],
+['dijaspora','Novac iz inostranstva','Money from abroad','🌍','Od porodice iz inostranstva|From family abroad;Transfer novca (Western Union i sl.)|Money transfer;Plata iz inostranstva|Foreign salary;Sezonski rad u inostranstvu|Seasonal work abroad'],
+['nagrade','Nagrade i bonusi','Rewards & bonuses','🏆','Nagradna igra|Giveaway;Bodovi lojalnosti|Loyalty points;Bonus od banke|Bank bonus;Nagrada na takmičenju|Competition prize;Preporuka prijatelja|Referral bonus'],
+['baksis_in','Primljen bakšiš','Tips received','🪙','Napojnice na poslu|Tips at work;Svirka i nastupi|Gigs & performances;Bakšiš od gostiju|Tips from guests'],
+['poljo_in','Poljoprivreda','Farming income','🌾','Prodaja malina|Raspberry sales;Prodaja voća|Fruit sales;Prodaja povrća|Vegetable sales;Prodaja mleka|Milk sales;Prodaja stoke|Livestock sales;Prodaja meda|Honey sales;Prodaja žitarica|Grain sales;Prodaja rakije i vina|Rakija & wine sales;Prodaja jaja i živine|Eggs & poultry sales;Subvencije i podsticaji|Subsidies;Zakupnina zemlje|Land lease income'],
+['firma_in','Firma i preduzetništvo','Business income','🏢','Naplaćene fakture|Paid invoices;Prodaja usluga|Service sales;Prodaja robe|Goods sales;Isplata dobiti|Profit withdrawal;Lična zarada preduzetnika|Entrepreneur salary;Avans od klijenta|Client advance;Provizija|Commission'],
+['ostalo_in','Ostali prihodi','Other income','📥','Dobitak|Winnings;Nasledstvo|Inheritance;Pronađen novac|Found money;Razno|Miscellaneous;Prodaja otpada i sekundarnih sirovina|Scrap & recycling;Kešbek aplikacije|Cashback apps;Odšteta|Compensation;Pozajmica dobijena|Loan received']];
+/* POSLOVNE kategorije (PRO) */
+const COB=[
+['b_roba','Nabavka robe i materijala','Goods & materials','📦','Roba za preprodaju|Goods for resale;Sirovine|Raw materials;Repromaterijal|Production supplies;Ambalaža|Packaging;Uvoz robe|Imported goods;Carina i špedicija|Customs & forwarding;Transport robe|Freight;Kalo, rastur i kvar|Shrinkage & spoilage;Uzorci|Samples;Vraćena roba|Returned goods;Komisiona roba|Consignment goods;Popust i rabat dobavljača|Supplier discounts;Avans dobavljaču|Supplier advance;Uvozni PDV|Import VAT;Akcize|Excise duties;Kontrola kvaliteta robe|Goods inspection;Skladištenje robe|Goods storage;Paletiranje i viljuškar|Palletizing & forklift;Etiketiranje i deklaracije|Labeling;Bar kodovi (GS1)|Barcodes (GS1)'],
+['b_plate','Plate i zaposleni','Payroll & staff','👷','Neto plate|Net salaries;Porezi i doprinosi na plate|Payroll taxes & contributions;Topli obrok|Meal allowance;Regres|Holiday allowance;Prevoz zaposlenih|Staff commuting;Bonusi i nagrade|Bonuses;Ugovori o delu|Service contracts;Studentska zadruga|Student cooperative;Agencijski radnici|Agency workers;Sistematski pregledi|Staff medicals;Radna odeća i HTZ oprema|Workwear & safety gear;Obuke zaposlenih|Staff training;Team building|Team building;Otpremnine|Severance;Dnevnice na terenu|Field allowances;Smeštaj radnika|Worker accommodation;Prekovremeni rad|Overtime pay;Noćni rad|Night shift pay;Jubilarne nagrade|Long-service awards;Porodiljsko – refundacija|Maternity refund;Bolovanje do 30 dana|Sick leave up to 30 days;Probni rad|Probation pay;Pripravnici|Trainees;Praksa studenata|Student internships;Zapošljavanje i oglasi za posao|Recruitment & job ads;Agencija za zapošljavanje|Recruitment agency;Smeštaj za strane radnike|Foreign worker housing;Radne dozvole za strance|Foreign work permits;Lekarski pregledi za posao|Pre-employment medicals;Poklon paketići za decu zaposlenih|Gifts for staff kids;Kolektivno osiguranje|Group insurance'],
+['b_porezi','Porezi i takse','Taxes & fees','🏛️','PDV za uplatu|VAT payable;Paušalni porez i doprinosi|Flat-rate tax & contributions;Porez na dobit|Corporate income tax;Akontacija poreza|Tax advance;Doprinosi vlasnika|Owner contributions;Porez na imovinu firme|Business property tax;Firmarina (lokalna taksa)|Local business sign tax;Takse APR|Business registry fees;Takse za dozvole|Permit fees;Ekološka taksa|Environmental fee;Porez po odbitku|Withholding tax;Kamata na poreski dug|Tax debt interest;Carinske dažbine|Customs duties;Porez na dohodak građana|Personal income tax;Porez na kapitalni dobitak|Capital gains tax;Porez na prenos apsolutnih prava|Property transfer tax;Takse za zauzeće javne površine|Public space fee;Naknada za odvodnjavanje|Drainage fee;Naknada za zaštitu životne sredine|Environmental protection fee;Takse za izdavanje uverenja|Certificate fees;Taksa za registraciju žiga|Trademark fee;Kazne Poreske uprave|Tax authority fines;Reprogram poreskog duga|Tax debt rescheduling'],
+['b_prostor','Poslovni prostor','Business premises','🏢','Zakup lokala|Shop rent;Zakup kancelarije|Office rent;Zakup magacina|Warehouse rent;Coworking|Coworking;Struja|Electricity;Voda|Water;Grejanje|Heating;Smeće i komunalije|Garbage & utilities;Održavanje prostora|Premises maintenance;Čišćenje prostora|Cleaning;Obezbeđenje|Security;Alarm i video nadzor|Alarm & CCTV;Klima i ventilacija|HVAC;Uređenje i adaptacija|Fit-out & renovation;Natpis i reklama na objektu|Signage;Kupovina poslovnog prostora|Buying premises;Rata za poslovni prostor|Premises loan installment;Investiciono održavanje|Capital maintenance;Protivpožarna zaštita|Fire protection;Dezinsekcija i deratizacija|Pest control;Odvoz posebnog otpada|Special waste removal;Parking za zaposlene|Staff parking;Recepcija i portir|Reception & porter;Cveće i dekoracija|Plants & decor;Izlog i vitrine|Shop window & displays;Interfon i brave|Intercom & locks'],
+['b_knjig','Knjigovodstvo i pravne usluge','Accounting & legal','📒','Knjigovođa|Accountant;Revizija|Audit;Advokat|Lawyer;Notar|Notary;Konsultanti|Consultants;Poreski savetnik|Tax advisor;Sudski tumač i prevodi|Court interpreter & translation;Veštačenje|Expert witness;Naplata potraživanja|Debt collection;Izvršitelj|Bailiff;Završni račun|Annual financial statements;Obračun plata|Payroll processing;Poreska prijava|Tax return;Pravni ugovori|Legal contracts;Osnivanje firme|Company formation;Promene u APR-u|Registry changes;Likvidacija firme|Company liquidation;GDPR i zaštita podataka|GDPR compliance;Procena vrednosti|Valuation;Arbitraža i medijacija|Arbitration & mediation'],
+['b_marketing','Marketing i prodaja','Marketing & sales','📣','Facebook i Instagram oglasi|Facebook & Instagram ads;Google oglasi|Google ads;TikTok oglasi|TikTok ads;Influenseri|Influencers;Sajt i održavanje|Website & maintenance;Domen i hosting|Domain & hosting;SEO|SEO;Grafički dizajn|Graphic design;Foto i video produkcija|Photo & video production;Štampa (flajeri, vizitkarte)|Print (flyers, cards);Bilbordi|Billboards;Radio i TV reklama|Radio & TV ads;Sajmovi|Trade fairs;Promo materijal|Promo materials;Nagradne igre|Giveaways;Provizije prodavcima|Sales commissions;Brendiranje vozila|Vehicle branding;Oglasi na portalima|Online listings;YouTube oglasi|YouTube ads;LinkedIn oglasi|LinkedIn ads;Email marketing|Email marketing;SMS kampanje|SMS campaigns;Viber kampanje|Viber campaigns;Copywriting i tekstovi|Copywriting;Video montaža|Video editing;Logo i vizuelni identitet|Logo & brand identity;Dizajn ambalaže|Packaging design;Merch i majice|Merch & t-shirts;Kalendari i rokovnici|Calendars & planners;Lifleti i katalozi|Leaflets & catalogs;Svetleće reklame|Illuminated signs;Istraživanje tržišta|Market research;PR agencija|PR agency;Sponzorstva|Sponsorships;Ambasadori brenda|Brand ambassadors;Popusti i kuponi|Discounts & coupons;Program lojalnosti|Loyalty program;Google My Business i recenzije|Google Business & reviews'],
+['b_vozila','Vozni park','Company vehicles','🚚','Gorivo|Fuel;Lizing vozila|Vehicle leasing;Registracija|Registration;Servis|Service;Gume|Tires;Osiguranje vozila|Vehicle insurance;Kasko|Comprehensive insurance;Putarina|Tolls;Parking|Parking;Kazne|Fines;GPS praćenje vozila|GPS tracking;Pranje|Car wash;Rent-a-car|Car rental;Tahograf i licence za prevoz|Tachograph & transport licences;Vinjete|Vignettes;Kupovina vozila|Vehicle purchase;Rata za vozilo|Vehicle loan installment;Viljuškar|Forklift;Kamion i šleper|Truck & trailer;Delovi i akumulatori|Parts & batteries;Limarija|Bodywork;Tehnički pregled|Technical inspection;Klima servis|AC service;AdBlue|AdBlue;Lanci i zimska oprema|Snow chains & winter gear;Prepis vozila|Vehicle transfer;Kazne za vozila|Vehicle fines;Šlep služba|Towing;Garaža za vozila|Vehicle garage;Kartice za gorivo|Fuel cards'],
+['b_oprema','Oprema i osnovna sredstva','Equipment & assets','🛠️','Računari i laptopovi|Computers & laptops;Telefoni i tableti|Phones & tablets;Mašine|Machinery;Alati|Tools;Nameštaj|Furniture;Fiskalna kasa i POS|Fiscal register & POS;Server i mreža|Server & network;Štampači|Printers;Popravke opreme|Equipment repairs;Iznajmljivanje opreme|Equipment rental;Rezervni delovi|Spare parts;Amortizacija|Depreciation;Kancelarijske stolice i stolovi|Office chairs & desks;Klima uređaji|Air conditioners;Kompresor i agregat|Compressor & generator;Vaga|Scales;Rashladne vitrine|Refrigerated displays;Kuhinjska oprema|Kitchen equipment;Medicinska oprema|Medical equipment;Kamera i foto oprema|Camera gear;Projektor i ekran|Projector & screen;Police i regali|Shelving & racks;Kontejneri|Containers;Kalibracija i baždarenje|Calibration;Održavanje i servis opreme|Equipment maintenance;Produžena garancija|Extended warranty'],
+['b_softver','Softver i IT','Software & IT','💻','Knjigovodstveni softver|Accounting software;ERP i CRM|ERP & CRM;E-fakture|E-invoicing;Microsoft 365 / Google Workspace|Microsoft 365 / Google Workspace;Licence|Licenses;Cloud i serveri|Cloud & servers;IT podrška|IT support;Antivirus i bezbednost|Antivirus & security;Telefonija i internet|Phone & internet;Mobilni paketi zaposlenih|Staff mobile plans;AI alati|AI tools;Dizajn alati|Design tools;Online prodavnica platforma|E-shop platform;Fiskalizacija (ESIR)|Fiscalization (ESIR);Online plaćanje platforma|Payment gateway;Video konferencije (Zoom, Teams)|Video conferencing;Upravljanje projektima|Project management;HR softver|HR software;Softver za magacin|Inventory software;Softver za rezervacije|Booking software;CAD i projektovanje|CAD software;Grafički programi (Adobe)|Adobe & graphics;Rezervne kopije (backup)|Backups;SSL sertifikati|SSL certificates;Digitalni potpis i sertifikat|Digital signature;Programiranje po meri|Custom development;Mobilna aplikacija firme|Company mobile app;Održavanje sajta|Website maintenance'],
+['b_banka','Banka i finansije','Bank & finance','🏦','Vođenje računa|Account fee;Provizije platnog prometa|Payment fees;Rata kredita|Loan installment;Kamata na kredit|Loan interest;Kamata na lizing|Leasing interest;Bankarske garancije|Bank guarantees;Kursne razlike|Exchange differences;Provizija POS terminala|POS terminal fees;Provizija online plaćanja|Online payment fees;Faktoring|Factoring;Menice i obezbeđenja|Promissory notes;Overdraft – dozvoljeni minus|Overdraft;Kreditna kartica firme|Company credit card;Prevremena otplata kredita|Early loan repayment;Obrada kredita|Loan processing fee;Akreditiv|Letter of credit;Devizni promet provizije|FX transfer fees;SWIFT naknade|SWIFT fees;Elektronsko bankarstvo|E-banking fee;Gotovinski depozit|Cash deposit fee;Prevoz novca|Cash transport;Menjačnica|Currency exchange'],
+['b_put','Službena putovanja','Business travel','✈️','Dnevnice|Per diem;Smeštaj|Accommodation;Avio karte|Flights;Autobus i voz|Bus & train;Gorivo na putu|Fuel on trip;Taksi|Taxi;Viza|Visa;Putno osiguranje|Travel insurance;Sajmovi u inostranstvu|Trade fairs abroad;Rent-a-car na putu|Car rental on trip;Parking na putu|Parking on trip;Putarina na putu|Tolls on trip;Hrana na službenom putu|Meals on trip;Poslovni sastanci u inostranstvu|Meetings abroad;Seminari i obuke na putu|Training trips;Prtljag i doplate|Baggage fees;Roming na službenom putu|Roaming on trip'],
+['b_repr','Reprezentacija','Hospitality & gifts','🍽️','Poslovni ručak|Business lunch;Pokloni klijentima|Client gifts;Novogodišnji pokloni|New Year gifts;Kafa i piće za kancelariju|Office coffee & drinks;Proslave firme|Company parties;Doček poslovnih partnera|Hosting partners;Slava firme|Company Slava;Ketering za sastanke|Meeting catering;Novogodišnja proslava|New Year party;Rođendani zaposlenih|Staff birthdays;Vino i piće za poklon|Wine & drinks as gifts;Poklon korpe|Gift baskets;Promo pokloni sa logom|Branded gifts;Cveće za partnere|Flowers for partners'],
+['b_kanc','Kancelarijski materijal','Office supplies','🖇️','Papir|Paper;Toneri i kertridži|Toner & ink;Pribor|Stationery;Registratori i arhiva|Binders & archive;Pošta i kuriri|Post & courier;Pečati|Stamps;Higijena za kancelariju|Office hygiene;Voda i namirnice za kancelariju|Office water & groceries;Koverte|Envelopes;Fascikle|Folders;Nalepnice|Labels;Hemijske i markeri|Pens & markers;Baterije|Batteries;Kesa i ambalaža za slanje|Shipping supplies;Sitni inventar|Small inventory;Kuhinja za zaposlene|Staff kitchen;Sredstva za čišćenje|Cleaning supplies;Prva pomoć|First aid kit'],
+['b_proizv','Proizvodnja','Production','🏭','Energija za proizvodnju|Production energy;Održavanje mašina|Machine maintenance;Potrošni materijal|Consumables;Kontrola kvaliteta|Quality control;Laboratorijske analize|Lab analysis;Odvoz otpada i reciklaža|Waste & recycling;Usluge dorade|Finishing services;Alati i noževi|Tooling & blades;Gas i tehnički gasovi|Industrial gases;Ulja i maziva|Oils & lubricants;Rezervni delovi za mašine|Machine spare parts;Boje i lakovi|Paints & varnishes;Lepkovi i hemija|Adhesives & chemicals;Okovi i šrafovska roba|Fittings & fasteners;Ambalaža za proizvode|Product packaging;Palete|Pallets;Zaštitna oprema u proizvodnji|Production safety gear;Merni instrumenti|Measuring tools;Dorada i farbanje|Finishing & painting;CNC usluge|CNC services;Prototipovi|Prototypes;Škart i otpad|Scrap & rejects'],
+['b_usluge','Spoljne usluge i podizvođači','Outsourcing & subcontractors','🤝','Podizvođači|Subcontractors;Frilenseri|Freelancers;Kurirske usluge|Courier services;Logistika i skladištenje|Logistics & storage;Agencije|Agencies;Montaža|Installation;Fotograf|Photographer;Čišćenje|Cleaning;Obezbeđenje|Security services;Graditelji i majstori|Builders & tradesmen;Električar|Electrician;Vodoinstalater|Plumber;Prevodioci|Translators;Grafički dizajner|Graphic designer;Programer|Developer;Konsultant za marketing|Marketing consultant;Call centar|Call center;Pakovanje i dorada|Packing services;Iznajmljivanje radnika|Staff leasing;Dezinfekcija|Disinfection;Pranje veša i tekstila|Laundry services'],
+['b_osig','Osiguranje','Insurance','🛡️','Osiguranje imovine|Property insurance;Osiguranje od odgovornosti|Liability insurance;Osiguranje zaposlenih|Employee insurance;Osiguranje robe u transportu|Cargo insurance;Osiguranje potraživanja|Credit insurance;Osiguranje opreme|Equipment insurance;Osiguranje vozila – kasko|Fleet comprehensive;Osiguranje od prekida rada|Business interruption;Osiguranje od provalne krađe|Burglary insurance;Osiguranje od požara|Fire insurance;Osiguranje stakla|Glass insurance;Profesionalna odgovornost|Professional liability;Osiguranje na putu|Business travel insurance;Kolektivno osiguranje od nezgode|Group accident insurance'],
+['b_dozvole','Licence i sertifikati','Licences & certificates','📜','ISO standardi|ISO standards;HACCP|HACCP;Atesti i ispitivanja|Testing & certificates;Licence za rad|Operating licences;Zaštita na radu i PP|Health & safety, fire;Bezbednost hrane|Food safety;Sertifikacija proizvoda|Product certification;Žig i zaštita brenda|Trademark;Članarina u komori|Chamber membership;Energetski pasoš|Energy certificate;Upotrebna dozvola|Occupancy permit;Dozvola za alkohol|Alcohol licence;Dozvola za muziku (SOKOJ, OFPS)|Music licence (SOKOJ, OFPS);Kategorizacija smeštaja|Accommodation rating;Licenca inženjerske komore|Engineering chamber licence;Licenca lekarske komore|Medical chamber licence;CE oznaka|CE marking;Ekološke dozvole|Environmental permits;Dozvole za prevoz (CEMT)|Transport permits (CEMT);Obuka iz zaštite na radu|Safety training;Sanitarni pregledi|Sanitary checks'],
+['b_vlasnik','Isplate vlasniku','Owner payouts','👔','Lična zarada preduzetnika|Entrepreneur salary;Isplata dobiti|Profit distribution;Pozajmica osnivaču|Loan to founder;Vraćanje pozajmice osnivaču|Repaying founder loan;Privatno korišćenje|Private use;Lično korišćenje vozila|Private vehicle use;Doprinosi za vlasnika|Owner contributions;Isplata dividende|Dividend payout;Porez na dividendu|Dividend tax'],
+['b_kazne','Kazne i penali','Fines & penalties','⚠️','Inspekcijske kazne|Inspection fines;Ugovorni penali|Contract penalties;Zatezna kamata|Default interest;Sudski troškovi|Court costs;Kazne za vozila i saobraćaj|Traffic fines;Kazne tržišne inspekcije|Market inspection fines;Kazne za kašnjenje isporuke|Late delivery penalties;Kazne za radnike na crno|Undeclared labor fines'],
+['b_ugost','Ugostiteljstvo','Hospitality & food service','☕','Namirnice za kuhinju|Kitchen groceries;Meso i riba za kuhinju|Meat & fish;Piće za šank|Bar drinks;Kafa i čajevi|Coffee & tea;Alkohol i vino|Alcohol & wine;Gas za kuhinju|Kitchen gas;Ulje i odvoz ulja|Oil & used oil removal;Posuđe i čaše|Dishes & glasses;Salvete i stolnjaci|Napkins & tablecloths;Pranje stolnjaka|Linen laundry;Ambalaža za poneti|Takeaway packaging;Provizija Wolt / Glovo|Wolt / Glovo commission;Muzika i SOKOJ|Music & SOKOJ;Bašta i suncobrani|Terrace & umbrellas;Jelovnici i štampa|Menus & printing;Rezervacije platforma|Reservation platform;Sanitarne knjižice|Health cards;HACCP održavanje|HACCP upkeep;Servis aparata za kafu|Coffee machine service;Inventar i otpis|Inventory & write-off'],
+['b_smestaj','Turizam i smeštaj','Tourism & accommodation','🏨','Booking.com provizija|Booking.com commission;Airbnb provizija|Airbnb commission;Agencijska provizija|Agency commission;Boravišna taksa|Tourist tax;Čišćenje apartmana|Apartment cleaning;Pranje posteljine i peškira|Linen & towel laundry;Potrošni materijal za goste|Guest amenities;Kafa, voda i dobrodošlica|Welcome pack;Doručak za goste|Guest breakfast;Pametne brave i check-in|Smart locks & check-in;Channel manager|Channel manager;Profesionalne fotografije|Professional photos;Kategorizacija|Rating & classification;Održavanje i popravke|Maintenance & repairs;Prijava gostiju (eTurista)|Guest registration;Transfer gostiju|Guest transfers;Wi-Fi i TV za goste|Wi-Fi & TV for guests;Osiguranje objekta|Property insurance'],
+['b_trgovina','Trgovina i maloprodaja','Retail & shop','🏪','Police i rafovi|Shelves & racks;Rashladne vitrine|Refrigerated displays;Kese i ambalaža|Bags & packaging;Etikete i cene|Price tags & labels;Fiskalni računi – papir|Receipt paper;POS terminal|POS terminal;Zaštita od krađe|Anti-theft systems;Popis robe|Stocktaking;Akcije i sniženja|Promotions & sales;Rabati kupcima|Customer discounts;Kartice lojalnosti|Loyalty cards;Dostava kupcima|Customer delivery;Uniforme za prodavce|Staff uniforms'],
+['b_gradjevina','Građevina i zanatstvo','Construction & trades','🏗️','Građevinski materijal|Building materials;Beton i armatura|Concrete & rebar;Skele i oplata|Scaffolding & formwork;Iznajmljivanje mašina|Machine rental;Bager i kamion|Excavator & truck;Gorivo za mašine|Machine fuel;Ručni i električni alat|Hand & power tools;Potrošni materijal (diskovi, burgije)|Consumables (discs, drills);Zaštitna oprema (HTZ)|Safety gear;Kontejner za šut|Debris container;Projektna dokumentacija|Project documentation;Geodeta|Surveyor;Nadzor|Site supervision;Podizvođači na gradilištu|Site subcontractors;Smeštaj i hrana radnika|Worker housing & meals;Prevoz radnika|Worker transport;Gradilišna struja i voda|Site utilities;Mobilni toalet|Portable toilet'],
+['b_transport','Transport i logistika','Transport & logistics','🚛','Gorivo za kamione|Truck fuel;Putarine u EU|EU tolls;Vinjete i dozvole|Vignettes & permits;CEMT dozvole|CEMT permits;Tahograf i kartice|Tachograph & cards;Dnevnice vozača|Driver allowances;Parking za kamione|Truck parking;Servis kamiona|Truck service;Gume za kamione|Truck tires;Lizing kamiona|Truck leasing;Osiguranje robe (CMR)|Cargo insurance (CMR);Špedicija i carina|Forwarding & customs;Utovar i istovar|Loading & unloading;Skladište|Warehouse;Viljuškari|Forklifts;GPS i praćenje flote|Fleet tracking;Kazne na putu|Road fines;Pranje kamiona|Truck wash'],
+['b_eshop','Online prodaja (e-commerce)','E-commerce','🛍️','Platforma prodavnice (Shopify, WooCommerce)|Store platform;Provizija marketplejsa|Marketplace commission;Payment gateway provizija|Payment gateway fees;Kurirske službe|Courier services;Otkupnina – provizija|Cash on delivery fee;Ambalaža za slanje|Shipping packaging;Povrati i reklamacije|Returns & complaints;Oglasi za prodavnicu|Store ads;Fotografisanje proizvoda|Product photography;Opisi proizvoda|Product descriptions;Fulfillment i skladište|Fulfillment & storage;Dropshipping dobavljači|Dropshipping suppliers;Chat i podrška kupcima|Customer support chat'],
+['b_agro','Poljoprivredno gazdinstvo','Farm business','🚜','Seme i sadnice|Seeds & seedlings;Mineralno đubrivo|Fertilizer;Stajsko đubrivo|Manure;Zaštitna sredstva|Crop protection;Gorivo za mehanizaciju|Machinery fuel;Rezervni delovi za traktor|Tractor parts;Servis mehanizacije|Machinery service;Kombajniranje i usluge|Harvesting services;Stočna hrana|Animal feed;Veterinar|Vet;Veštačko osemenjavanje|Artificial insemination;Zakup zemlje|Land lease;Navodnjavanje|Irrigation;Protivgradna mreža|Hail nets;Hladnjača i skladištenje|Cold storage;Ambalaža za voće|Fruit packaging;Sezonski radnici|Seasonal workers;Registracija gazdinstva|Farm registration;Analiza zemljišta|Soil analysis'],
+['b_salon','Saloni i usluge lepote','Salon & beauty business','💇','Preparati i kozmetika|Products & cosmetics;Boje za kosu|Hair dyes;Gelovi i lakovi za nokte|Nail gels & polish;Potrošni materijal (rukavice, folije)|Consumables (gloves, foil);Peškiri i pranje|Towels & laundry;Sterilizacija|Sterilization;Oprema (stolice, fenovi, lampe)|Equipment;Laser i aparati|Laser & devices;Edukacije i seminari|Training & seminars;Online zakazivanje|Online booking;Najam stolice / kabine|Chair / room rental'],
+['b_ordinacija','Ordinacija i zdravstvo','Clinic & healthcare','🩺','Medicinski potrošni materijal|Medical consumables;Stomatološki materijal|Dental materials;Zubna tehnika|Dental lab;Laboratorija|Laboratory;Lekovi i vakcine|Medicines & vaccines;Medicinski otpad|Medical waste;Sterilizacija i dezinfekcija|Sterilization & disinfection;Medicinska oprema i servis|Medical equipment & service;Licenca komore|Chamber licence;Kontinuirana edukacija|CME training;Osiguranje od profesionalne odgovornosti|Malpractice insurance;Softver za kartone|Patient records software'],
+['b_razvoj','Razvoj i inovacije','R&D & innovation','🔬','Istraživanje|Research;Prototipovi i testiranje|Prototypes & testing;Patenti i zaštita|Patents & IP;Laboratorija i analize|Lab & analysis;Saradnja sa fakultetom|University collaboration;Konsultanti za razvoj|R&D consultants;Pilot projekti|Pilot projects'],
+['b_blanko','Blanko – upišite sami','Blank – your own','📝',''],
+['b_ostalo','Ostali troškovi','Other expenses','🗃️','Donacije i sponzorstva|Donations & sponsorships;Članarine udruženjima|Association fees;Otpis potraživanja|Bad debt write-off;Nepredviđeni troškovi|Unexpected costs;Razno|Miscellaneous;Gubitak i krađa robe|Loss & theft;Manjak u kasi|Cash shortage;Otpis zaliha|Inventory write-off;Kursne razlike – gubitak|FX loss;Humanitarne akcije|Charity campaigns;Učešće na tenderima|Tender participation;Garancije za tendere|Tender guarantees;Neplanirani troškovi|Unplanned costs']];
+const CIB=[
+['b_prodaja','Prodaja robe','Sales of goods','🛒','Maloprodaja|Retail;Veleprodaja|Wholesale;Online prodaja|Online sales;Izvoz|Export;Prodaja na rate|Installment sales;Prodaja na sajmu|Trade fair sales;Prodaja preko Wolt / Glovo|Sales via Wolt / Glovo;Prodaja na KupujemProdajem|Sales on KupujemProdajem;Prodaja na Instagramu|Instagram sales;Prodaja na tenderu|Tender sales;Prodaja preko komisiona|Consignment sales;Prodaja po narudžbini|Made-to-order sales;Prodaja gotovinom|Cash sales;Prodaja karticom|Card sales'],
+['b_usl_in','Usluge','Services','🧰','Fakturisane usluge|Invoiced services;Konsalting|Consulting;Održavanje i servis|Maintenance & service;Projekti|Projects;Pretplate klijenata|Client retainers;Montaža|Installation;Prevoz za druge|Transport services;Obuke i kursevi|Training & courses;Izrada sajtova i aplikacija|Web & app development;Dizajn|Design services;Marketing usluge|Marketing services;Knjigovodstvene usluge|Accounting services;Pravne usluge|Legal services;Prevodilačke usluge|Translation services;Zdravstvene usluge|Medical services;Usluge lepote|Beauty services;Popravke i servis|Repairs;Čišćenje|Cleaning services;Dostava|Delivery services'],
+['b_avans','Avansi kupaca','Customer advances','💵','Avans za robu|Advance for goods;Avans za usluge|Advance for services;Depozit|Deposit'],
+['b_kam_in','Finansijski prihodi','Financial income','📈','Kamata|Interest;Pozitivne kursne razlike|Exchange gains;Dividende|Dividends;Prodaja hartija|Securities sale'],
+['b_subv','Subvencije i podsticaji','Grants & subsidies','🎯','Državne subvencije|State subsidies;Opštinski podsticaji|Municipal grants;EU fondovi|EU funds;Subvencija za zapošljavanje|Employment subsidy;Subvencija za opremu|Equipment subsidy'],
+['b_ugost_in','Ugostiteljski prihodi','Hospitality income','☕','Šank|Bar;Kuhinja|Kitchen;Ketering|Catering;Proslave i događaji|Events & parties;Dostava hrane|Food delivery;Bakšiš za firmu|Tips for business'],
+['b_smestaj_in','Prihodi od smeštaja','Accommodation income','🏨','Booking.com|Booking.com;Airbnb|Airbnb;Direktne rezervacije|Direct bookings;Agencije|Agencies;Dodatne usluge (doručak, transfer)|Extras (breakfast, transfer);Boravišna taksa naplaćena|Tourist tax collected'],
+['b_provizija','Provizije i posredovanje','Commissions & brokerage','🤝','Provizija od prodaje|Sales commission;Posredovanje u prometu nekretnina|Real estate brokerage;Agencijske provizije|Agency commissions;Affiliate zarada|Affiliate earnings'],
+['b_zakup_in','Prihodi od zakupa','Rental income','🔑','Izdavanje poslovnog prostora|Premises rental;Izdavanje opreme|Equipment rental;Izdavanje vozila|Vehicle rental;Izdavanje mašina|Machine rental'],
+['b_agro_in','Poljoprivredni prihodi','Farm income','🌾','Prodaja voća|Fruit sales;Prodaja povrća|Vegetable sales;Prodaja žitarica|Grain sales;Prodaja mleka|Milk sales;Prodaja stoke|Livestock sales;Otkup u hladnjači|Cold storage buy-up;Subvencije Ministarstva poljoprivrede|Agriculture ministry subsidies;Regres za gorivo i đubrivo|Fuel & fertilizer subsidy'],
+['b_ostalo_in','Ostali prihodi firme','Other business income','📥','Prodaja opreme|Sale of equipment;Naknada štete|Damage compensation;Zakupnina|Rent income;Otpis obaveza|Debt write-off;Unos novca vlasnika|Owner capital injection;Pozajmica od vlasnika|Owner loan;Razno|Miscellaneous;Naplaćena otpisana potraživanja|Recovered bad debts;Naknada od osiguranja|Insurance payout;Prodaja otpada i sekundarnih sirovina|Scrap sales;Pozitivne kursne razlike|FX gains;Ugovorne kazne naplaćene|Penalties collected;Refundacija od države|State refund;Povraćaj PDV-a|VAT refund']];
+/* Popularne pretplate: [naziv, emoji, potkategorija, kategorija] */
+const PRE=[['Netflix','🎬','Striming video'],['HBO Max','🎬','Striming video'],['Disney+','🎬','Striming video'],['Amazon Prime Video','🎬','Striming video'],['Apple TV+','🎬','Striming video'],['SkyShowtime','🎬','Striming video'],['YouTube Premium','▶️','Striming video'],['EON TV','📺','Striming video'],['MaxTV','📺','Striming video'],['Arena Sport','⚽','Sportski kanali'],['Spotify','🎵','Muzika'],['Apple Music','🎵','Muzika'],['YouTube Music','🎵','Muzika'],['Deezer','🎵','Muzika'],['Tidal','🎵','Muzika'],['iCloud+','☁️','Cloud skladište'],['Google One','☁️','Cloud skladište'],['Dropbox','☁️','Cloud skladište'],['Microsoft 365','💻','Softver i aplikacije'],['Adobe Creative Cloud','🎨','Softver i aplikacije'],['Canva Pro','🎨','Softver i aplikacije'],['Duolingo','📚','Softver i aplikacije'],['LinkedIn Premium','💼','Softver i aplikacije'],['ChatGPT Plus','🤖','AI alati'],['Claude Pro','🤖','AI alati'],['Gemini','🤖','AI alati'],['PlayStation Plus','🎮','Igrice'],['Xbox Game Pass','🎮','Igrice'],['Nintendo Switch Online','🎮','Igrice'],['NordVPN','🔒','VPN i bezbednost'],['Wolt+','🚚','Dostava pretplata'],['Glovo Prime','🚚','Dostava pretplata'],['Storytel','🎧','Knjige i audio knjige'],['Audible','🎧','Knjige i audio knjige'],['Tinder','❤️','Aplikacije za upoznavanje'],['Patreon','❤️','Podrška autorima'],['Teretana','🏋️','Teretana članarina'],['Yettel','📱','Mobilni račun','telefon'],['A1','📱','Mobilni račun','telefon'],['mts','📱','Mobilni račun','telefon'],['SBB','📡','Paket TV+net+tel','telefon'],['Infostan','🏢','Infostan','racuni'],['Struja (EPS)','💡','Struja','racuni'],['RTS taksa','📺','RTS taksa','porezi'],['Dopunsko zdravstveno','🩺','Dopunsko zdravstveno','zdravlje'],['Životno osiguranje','🛡️','Životno osiguranje','osiguranje'],['Vrtić','🧸','Vrtić','deca'],['Kirija','🏠','Kirija','stan'],['Bitdefender','🔒','Antivirus'],['1Password','🔑','Lozinke i menadžeri'],['Headspace','🧘','Meditacija i san'],['Strava','🏃','Fitnes aplikacije'],['Parking servis','🅿️','Parking pretplata','auto'],['Lizing','🚗','Lizing','krediti'],['Muzička škola','🎹','Muzička škola','deca'],['Školarina','🎓','Školarina','obrazovanje'],['Studentski dom','🎒','Studentski dom','student'],['Održavanje groba','🕯️','Održavanje groba','groblje']];
+const EMO=['📺','🎬','🎵','🎮','☁️','💻','🤖','📰','📚','🎧','⚽','🏋️','📱','📡','🌐','🔒','🚚','📦','❤️','🏠','💡','🚗','🛡️','🩺','🧸','🐾','🎓','💳','⭐','🔁'];
+const ACC=[['green','#007964','#0bb990','Zelena','Green'],['teal','#0d9488','#6366f1','Tirkiz','Teal'],['violet','#7c3aed','#ec4899','Ljubičasta','Violet'],['ocean','#2563eb','#06b6d4','Okean','Ocean'],['sunset','#ea580c','#db2777','Zalazak','Sunset'],['gold','#b45309','#f59e0b','Zlatna','Gold'],['graphite','#334155','#94a3b8','Grafit','Graphite']];
+function applyTheme(){const r=document.documentElement;r.dataset.theme=S.theme||'auto';r.dataset.accent=S.accent||'green';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(ACC.find(a=>a[0]===(S.accent||'green'))||ACC[0])[1]}
+let lastObl='subs';
+const BEMO=['📝','🪵','🔩','🧱','🧵','🧪','⚙️','🔧','🎨','📦','🚚','🧾','💡','🖥️','📞','🍽️','🧹','🌾','🐄','🍇','🐝','🏷️','🧰','⭐'];
+const COL=['#14b8a6','#f97316','#6366f1','#eab308','#ec4899','#22c55e','#0ea5e9','#a855f7','#ef4444','#84cc16','#f59e0b','#06b6d4','#8b5cf6','#10b981','#e11d48','#64748b','#d946ef','#3b82f6','#facc15','#fb7185'];
+const PMS=['card','cash','trans','ips','other'];
+const CYC=['w','m','q','h','y'];
+function def(){return{v:2,lang:(navigator.language||'').toLowerCase().match(/^(sr|hr|bs|me|sh)/)?'sr':'en',cur:'RSD',tx:[],subs:[],loans:[],bud:{},cs:{},lastPm:'card',firms:[],mode:'p'}}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&Array.isArray(d.tx)){const o=Object.assign(def(),d);o.cs=o.cs||{};o.firms=o.firms||[];return o}}catch(e){}return def()}
+let S=load();
+let D=S;
+const isBiz=()=>D!==S;
+function proLeft(){const p=S.pro||{};return p.trial?daysTo(addDays(p.trial,14)):-1}
+function proOk(){const p=S.pro||{};return !!p.active||proLeft()>=0}
+function book(){if(S.mode&&S.mode!=='p'){const f=(S.firms||[]).find(x=>x.id===S.mode);if(f&&proOk()){['tx','subs','loans'].forEach(k=>f[k]=f[k]||[]);f.bud=f.bud||{};f.cs=f.cs||{};f.cc=f.cc||{out:[],in:[]};D=f;return}}S.mode='p';D=S}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast(t('full'));return false}}
+const t=(k,o)=>{let s=(T[S.lang]||T.sr)[k]||k;if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const IP={wallet:'M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5A3 3 0 0 1 2 5.8 M22 12h-5a2 2 0 0 0 0 4h5',
+home:'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M14 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z M3 15a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M14 15a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z',
+list:'M3 7h18m-5-5 5 5-5 5M21 17H3l5-5m-5 5 5 5',calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M7 14h.1m4.9 0h.1m4.9 0h.1M7 17h.1m4.9 0h.1',
+chart:'M4 20V10m7 10V4m7 16v-7M2 20h20',pie:'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z',plus:'M12 5v14M5 12h14',down:'m6 9 6 6 6-6',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
+eye:'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',hide:'m3 3 18 18M3 9l-1 3q5 8 13 6M8 6q8-3 14 6l-3 4M10 10a3 3 0 0 0 4 4',
+out:'M5 19 19 5M6 5h13v13',in:'M19 5 5 19m13 0H5V6',box:'M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7m2 4q4 1 4 6',
+building:'M2 21h20M5 21V4q0-1 1-1h9q1 0 1 1v17m0-13h4v13M9 7h3m-3 4h3m-3 4h3m-2 6v-3',receipt:'M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2zM9 9h6m-6 4h6m-6 4h3',
+close:'m6 6 12 12M18 6 6 18',check:'m4 12 5 5L20 6',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',export:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+print:'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',bell:'M4 17q2-3 2-8a6 6 0 1 1 12 0q0 5 2 8zM10 21q2 2 4 0',
+gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',swap:'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',
+camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
+bank:'M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18M12 3l9 5H3z',pause:'M8 5v14M16 5v14',lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3',
+sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',auto:'M12 22a10 10 0 1 0 0-20zM12 2a10 10 0 0 1 0 20',
+star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z'};
+const icon=(n,z=20)=>`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${IP[n]||''}"/></svg>`;
+const IC=(n,z)=>icon(n,z);
+function wave(){let l='';for(let i=0;i<36;i++)l+=`<path d="M-10 ${205+i*2} C150 ${250-i*3} 220 ${15+i*7} 385 ${106+i*2} S560 ${178-i*5} 736 ${-60+i*4}"/>`;return`<svg class="wave" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv"><stop offset="0" style="stop-color:var(--hl);stop-opacity:0"/><stop offset=".48" style="stop-color:var(--hl);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--hl);stop-opacity:.6"/></linearGradient></defs><g stroke="url(#wv)" fill="none" stroke-width=".85">${l}</g></svg>`}
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'dj');
+const loc=()=>S.lang==='sr'?'sr-Latn-RS':'en-US';
+const fmtC=(v,c)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:2}).format(Math.round(v*100)/100)+' '+c;
+let noHide=false;
+const money=v=>S.hide&&!noHide?'•••••':fmtC(v,S.cur);
+const nf=v=>new Intl.NumberFormat(loc(),{maximumFractionDigits:2}).format(Math.round(v*100)/100);
+const moneyU=(v,sg)=>S.hide?'•••••':(sg&&v<0?'−':'')+nf(sg?Math.abs(v):v)+' <span class="unit">'+esc(S.cur)+'</span>';
+const CURS=['RSD','EUR','USD','CHF','GBP','BAM','MKD','HUF','BGN','RON','CZK','PLN','SEK','NOK','DKK','CAD','AUD','TRY'];
+const FLAG={RSD:'🇷🇸',EUR:'🇪🇺',USD:'🇺🇸',CHF:'🇨🇭',GBP:'🇬🇧',BAM:'🇧🇦',MKD:'🇲🇰',HUF:'🇭🇺',BGN:'🇧🇬',RON:'🇷🇴',CZK:'🇨🇿',PLN:'🇵🇱',SEK:'🇸🇪',NOK:'🇳🇴',DKK:'🇩🇰',CAD:'🇨🇦',AUD:'🇦🇺',TRY:'🇹🇷'};
+/* RSD za 1 jedinicu. EUR i USD: NBS 14.12.2026; ostalo približno dok aplikacija ne osveži kurs preko interneta */
+const FXD={EUR:117.7475,USD:109.1569,CHF:125.3,GBP:136.9,BAM:60.2034,MKD:1.91,HUF:0.302,BGN:60.2034,RON:23.7,CZK:4.75,PLN:27.6,SEK:10.6,NOK:10,DKK:15.78,CAD:78.5,AUD:71.5,TRY:2.6};
+const rate=c=>c==='RSD'?1:((S.fx&&S.fx.r&&S.fx.r[c])||FXD[c]||1);
+const conv=(v,f,to)=>v*rate(f)/rate(to);
+const curOpts=sel=>CURS.map(c=>`<option value="${c}" ${c===sel?'selected':''}>${FLAG[c]} ${c}</option>`).join('');
+function fxInfo(){if(!S.fx||!S.fx.date)return t('fxApprox');return(S.fx.src==='NBS'?t('fxNbs'):S.fx.src==='MAN'?t('fxMan'):t('fxAlt'))+' · '+fmtDate(S.fx.date)}
+let cvCalc=null;
+async function fetchFx(silent){
+const done=(r,d,src)=>{S.fx={r,date:d,src};save();if(!silent)toast(t('fxOk'));if(!document.activeElement||document.activeElement.id!=='txq')render();if(cvCalc)cvCalc()};
+const get=async u=>{const c=new AbortController();const tm=setTimeout(()=>c.abort(),8000);try{return await (await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(tm)}};
+try{const j=await get('https://kurs.resenje.org/api/v1/rates/today');const r={};let d='';(j.rates||[]).forEach(x=>{if(CURS.includes(x.code)&&x.exchange_middle){r[x.code]=x.exchange_middle/(x.parity||1);d=x.date||d}});if(r.EUR){done(r,d||today(),'NBS');return}}catch(e){}
+try{const j=await get('https://open.er-api.com/v6/latest/RSD');const r={};CURS.forEach(c=>{if(c!=='RSD'&&j.rates&&j.rates[c])r[c]=1/j.rates[c]});if(r.EUR){done(r,today(),'ER');return}}catch(e){}
+if(!silent)toast(t('fxFail'))}
+const short=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1)+'M':a>=1e4?Math.round(v/1e3)+'k':Math.round(v)+''};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+function addMonths(ds,n){const[y,m,d]=ds.split('-').map(Number);const dt=new Date(y,m-1+n,1);const last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(d,last));return iso(dt)}
+function addDays(ds,n){const[y,m,d]=ds.split('-').map(Number);return iso(new Date(y,m-1,d+n))}
+const advance=(ds,c)=>c==='w'?addDays(ds,7):addMonths(ds,{m:1,q:3,h:6,y:12}[c]||1);
+function daysTo(ds){const[y,m,d]=ds.split('-').map(Number);const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-n)/864e5)}
+function fmtDate(ds){const[y,m,d]=ds.split('-').map(Number);return d+'. '+MS[S.lang][m-1]+' '+y}
+function dueTag(ds){const n=daysTo(ds);if(n<0)return`<span class="tag r">${t('late',{n:-n})}</span>`;if(n===0)return`<span class="tag w">${t('today')}</span>`;return`<span class="tag ${n<=3?'w':''}">${t('inDays',{n})}</span>`}
+function parseAmt(v){v=String(v||'').replace(/\s/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)&&n>0?n:NaN}
+const BASE=ty=>isBiz()?(ty==='in'?CIB:COB):(ty==='in'?CI:CO);
+const LIST=ty=>(isBiz()?((D.cc||{})[ty]||[]).map(c=>[c.id,c.n,c.n,c.em,'']):[]).concat(BASE(ty));
+const LOANCAT=()=>isBiz()?'b_banka':'krediti';
+const vatAmt=x=>x.vat?x.amount*x.vat/(100+x.vat):0;
+function cat(type,id){const l=LIST(type);const c=l.find(c=>c[0]===id)||BASE(type)[BASE(type).length-1];return{id:c[0],name:S.lang==='sr'?c[1]:c[2],em:c[3]}}
+function subList(type,id){const c=LIST(type).find(c=>c[0]===id);const base=c&&c[4]?c[4].split(';').map(p=>{const[a,b]=p.split('|');return{k:a,n:S.lang==='sr'?a:(b||a),sr:a,en:b||a}}):[];return base.concat(((D.cs||{})[id]||[]).map(x=>({k:x.k,n:x.n,sr:x.n,en:x.n,own:1})))}
+function subName(type,cid,k){if(!k)return'';const s=subList(type,cid).find(x=>x.k===k);return s?s.n:''}
+function catLabel(type,cid,k){const c=cat(type,cid),s=subName(type,cid,k);return c.name+(s?' › '+s:'')}
+function catHue(type,id){let i=BASE(type).findIndex(c=>c[0]===id);if(i<0){i=0;for(const ch of String(id))i=(i*31+ch.charCodeAt(0))%997}return type==='in'?(120+i*29)%360:Math.round(i*137.508)%360}
+const cCol=(ty,id,a)=>`hsl(${catHue(ty,id)} 68% 48%${a?' / '+a:''})`;
+const mTx=m=>D.tx.filter(x=>x.date.slice(0,7)===m);
+const sum=(a,ty)=>a.filter(x=>x.type===ty).reduce((s,x)=>s+x.amount,0);
+const subMonthly=s=>s.paused?0:s.amount*({w:52/12,m:1,q:1/3,h:1/6,y:1/12}[s.cycle]||1);
+const loanActive=l=>l.paid<l.count;
+const pmLbl=p=>p?t('pm_'+p):'';
+let cm=today().slice(0,7),tab='home',txF='all',txQ='',repCat='';
+
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2000)}
+function closeM(){cvCalc=null;const w=document.getElementById('modal');w.classList.remove('on');w.innerHTML=''}
+function modal(title,html,onOk,okLbl,okCls){const w=document.getElementById('modal');
+w.innerHTML=`<div class="sheet"><div class="mh"><b>${title}</b><button class="x" data-c aria-label="${t('closeB')}">${icon('close')}</button></div><div class="mb">${html}</div><div class="mf"><button class="btn sec" data-c>${icon('close',18)} ${t('cancel')}</button><button class="btn ${okCls||''}" id="mok">${icon('check',18)} ${okLbl||t('save')}</button></div></div>`;
+w.classList.add('on');w.querySelectorAll('[data-c]').forEach(b=>b.onclick=closeM);
+document.getElementById('mok').onclick=()=>{if(onOk()!==false)closeM()}}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+function confirmDel(fn,q){modal(t('delT'),`<p>${q||t('delQ')}</p>`,()=>{fn();save();render();toast(t('deleted'))},t('del'),'dan')}
+
+/* ---------- BIRAČ KATEGORIJE + POTKATEGORIJE + PRETRAGA ---------- */
+function picker(el,type,c0,s0){const st={type,cat:c0,sub:s0||''};
+function subsHtml(){return subList(st.type,st.cat).map(s=>`<button type="button" class="chip ${s.k===st.sub?'on':''}" data-sk="${esc(s.k)}">${esc(s.n)}${s.own?' ★':''}</button>`).join('')+`<button type="button" class="chip add" data-sk="+">+ ${t('addOwn')}</button>`}
+function draw(){const c=cat(st.type,st.cat);
+el.innerHTML=`<input id="cq" class="srch" style="margin-bottom:0" placeholder="${t('searchCat')}" autocomplete="off"><div class="chips" id="cqr" style="margin:6px 0 0"></div>
+<div class="subbox" id="sbx"><div style="font-size:13px;color:var(--mut)">${c.em} <b style="color:var(--tx)">${esc(c.name)}</b> › ${t('subcat')}</div><div class="chips" id="scs">${subsHtml()}</div><div class="inl" id="sca" style="display:none"><input id="scn" placeholder="${t('ownPh')}"><button type="button" class="btn sm" id="scok">${icon('check',18)}</button><button type="button" class="btn sm sec" id="scx">${icon('close',18)}</button></div></div>
+<div class="cg">${LIST(st.type).map(x=>`<button type="button" class="${x[0]===st.cat?'on':''}" data-cs="${x[0]}"><b>${x[3]}</b>${esc(S.lang==='sr'?x[1]:x[2])}</button>`).join('')}${isBiz()?`<button type="button" class="ncat" data-newcat="1"><b>${icon('plus',20)}</b>${t('newCat')}</button>`:''}</div>
+<div class="subbox" id="nca" style="display:none"><div class="inl" style="margin-top:0"><input id="ncn" placeholder="${t('newCatPh')}"><button type="button" class="btn sm" id="ncok">${icon('check',18)}</button><button type="button" class="btn sm sec" id="ncx">${icon('close',18)}</button></div><div class="emo" id="nce">${BEMO.map((e,i)=>`<button type="button" class="${i?'':'on'}" data-nem="${e}">${e}</button>`).join('')}</div></div>`}
+function search(q){const r=document.getElementById('cqr');q=norm(q.trim());if(!q){r.innerHTML='';return}const hits=[];
+['out','in'].forEach(ty=>{if(st.lock&&ty!==st.type)return;LIST(ty).forEach(c=>{const cn=norm(c[1]+' '+c[2]);if(cn.includes(q))hits.push({ty,c:c[0],k:'',l:c[3]+' '+(S.lang==='sr'?c[1]:c[2])});subList(ty,c[0]).forEach(s=>{if(norm(s.sr+' '+s.en).includes(q))hits.push({ty,c:c[0],k:s.k,l:c[3]+' '+s.n})})})});
+r.innerHTML=hits.length?hits.slice(0,14).map(h=>`<button type="button" class="chip hit" data-hit="${h.ty}|${h.c}|${esc(h.k)}">${esc(h.l)}${h.ty==='in'?' (+)':''}</button>`).join(''):`<div class="hint">${t('noRes')}</div>`}
+el.onclick=e=>{let b;
+if(e.target.closest('[data-newcat]')){const a=document.getElementById('nca');a.style.display='block';a.scrollIntoView({block:'nearest'});document.getElementById('ncn').focus();return}
+if(b=e.target.closest('[data-nem]')){document.querySelectorAll('#nce button').forEach(z=>z.classList.toggle('on',z===b));return}
+if(e.target.closest('#ncx')){document.getElementById('nca').style.display='none';return}
+if(e.target.closest('#ncok')){const n=document.getElementById('ncn').value.trim();if(!n){toast(t('badName'));return}const em=(document.querySelector('#nce .on')||{}).dataset?.nem||'📝';D.cc=D.cc||{out:[],in:[]};D.cc[st.type]=D.cc[st.type]||[];let ex=D.cc[st.type].find(x=>norm(x.n)===norm(n));if(!ex){ex={id:'cc_'+uid(),n,em};D.cc[st.type].push(ex);save()}st.cat=ex.id;st.sub='';draw();return}
+if(b=e.target.closest('[data-cs]')){st.cat=b.dataset.cs;st.sub='';draw();document.getElementById('sbx').scrollIntoView({block:'nearest'});return}
+if(b=e.target.closest('[data-hit]')){const[ty,c,k]=b.dataset.hit.split('|');if(ty!==st.type&&st.onType)st.onType(ty);st.type=ty;st.cat=c;st.sub=k;draw();return}
+if(b=e.target.closest('[data-sk]')){const k=b.dataset.sk;if(k==='+'){const a=document.getElementById('sca');a.style.display='flex';document.getElementById('scn').focus();return}st.sub=st.sub===k?'':k;document.getElementById('scs').innerHTML=subsHtml();return}
+if(e.target.closest('#scx')){document.getElementById('sca').style.display='none';return}
+if(e.target.closest('#scok')){const n=document.getElementById('scn').value.trim();if(!n){toast(t('badName'));return}D.cs[st.cat]=D.cs[st.cat]||[];let ex=D.cs[st.cat].find(x=>norm(x.n)===norm(n));if(!ex){ex={k:'c_'+uid(),n};D.cs[st.cat].push(ex);save()}st.sub=ex.k;draw()}};
+el.oninput=e=>{if(e.target.id==='cq')search(e.target.value)};
+el.onkeydown=e=>{if(e.key!=='Enter')return;if(e.target.id==='scn'){e.preventDefault();document.getElementById('scok').click()}if(e.target.id==='ncn'){e.preventDefault();document.getElementById('ncok').click()}};
+st.set=(c,k)=>{st.cat=c;st.sub=k||'';draw()};
+st.setType=ty=>{st.type=ty;st.cat=LIST(ty)[0][0];st.sub='';draw()};
+draw();return st}
+const pmSelect=(id,v)=>`<select id="${id}">${PMS.map(p=>`<option value="${p}" ${p===v?'selected':''}>${t('pm_'+p).replace(/^\S+\s/,'')}</option>`).join('')}</select>`;
+
+/* ---------- RENDER ---------- */
+function render(){
+applyTheme();
+document.documentElement.lang=S.lang;document.title=t('app').replace('💰 ','');
+document.getElementById('appT').textContent=isBiz()?D.name:t('app').replace('💰 ','');
+document.getElementById('appS').innerHTML=isBiz()?`${D.pib?'PIB '+esc(D.pib)+' · ':''}<span class="pro">PRO</span>`:t('personalFree');
+const lg=document.getElementById('logoI');lg.innerHTML=isBiz()?firmLogo(D):icon('wallet',22);lg.classList.toggle('biz',isBiz());
+document.getElementById('chevI').innerHTML=icon('down',17);document.getElementById('setB').innerHTML=icon('gear',20);document.getElementById('pm').innerHTML=icon('left',18);document.getElementById('nm').innerHTML=icon('right',18);
+const[y,m]=cm.split('-').map(Number);document.getElementById('ml').innerHTML=icon('calendar',17)+'<span>'+MON[S.lang][m-1]+' '+y+'</span>';
+document.getElementById('pgT').textContent=tab==='home'?t(isBiz()?'pgBiz':'pgHome'):t(tab==='subs'||tab==='loans'?'obl':tab);
+document.getElementById('mnav').style.display=['home','tx','rep'].includes(tab)?'flex':'none';
+document.getElementById('addD').innerHTML=icon('plus',20)+t('newTx');
+const NI=[['home','home'],['tx','list'],['obl','calendar'],['rep','pie']],isOn=k=>k==='obl'?(tab==='subs'||tab==='loans'):tab===k;
+const nb=([k,i])=>`<button class="${isOn(k)?'on':''}" data-tab="${k}">${icon(i,21)}<span>${k==='home'?t('pgHome'):t(k)}</span></button>`;
+document.getElementById('nav').innerHTML=nb(NI[0])+nb(NI[1])+`<button class="navadd" id="navAdd" aria-label="${t('newTx')}">${icon('plus',26)}</button>`+nb(NI[2])+nb(NI[3]);
+document.getElementById('tnav').innerHTML=NI.map(nb).join('');
+const main=document.getElementById('main');main.dataset.pg=tab;main.innerHTML=(tab==='subs'||tab==='loans'?oblSeg():'')+{home:rHome,tx:rTx,subs:rSubs,loans:rLoans,rep:rRep}[tab]();
+const key=tab+'|'+cm+'|'+S.mode+'|'+S.lang,fresh=key!==render.k;render.k=key;main.classList.toggle('anim',fresh);
+if(fresh){[...main.children].forEach((c,i)=>c.style.animationDelay=Math.min(i,9)*45+'ms');countUp(main)}}
+const oblSeg=()=>`<div class="seg oseg"><button data-obl="subs" class="${tab==='subs'?'on':''}">${icon('repeat',17)} ${t('subs')}</button><button data-obl="loans" class="${tab==='loans'?'on':''}">${icon('bank',17)} ${t('loans')}</button></div>`;
+function countUp(root){if(S.hide)return;root.querySelectorAll('[data-n]').forEach(el=>{const v=+el.dataset.n,sg=el.dataset.sg,u=el.dataset.u;const f=x=>u?moneyU(x,sg):((sg&&x<0?'−':'')+money(sg?Math.abs(x):x));const t0=performance.now();const st=tm=>{const p=Math.min(1,(tm-t0)/750),e=1-Math.pow(1-p,3);el.innerHTML=p<1?f(Math.round(v*e)):f(v);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+function spark(v){const w=300,h=74,mx=Math.max(1,...v),n=v.length;const pts=v.map((y,i)=>[Math.round(i*w/(n-1)),Math.round(h-8-(y/mx)*(h-20))]);let d='M'+pts[0];for(let i=1;i<n;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w},${h} L0,${h} Z" fill="url(#spg)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/><circle cx="${pts[n-1][0]-3}" cy="${pts[n-1][1]}" r="4" fill="#fff"/></svg>`}
+
+function txRow(x){const c=cat(x.type,x.cat);return`<div class="row" data-etx="${x.id}"><div class="em" style="background:${cCol(x.type,x.cat,.15)}">${c.em}</div><div class="grow"><div class="t1">${esc(x.note||subName(x.type,x.cat,x.sub)||c.name)}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))} · ${fmtDate(x.date)}${x.ptn?' · '+esc(x.ptn):''}${x.inv?' · #'+esc(x.inv):''}${x.pm?' · '+pmLbl(x.pm).replace(/^\S+\s/,''):''}</div></div><div style="text-align:right"><div class="amt ${x.type}">${x.type==='in'?'+':'−'}${money(x.amount)}</div>${x.oc?`<div class="t2">${fmtC(x.oa,x.oc)}</div>`:''}</div></div>`}
+const subIcon=s=>s.img?`<img src="${s.img}" alt="">`:(s.icon||cat('out',s.cat).em);
+
+const PAL=['#078873','#57c7b5','#7389e8','#f7b159','#ced8e1'];
+function catGroups(a){const by={};a.filter(x=>x.type==='out').forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);return Object.entries(by).sort((p,q)=>q[1]-p[1])}
+function donutCard(a,full){const g=catGroups(a),tot=g.reduce((s,x)=>s+x[1],0);let gs=g.slice();if(gs.length>5)gs=[...gs.slice(0,4),['__o',gs.slice(4).reduce((s,x)=>s+x[1],0)]];
+let st=0;const arcs=gs.map(([k,n],i)=>{const p=n*100/tot,c=`<circle cx="60" cy="60" r="50" fill="none" stroke="${PAL[i]}" stroke-width="16" pathLength="100" stroke-dasharray="${gs.length===1?100:Math.max(.05,p-.65)} 100" stroke-dashoffset="${-st}"/>`;st+=p;return c}).join('');
+const nm=k=>k==='__o'?t('otherG'):cat('out',k).name;
+return`<div class="card chart h-don"><div class="ct">${t('byCat')}${full?'':`<button class="lnk" data-go="rep">${t('details')}${icon('right',16)}</button>`}</div>${tot?`<div class="chartRow"><div class="donut"><svg viewBox="0 0 120 120">${arcs}</svg><b>${S.hide?'••••':short(tot)}<small>${esc(S.cur)}</small></b></div><div class="legend">${gs.map(([k,n],i)=>`<button ${k==='__o'?(full?'data-scroll="catlist"':'data-go="rep"'):(full?`data-rc="${k}"`:`data-gorc="${k}"`)} class="${full&&repCat===k?'on':''}"><i style="background:${PAL[i]}"></i><span>${esc(nm(k))}</span><b>${Math.round(n*100/tot)}%</b></button>`).join('')}</div></div>`:`<div class="empty">${t('noData')}</div>`}</div>`}
+function rHome(){const a=mTx(cm),inc=sum(a,'in'),out=sum(a,'out'),bal=inc-out;
+const pmk=addMonths(cm+'-01',-1).slice(0,7),pa=mTx(pmk),pInc=sum(pa,'in'),pOut=sum(pa,'out');
+const trend=(c,p)=>{if(!p||S.hide)return'';const d=Math.round((c-p)/p*100);return`<em class="tr">${d>=0?'▲':'▼'} ${Math.abs(d)}% ${t('vsPrev',{m:MS[S.lang][+pmk.slice(5)-1]})}</em>`};
+const alt=['EUR','USD','RSD'].filter(c=>c!==S.cur).slice(0,2);
+const pct=inc>0?Math.round(out/inc*100):0,bc=pct<70?'#8ff0cf':pct<95?'#fbd38d':'#ffb4a6',dp=inc?Math.round(Math.abs(bal)/inc*100):0;
+const note=S.hide?t('hidN'):!inc&&!out?t('noData'):!inc?t('noInc'):!bal?t('eqN'):bal>0?t('underN',{p:dp}):t('overN',{p:dp});
+let h=`<div class="hero h-hero">${wave()}<div class="heroTitle"><span>${t(isBiz()?'result':'balance')}</span><button class="eye" data-hide="1" aria-label="${t(S.hide?'showA':'hideA')}">${icon(S.hide?'hide':'eye',19)}</button></div>
+<div class="result" data-n="${bal}" data-sg="1" data-u="1">${moneyU(bal,1)}</div><div class="note">${note}</div>${S.hide||!bal?'':`<div class="hx">≈ ${alt.map(c=>(bal<0?'−':'')+fmtC(conv(Math.abs(bal),S.cur,c),c)).join(' · ')}</div>`}
+${inc&&!S.hide?`<div class="hbar"><i style="width:${Math.min(pct,100)}%;background:${bc}"></i></div><div class="hbl"><span>${t('spentOfInc',{p:pct})}</span><span>${t(isBiz()?'margin':'savings')}: ${Math.round(bal/inc*100)}%</span></div>`:''}
+<div class="summary"><button data-txf="in"><span class="round rin">${icon('in',19)}</span><span class="sm0">${t('income')}<strong data-n="${inc}" data-u="1">${moneyU(inc)}</strong>${trend(inc,pInc)}</span></button><button data-txf="out"><span class="round rout">${icon('out',19)}</span><span class="sm0">${t('expense')}<strong data-n="${out}" data-u="1">${moneyU(out)}</strong>${trend(out,pOut)}</span></button></div></div>`;
+h+=donutCard(a,false);
+h+=`<div class="qa span h-qa"><button data-qa="out"><b class="p-rose">${icon('out',22)}</b>${t('qOut')}</button><button data-qa="in"><b class="p-mint">${icon('in',22)}</b>${t('qIn')}</button><button data-qa="sub"><b class="p-lav">${icon('repeat',22)}</b>${t('qSub')}</button>${isBiz()?`<button data-qa="rep"><b class="p-sand">${icon('print',22)}</b>${t('qRep')}</button>`:`<button data-qa="fx"><b class="p-sand">${icon('swap',22)}</b>${t('qConv')}</button>`}</div>`;
+const isCur=cm===today().slice(0,7),[yy,mo]=cm.split('-').map(Number),days=isCur?new Date().getDate():new Date(yy,mo,0).getDate();
+const fixed=D.subs.reduce((s,x)=>s+subMonthly(x),0)+D.loans.filter(loanActive).reduce((s,l)=>s+l.rate,0);
+h+=`<div class="st span h-st">${isCur?`<div><span>${icon('calendar',15)} ${t('todaySp')}</span><b>${money(a.filter(x=>x.type==='out'&&x.date===today()).reduce((s,x)=>s+x.amount,0))}</b></div>`:''}<div><span>${icon('chart',15)} ${t('dayAvg')}</span><b>${money(Math.round(out/days))}</b></div><div><span>${icon('repeat',15)} ${t('fixedS')}</span><b>${money(Math.round(fixed))}</b></div></div>`;
+const r=a.slice().sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts).slice(0,5);
+h+=`<div class="card h-rec"><div class="ct">${t('recent')}<button class="lnk" data-go="tx">${t('seeAll')}${icon('right',16)}</button></div>${r.length?r.map(txRow).join(''):`<div class="empty">${t('noTx')}</div>`}</div>`;
+const due=[];D.subs.forEach(s=>{if(!s.paused&&daysTo(s.next)<=30)due.push({k:'s',o:s,d:s.next,v:s.amount})});D.loans.filter(loanActive).forEach(l=>{if(daysTo(l.next)<=30)due.push({k:'l',o:l,d:l.next,v:l.rate})});
+due.sort((p,q)=>p.d<q.d?-1:1);
+h+=`<div class="card h-due"><div class="ct">${t('upcoming')}<button class="lnk" data-go="obl">${t('seeAll')}${icon('right',16)}</button></div>`;
+if(!due.length)h+=`<div class="empty">${t('nothingDue')}</div>`;
+else{due.forEach(d=>{const o=d.o,mm=+d.d.slice(5,7),dd=+d.d.slice(8,10);h+=`<div class="row"><span class="dateBox">${dd}<small>${MS[S.lang][mm-1].toUpperCase()}</small></span><div class="grow"><div class="t1">${esc(o.name)}</div><div class="t2">${d.k==='s'?t('qSub'):t('loanL')} ${dueTag(d.d)}</div></div><div style="text-align:right"><div class="amt">${money(d.v)}</div><button class="btn sm" style="margin-top:5px" data-${d.k==='s'?'psub':'ploan'}="${o.id}">${t('pay')}</button></div></div>`});
+h+=`<div class="dueTotal">${t('totalDue')}<strong>${money(due.reduce((s,d)=>s+d.v,0))}</strong></div>`}
+h+=`</div>`;
+const bk=Object.keys(D.bud).filter(k=>D.bud[k]>0);
+h+=`<div class="card h-bud"><div class="ct">${t('budgets')}</div>`;
+if(!bk.length)h+=`<div class="empty">${t('noBud')}</div>`;
+else bk.forEach(k=>{const c=cat('out',k),sp=a.filter(x=>x.type==='out'&&x.cat===k).reduce((s,x)=>s+x.amount,0),lim=D.bud[k],p=sp/lim*100;
+h+=`<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px;gap:6px"><span>${c.em} ${esc(c.name)}</span><span class="${p>100?'out':''}"><b>${money(sp)}</b> <span class="t2">${t('of')} ${money(lim)}</span></span></div><div class="bar"><i class="${p>100?'r':p>=80?'w':''}" style="width:${Math.min(p,100)}%"></i></div><div class="t2">${p>100?t('over')+' '+money(sp-lim):t('left')+' '+money(lim-sp)}</div></div>`});
+h+=`</div>`;
+const fxc=['EUR','USD','CHF','RSD'].filter(c=>c!==S.cur).slice(0,3);
+h+=`<div class="card h-fx"><div class="ct">${t('fxT')}<button class="lnk" data-qa="fx">${t('qConv')}${icon('right',16)}</button></div><div class="fxg">${fxc.map(c=>`<div><div class="t2">${FLAG[c]} 1 ${c}</div><b>${fmtC(conv(1,c,S.cur),S.cur)}</b></div>`).join('')}</div><div class="hint">${fxInfo()}</div></div>`;
+if(isBiz()){const vi=a.filter(x=>x.type==='out').reduce((s,x)=>s+vatAmt(x),0),vo=a.filter(x=>x.type==='in').reduce((s,x)=>s+vatAmt(x),0),dv=vo-vi;if(D.vatp||vi||vo)h+=`<div class="card span h-vat"><div class="ct">${t('vatT')}</div><div class="fxg"><div><div class="t2">${t('vatOut')}</div><b>${money(vo)}</b></div><div><div class="t2">${t('vatIn')}</div><b>${money(vi)}</b></div><div><div class="t2">${dv>=0?t('vatDue'):t('vatRef')}</div><b class="${dv>=0?'out':'in'}">${money(Math.abs(dv))}</b></div></div></div>`}
+return h}
+
+function txList(){let a=mTx(cm);
+if(txF==='in'||txF==='out')a=a.filter(x=>x.type===txF);else if(txF!=='all')a=a.filter(x=>x.cat===txF);
+const q=norm(txQ.trim());if(q)a=a.filter(x=>norm((x.note||'')+' '+catLabel(x.type,x.cat,x.sub)+' '+(x.ptn||'')+' '+(x.inv||'')+' '+x.amount).includes(q));
+a.sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts);
+if(!a.length)return`<div class="card empty">${t('noTx')}</div>`;
+const dn={};a.forEach(x=>dn[x.date]=(dn[x.date]||0)+(x.type==='in'?x.amount:-x.amount));const yd=addDays(today(),-1);
+let h=`<div class="card">`,last='';a.forEach(x=>{if(x.date!==last){last=x.date;const v=dn[x.date];h+=`<div class="dh"><span>${x.date===today()?t('todayL'):x.date===yd?t('yest'):fmtDate(x.date)}</span><b class="${v<0?'out':'in'}">${v<0?'−':'+'}${money(Math.abs(v))}</b></div>`}h+=txRow(x)});return h+`</div>`}
+function rTx(){const all=mTx(cm),inc=sum(all,'in'),out=sum(all,'out');
+const used=[...new Set(all.filter(x=>x.type==='out').map(x=>x.cat))];
+let h=`<div class="card"><div class="three"><div class="box"><div class="l">${t('income')}</div><div class="v in">${money(inc)}</div></div><div class="box"><div class="l">${t('expense')}</div><div class="v out">${money(out)}</div></div></div></div>`;
+h+=`<input class="srch" id="txq" placeholder="${t('search')}" value="${esc(txQ)}">`;
+h+=`<div class="chips">${[['all',t('all')],['out',t('expense')],['in',t('income')]].concat(used.map(k=>{const c=cat('out',k);return[k,c.em+' '+c.name]})).map(([k,l])=>`<button class="chip ${txF===k?'on':''}" data-f="${k}">${esc(l)}</button>`).join('')}</div>`;
+return h+`<div id="txl">${txList()}</div>`}
+
+function rSubs(){const act=D.subs.filter(s=>!s.paused),tot=act.reduce((s,x)=>s+subMonthly(x),0);
+let h=`<div class="card bal"><div class="t2">${t('subsTotal')}</div><div class="big">${money(tot)}</div><div class="t2">${money(tot*12)} ${t('yearly')} · ${act.length} ${t('active')}</div></div>`;
+if(!D.subs.length)return h+`<div class="card empty">${t('noSubs')}<br><br><button class="btn" data-addsub>+ ${t('addSub')}</button></div>`;
+h+=`<div class="card">`;
+D.subs.slice().sort((a,b)=>(a.paused?1:0)-(b.paused?1:0)||(a.next<b.next?-1:1)).forEach(s=>{const tr=s.trial&&daysTo(s.trial)>=0;
+h+=`<div class="row ${s.paused?'dim':''}"><div class="em" style="${s.img?'':'background:'+cCol('out',s.cat,.15)}">${subIcon(s)}</div><div class="grow"><div class="t1">${esc(s.name)}</div><div class="t2"><b>${money(s.amount)}</b> ${t('per_'+(s.cycle||'m'))} · ${esc(catLabel('out',s.cat,s.sub))}</div><div class="t2">${s.paused?`<span class="tag">${icon('pause',11)} ${t('paused')}</span>`:`${t('nextPay')}: ${fmtDate(s.next)} ${dueTag(s.next)}`}${tr?`<span class="tag b">${t('trialTag',{d:fmtDate(s.trial)})}</span>`:''}</div></div><div style="display:flex;flex-direction:column;gap:5px">${s.paused?'':`<button class="btn sm" data-psub="${s.id}">${t('pay')}</button>`}<button class="btn sm sec" data-esub="${s.id}">${t('edit')}</button></div></div>`});
+return h+`</div><button class="btn full sec" data-addsub>+ ${t('addSub')}</button>`}
+
+function rLoans(){const act=D.loans.filter(loanActive),debt=act.reduce((s,l)=>s+Math.max(0,l.total-l.paid*l.rate),0),rs=act.reduce((s,l)=>s+l.rate,0);
+let h=`<div class="card"><div class="three"><div class="box"><div class="l">${t('debtLeft')}</div><div class="v out">${money(debt)}</div></div><div class="box"><div class="l">${t('ratesSum')}</div><div class="v">${money(rs)}</div></div></div></div>`;
+if(!D.loans.length)return h+`<div class="card empty">${t('noLoans')}<br><br><button class="btn" data-addloan>+ ${t('addLoan')}</button></div>`;
+h+=`<div class="card">`;
+D.loans.forEach(l=>{const p=l.paid/l.count*100,done=!loanActive(l),left=Math.max(0,l.total-l.paid*l.rate);
+h+=`<div class="row" style="align-items:flex-start"><div class="em p-blue">${icon('bank',21)}</div><div class="grow"><div class="t1">${esc(l.name)}</div><div class="t2">${l.sub?esc(subName('out',LOANCAT(),l.sub))+' · ':''}${t('rate')}: <b>${money(l.rate)}</b> · ${t('ratesOf',{a:l.paid,b:l.count})}</div><div class="bar"><i style="width:${p}%"></i></div><div class="t2">${done?t('done'):t('debtLeft')+': '+money(left)+' · '+t('nextRate')+': '+fmtDate(l.next)+' '+dueTag(l.next)}</div></div><div style="display:flex;flex-direction:column;gap:5px">${done?'':`<button class="btn sm" data-ploan="${l.id}">${t('pay')}</button>`}<button class="btn sm sec" data-eloan="${l.id}">${t('edit')}</button></div></div>`});
+return h+`</div><button class="btn full sec" data-addloan>+ ${t('addLoan')}</button>`}
+
+function donut(items,total){const r=60,C=2*Math.PI*r;let off=0,s=`<svg viewBox="0 0 160 160" width="170" height="170"><circle cx="80" cy="80" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="24"/>`;
+items.forEach((it,i)=>{const len=it.v/total*C,gp=items.length>1?2.5:0;s+=`<circle cx="80" cy="80" r="${r}" fill="none" stroke="${cCol('out',it.k)}" stroke-width="22" stroke-dasharray="${Math.max(len-gp,.1)} ${C-len+gp}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;off+=len});
+return s+`<text x="80" y="76" text-anchor="middle" font-size="11" style="fill:var(--mut)">${t('expense')}</text><text x="80" y="97" text-anchor="middle" font-size="20" font-weight="800" style="fill:var(--tx)">${short(total)}</text></svg>`}
+function hbars(rows,total){const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="hb2"><div><span>${esc(r.l)}</span><b>${money(r.v)} <span class="t2">${Math.round(r.v/total*100)}%</span></b></div><div class="bar"><i style="width:${r.v/mx*100}%"></i></div></div>`).join('')}
+function rRep(){const a=mTx(cm),outs=a.filter(x=>x.type==='out'),out=sum(a,'out');const by={};outs.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);
+const items=Object.entries(by).sort((p,q)=>q[1]-p[1]);
+if(repCat&&!by[repCat])repCat='';
+const yy=cm.slice(0,4),mn=MON[S.lang][+cm.slice(5)-1];
+let h=isBiz()?`<div class="card"><div class="ct">${t('report')}</div><div class="t2" style="margin:-4px 0 14px">${esc(D.name)} · ${mn} ${yy}</div><div class="two"><button class="btn sm" data-rep="m">${icon('print',17)} ${mn}</button><button class="btn sm" data-rep="y">${icon('print',17)} ${t('yearL',{y:yy})}</button><button class="btn sm sec" data-csv="m">${icon('export',17)} CSV ${mn}</button><button class="btn sm sec" data-csv="y">${icon('export',17)} CSV ${yy}</button></div></div>`:'';
+h+=donutCard(a,true);
+if(items.length){h+=`<div class="card" id="catlist"><div class="ct">${t('expOverview')}</div>${items.map(([k,v])=>{const c=cat('out',k);let x=`<button class="line ${repCat===k?'on':''}" data-rc="${k}"><span class="em sm" style="background:${cCol('out',k,.14)}">${c.em}</span><span class="grow">${esc(c.name)}</span><strong>${money(v)}</strong><small>${Math.round(v/out*100)}%</small></button>`;
+if(repCat===k){const bs={};outs.filter(z=>z.cat===k).forEach(z=>{const q=z.sub||'';bs[q]=(bs[q]||0)+z.amount});const rows=Object.entries(bs).map(([q,w])=>({l:q?subName('out',k,q):'— '+t('noSubSel'),v:w})).sort((p,q)=>q.v-p.v);x+=`<div class="subbox"><div class="t2" style="font-weight:700;margin:0 0 4px">${t('subsOf',{c:c.em+' '+esc(c.name)})}</div>${hbars(rows,v)}</div>`}
+return x}).join('')}<div class="hint">${t('tapCat')}</div></div>`}
+const ms=[];for(let i=5;i>=0;i--){const k=addMonths(cm+'-01',-i).slice(0,7),x=mTx(k);ms.push({k,i:sum(x,'in'),o:sum(x,'out')})}
+const mx=Math.max(1,...ms.map(m=>Math.max(m.i,m.o)));
+h+=`<div class="card"><div class="ct">${t('last6')}</div><div class="lgd"><span><i style="background:#078873"></i>${t('income')}</span><span><i style="background:#f7b159"></i>${t('expense')}</span></div><div class="bars">${ms.map(m=>`<div class="m ${m.k===cm?'cur':''}"><div class="p"><i class="bi" style="height:${m.i/mx*100}%"></i><i class="bo" style="height:${m.o/mx*100}%"></i></div><small>${MS[S.lang][+m.k.slice(5)-1]}</small></div>`).join('')}</div></div>`;
+if(outs.length){const bp={};outs.forEach(x=>{const k=x.pm||'other';bp[k]=(bp[k]||0)+x.amount});
+h+=`<div class="card"><div class="ct">${t('byPm')}</div>${hbars(Object.entries(bp).map(([k,v])=>({l:pmLbl(k).replace(/^\S+\s/,''),v})).sort((p,q)=>q.v-p.v),out)}</div>`}
+if(isBiz()){const bp={};a.forEach(x=>{if(x.ptn)bp[x.ptn]=(bp[x.ptn]||0)+x.amount});const pr=Object.entries(bp).map(([l,v])=>({l,v})).sort((p,q)=>q.v-p.v).slice(0,8);if(pr.length)h+=`<div class="card"><div class="ct">${t('byPartner')}</div>${hbars(pr,pr.reduce((s,r)=>s+r.v,0))}</div>`}
+const top=outs.slice().sort((x,y)=>y.amount-x.amount).slice(0,5);
+h+=`<div class="card"><div class="ct">${t('top')}</div>${top.length?top.map(txRow).join(''):`<div class="empty">${t('noData')}</div>`}</div>`;
+if(!isBiz())h+=upsell();
+return h}
+const upsell=()=>`<div class="card upsell" data-upsell="1"><div class="ct"><span style="display:flex;align-items:center;gap:8px">${icon('building',20)} ${t('upsT')}</span><span class="pro">PRO</span></div><div class="t2" style="font-size:13px">${t('upsS')}</div></div>`;
+
+/* ---------- FORME ---------- */
+function txForm(x,init){const ed=!!x;init=init||{};x=x||{type:init.type||'out',cat:isBiz()?(init.type==='in'?'b_prodaja':'b_roba'):(init.type==='in'?'plata':'namirnice'),sub:'',date:cm===today().slice(0,7)?today():cm+'-01',amount:init.amount||'',note:'',pm:S.lastPm||'card',oc:init.cur&&init.cur!==S.cur?init.cur:'',oa:init.amount||''};
+const c0=x.oc||S.cur,a0=x.oc?x.oa:x.amount;
+modal(ed?t('editTx'):t('addTx'),`<div class="seg" id="seg"><button class="${x.type==='out'?'on':''}" data-ty="out">− ${t('expense')}</button><button class="${x.type==='in'?'on':''}" data-ty="in">+ ${t('income')}</button></div>
+<label>${t('amount')}</label><div class="amtrow"><input id="fA" inputmode="decimal" value="${a0}" placeholder="0"><select id="fC">${curOpts(c0)}</select></div><div class="hint" id="fCv"></div>
+<label>${t('cat')}</label><div id="pk"></div>
+<div class="two"><div><label>${t('date')}</label><input id="fD" type="date" value="${x.date}"></div><div><label>${t('pmL')}</label>${pmSelect('fP',x.pm||'card')}</div></div>
+<label>${t('note')}</label><input id="fN" value="${esc(x.note)}" placeholder="${t('notePh')}">
+${isBiz()?`<label>${t('partner')}</label><input id="fPt" value="${esc(x.ptn||'')}" placeholder="${t('partnerPh')}" list="ptl" autocomplete="off"><datalist id="ptl">${partners().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+<div class="two"><div><label>${t('invNo')}</label><input id="fIn" value="${esc(x.inv||'')}"></div><div><label>${t('vat')}</label><select id="fV">${[0,10,20].map(v=>`<option value="${v}" ${v==(x.vat!=null?x.vat:(D.vatp?20:0))?'selected':''}>${v?v+'%':t('vatNone')}</option>`).join('')}</select></div></div><div class="hint" id="fVh"></div>`:''}
+${ed?`<button class="btn dan full" style="margin-top:16px" id="fDel">${icon('trash',18)} ${t('del')}</button>`:''}`,()=>{
+const am=parseAmt(document.getElementById('fA').value);if(!am){toast(t('badAmt'));return false}
+const cc=document.getElementById('fC').value,fo=cc!==S.cur;
+const o={type:pk.type,cat:pk.cat,sub:pk.sub,amount:fo?Math.round(conv(am,cc,S.cur)*100)/100:am,oa:fo?am:undefined,oc:fo?cc:undefined,date:document.getElementById('fD').value||today(),note:document.getElementById('fN').value.trim(),pm:document.getElementById('fP').value};
+if(isBiz()){o.ptn=document.getElementById('fPt').value.trim();o.inv=document.getElementById('fIn').value.trim();o.vat=+document.getElementById('fV').value}
+S.lastPm=o.pm;
+if(ed)Object.assign(D.tx.find(z=>z.id===x.id),o);else D.tx.push(Object.assign({id:uid(),ts:Date.now()},o));
+cm=o.date.slice(0,7);save();render();toast(t('saved'))});
+const pk=picker(document.getElementById('pk'),x.type,x.cat,x.sub);
+const segSet=ty=>document.querySelectorAll('#seg button').forEach(z=>z.classList.toggle('on',z.dataset.ty===ty));
+pk.onType=segSet;
+document.getElementById('seg').onclick=e=>{const b=e.target.closest('[data-ty]');if(!b||b.dataset.ty===pk.type)return;segSet(b.dataset.ty);pk.setType(b.dataset.ty)};
+const cvh=()=>{const am=parseAmt(document.getElementById('fA').value),cc=document.getElementById('fC').value;document.getElementById('fCv').textContent=cc!==S.cur&&am?'≈ '+money(conv(am,cc,S.cur))+'  ('+fxInfo()+')':'';
+const vh=document.getElementById('fVh');if(vh){const v=+document.getElementById('fV').value,A=am?conv(am,cc,S.cur):0,va=v?A*v/(100+v):0;vh.textContent=v&&A?t('vatInfo',{v:money(va),b:money(A-va)}):''}};
+document.getElementById('fA').oninput=cvh;document.getElementById('fC').onchange=cvh;if(document.getElementById('fV'))document.getElementById('fV').onchange=cvh;cvh();
+if(!ed)setTimeout(()=>document.getElementById('fA').focus(),50);
+if(ed)document.getElementById('fDel').onclick=()=>confirmDel(()=>{D.tx=D.tx.filter(z=>z.id!==x.id)})}
+
+function converter(){let f='EUR',to=S.cur==='EUR'?'RSD':S.cur;
+modal(t('conv'),`<input id="cvA" class="bigin" inputmode="decimal" value="100">
+<div class="cvrow"><select id="cvF">${curOpts(f)}</select><button type="button" class="swap" id="cvS">⇄</button><select id="cvT">${curOpts(to)}</select></div>
+<div class="cvres" id="cvR"></div><div class="hint" style="text-align:center" id="cvI"></div>
+<div class="subbox" id="cvL" style="margin-top:14px"></div>
+<div class="two" style="margin-top:12px"><button type="button" class="btn sec" id="cvU">${icon('refresh',17)} ${t('fxRefresh')}</button><button type="button" class="btn sec" id="cvX">${icon('out',17)} ${t('asExpense')}</button></div>`,()=>{},t('ok'));
+cvCalc=()=>{const a=parseAmt(document.getElementById('cvA').value)||0;f=document.getElementById('cvF').value;to=document.getElementById('cvT').value;
+document.getElementById('cvR').textContent=fmtC(conv(a,f,to),to);
+document.getElementById('cvI').textContent=`1 ${f} = ${fmtC(conv(1,f,to),to)} · ${fxInfo()}`;
+document.getElementById('cvL').innerHTML=CURS.filter(c=>c!==f).map(c=>`<div class="fxr"><span>${FLAG[c]} ${c}</span><b>${fmtC(conv(a,f,c),c)}</b></div>`).join('')};
+document.getElementById('cvA').oninput=cvCalc;document.getElementById('cvF').onchange=cvCalc;document.getElementById('cvT').onchange=cvCalc;
+document.getElementById('cvS').onclick=()=>{const F=document.getElementById('cvF'),T=document.getElementById('cvT'),x=F.value;F.value=T.value;T.value=x;cvCalc()};
+document.getElementById('cvU').onclick=()=>fetchFx(false);
+document.getElementById('cvX').onclick=()=>{const a=parseAmt(document.getElementById('cvA').value);const c=document.getElementById('cvF').value;closeM();txForm(null,{type:'out',amount:a||'',cur:c})};
+cvCalc()}
+
+function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=160,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');const m=Math.min(im.width,im.height);g.fillStyle='#fff';g.fillRect(0,0,s,s);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);cb(c.toDataURL('image/jpeg',.8))};im.onerror=()=>toast(t('imgBad'));im.src=r.result};r.onerror=()=>toast(t('imgBad'));r.readAsDataURL(file)}
+
+function subForm(s){const ed=!!s;s=s||{name:'',amount:'',cycle:'m',next:today(),cat:isBiz()?'b_softver':'pretplate',sub:'',pm:'card',icon:'',img:'',trial:'',paused:false,note:''};
+let img=s.img||'',icon=s.icon||'',pk=null;
+const prev=()=>img?`<img src="${img}" alt="">`:(icon||cat('out',pk?pk.cat:s.cat).em);
+modal(ed?t('editSub'):t('addSub'),`${ed?'':`<label style="margin-top:0">${t('quick')}</label><div class="pre">${PRE.map((p,i)=>`<button type="button" class="chip" data-pre="${i}">${p[1]} ${esc(p[0])}</button>`).join('')}</div>`}
+<label>${t('name')}</label><input id="sN" value="${esc(s.name)}" placeholder="${t('namePhS')}">
+<div class="two"><div><label>${t('amount')} (${esc(S.cur)})</label><input id="sA" inputmode="decimal" value="${s.amount}"></div><div><label>${t('cycle')}</label><select id="sC">${CYC.map(c=>`<option value="${c}" ${s.cycle===c?'selected':''}>${t('cyc_'+c)}</option>`).join('')}</select></div></div>
+<div class="two"><div><label>${t('nextPay')}</label><input id="sD" type="date" value="${s.next}"></div><div><label>${t('pmL')}</label>${pmSelect('sP',s.pm||'card')}</div></div>
+<label>${t('icon')}</label><div class="imgrow"><div class="em" id="sIm">${prev()}</div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn sm" id="sPh">${img?t('chPhoto'):t('photo')}</button><button type="button" class="btn sm sec" id="sRm" style="${img?'':'display:none'}">${IC('trash',16)} ${t('rmImg')}</button></div></div>
+<div class="emo" id="sEm">${EMO.map(e=>`<button type="button" class="${!img&&icon===e?'on':''}" data-em="${e}">${e}</button>`).join('')}</div>
+<label>${t('cat')}</label><div id="pk"></div>
+<label>${t('trial')}</label><input id="sT" type="date" value="${s.trial||''}">
+<label>${t('note')}</label><input id="sNo" value="${esc(s.note||'')}">
+<label class="ck"><input type="checkbox" id="sPa" ${s.paused?'checked':''}> ${t('pause')}</label>
+${ed?`<button class="btn dan full" style="margin-top:16px" id="sDel">${IC('trash',18)} ${t('del')}</button>`:''}`,()=>{
+const n=document.getElementById('sN').value.trim(),am=parseAmt(document.getElementById('sA').value);if(!n){toast(t('badName'));return false}if(!am){toast(t('badAmt'));return false}
+const o={name:n,amount:am,cycle:document.getElementById('sC').value,next:document.getElementById('sD').value||today(),cat:pk.cat,sub:pk.sub,pm:document.getElementById('sP').value,icon,img,trial:document.getElementById('sT').value,note:document.getElementById('sNo').value.trim(),paused:document.getElementById('sPa').checked};
+const bak=JSON.stringify(D.subs);
+if(ed)Object.assign(D.subs.find(z=>z.id===s.id),o);else D.subs.push(Object.assign({id:uid()},o));
+if(!save()){D.subs=JSON.parse(bak);return false}render();toast(t('saved'))});
+pk=picker(document.getElementById('pk'),'out',s.cat,s.sub);pk.lock=true;
+const upd=()=>{document.getElementById('sIm').innerHTML=prev();document.getElementById('sPh').textContent=img?t('chPhoto'):t('photo');document.getElementById('sRm').style.display=img?'':'none';document.querySelectorAll('#sEm button').forEach(b=>b.classList.toggle('on',!img&&b.dataset.em===icon))};
+const fi=document.getElementById('imgIn');
+document.getElementById('sPh').onclick=()=>{fi.value='';fi.onchange=e=>{const f=e.target.files[0];if(f)readImg(f,d=>{img=d;upd()})};fi.click()};
+document.getElementById('sRm').onclick=()=>{img='';upd()};
+document.getElementById('sEm').onclick=e=>{const b=e.target.closest('[data-em]');if(!b)return;icon=b.dataset.em;img='';upd()};
+const pre=document.querySelector('.pre');if(pre)pre.onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[+b.dataset.pre];document.getElementById('sN').value=p[0];icon=p[1];isBiz()?pk.set('b_softver',''):pk.set(p[3]||'pretplate',p[2]);upd();document.getElementById('sA').focus()};
+if(ed)document.getElementById('sDel').onclick=()=>confirmDel(()=>{D.subs=D.subs.filter(z=>z.id!==s.id)})}
+
+function loanForm(l){const ed=!!l;l=l||{name:'',total:'',rate:'',count:'',paid:0,next:today(),sub:isBiz()?'Rata kredita':'Keš kredit'};
+modal(ed?t('editLoan'):t('addLoan'),`<label>${t('name')}</label><input id="lN" value="${esc(l.name)}" placeholder="${t('namePhL')}">
+<label>${t('subcat')}</label><select id="lS">${subList('out',LOANCAT()).map(s=>`<option value="${esc(s.k)}" ${s.k===l.sub?'selected':''}>${esc(s.n)}</option>`).join('')}</select>
+<div class="two"><div><label>${t('rate')} (${esc(S.cur)})</label><input id="lR" inputmode="decimal" value="${l.rate}"></div><div><label>${t('count')}</label><input id="lC" inputmode="numeric" value="${l.count}"></div></div>
+<div class="two"><div><label>${t('paidCount')}</label><input id="lP" inputmode="numeric" value="${l.paid}"></div><div><label>${t('nextRate')}</label><input id="lD" type="date" value="${l.next}"></div></div>
+<label>${t('loanTotal')} (${esc(S.cur)})</label><input id="lT" inputmode="decimal" value="${l.total}" placeholder="= ${t('rate')} × ${t('count')}">
+${ed?`<button class="btn dan full" style="margin-top:16px" id="lDel">${icon('trash',18)} ${t('del')}</button>`:''}`,()=>{
+const n=document.getElementById('lN').value.trim(),r=parseAmt(document.getElementById('lR').value),c=parseInt(document.getElementById('lC').value,10),p=Math.max(0,parseInt(document.getElementById('lP').value,10)||0);
+if(!n){toast(t('badName'));return false}if(!r||!(c>0)){toast(t('badAmt'));return false}
+const tot=parseAmt(document.getElementById('lT').value)||r*c;
+const o={name:n,sub:document.getElementById('lS').value,rate:r,count:c,paid:Math.min(p,c),total:tot,next:document.getElementById('lD').value||today()};
+if(ed)Object.assign(D.loans.find(z=>z.id===l.id),o);else D.loans.push(Object.assign({id:uid()},o));save();render();toast(t('saved'))});
+if(ed)document.getElementById('lDel').onclick=()=>confirmDel(()=>{D.loans=D.loans.filter(z=>z.id!==l.id)})}
+
+function paySub(id){const s=D.subs.find(z=>z.id===id);if(!s||s.paused)return;
+D.tx.push({id:uid(),ts:Date.now(),type:'out',cat:s.cat,sub:s.sub||'',pm:s.pm||'card',amount:s.amount,date:daysTo(s.next)>0?today():s.next,note:s.name});
+s.next=advance(s.next,s.cycle||'m');save();render();toast(t('paid'))}
+function payLoan(id){const l=D.loans.find(z=>z.id===id);if(!l||!loanActive(l))return;
+D.tx.push({id:uid(),ts:Date.now(),type:'out',cat:LOANCAT(),sub:l.sub||'',pm:'trans',amount:l.rate,date:daysTo(l.next)>0?today():l.next,note:l.name+' ('+(l.paid+1)+'/'+l.count+')'});
+l.paid++;l.next=addMonths(l.next,1);save();render();toast(t('paid'))}
+
+function settings(){const curs=CURS;
+const own=[];Object.keys(D.cs||{}).forEach(c=>(D.cs[c]||[]).forEach(x=>{const ty=LIST('in').some(z=>z[0]===c)?'in':'out';own.push({c,ty,x})}));
+modal(t('settings'),`${instBtn()}<label>${t('look')}</label><div class="seg seg3" id="thm">${[['auto','auto'],['light','sun'],['dark','moon']].map(([k,i])=>`<button type="button" data-th="${k}" class="${(S.theme||'auto')===k?'on':''}">${icon(i,17)} ${t('th_'+k)}</button>`).join('')}</div><div class="sw" id="acc">${ACC.map(a=>`<button type="button" data-ac="${a[0]}" class="${(S.accent||'green')===a[0]?'on':''}" title="${S.lang==='sr'?a[3]:a[4]}" style="background:linear-gradient(135deg,${a[1]},${a[2]})"></button>`).join('')}</div>
+<label>${t('lang')}</label><div class="seg" id="lg"><button class="${S.lang==='sr'?'on':''}" data-l="sr">🇷🇸 Srpski</button><button class="${S.lang==='en'?'on':''}" data-l="en">🇬🇧 English</button></div>
+<label>${t('cur')}</label><select id="cu">${curOpts(S.cur)}</select><label class="ck" style="font-size:13px"><input type="checkbox" id="cvAll"> ${t('convAll')}</label>
+<label>${t('fxRates')}</label><div class="subbox">${CURS.filter(c=>c!=='RSD').map(c=>`<div class="fxr" style="align-items:center"><span>${FLAG[c]} 1 ${c} =</span><span style="display:flex;align-items:center;gap:6px"><input data-fx="${c}" inputmode="decimal" style="width:110px;padding:7px 9px" value="${+rate(c).toFixed(4)}"> RSD</span></div>`).join('')}<div class="hint">${fxInfo()}</div><button type="button" class="btn sm" style="margin-top:8px" id="fxU">${icon('refresh',17)} ${t('fxRefresh')}</button></div>
+<label>${t('mySubs')}</label>${own.length?`<div class="chips">${own.map(o=>`<button type="button" class="chip" data-rmc="${o.c}|${o.x.k}">${cat(o.ty,o.c).em} ${esc(o.x.n)} ${icon('close',14)}</button>`).join('')}</div>`:`<div class="hint">${t('noneOwn')}</div>`}
+${isBiz()?`<button type="button" class="btn full" style="margin-top:14px" id="edF">${t('firmData')}</button><label>${t('myCats')}</label>${['out','in'].some(ty=>(D.cc[ty]||[]).length)?`<div class="chips">${['out','in'].flatMap(ty=>(D.cc[ty]||[]).map(c=>`<button type="button" class="chip" data-rmcc="${ty}|${c.id}">${c.em} ${esc(c.n)} ${icon('close',14)}</button>`)).join('')}</div>`:`<div class="hint">${t('noneCats')}</div>`}`:`<button type="button" class="btn full sec" style="margin-top:14px" id="edF">${t('firmsPro')}</button>`}
+<label>${t('budPer')}</label>${LIST('out').map(c=>`<div class="row" style="padding:5px 0"><div class="em" style="width:34px;height:34px;font-size:17px">${c[3]}</div><div class="grow" style="font-size:14px">${esc(S.lang==='sr'?c[1]:c[2])}</div><input style="width:120px" inputmode="decimal" data-b="${c[0]}" value="${D.bud[c[0]]||''}" placeholder="—"></div>`).join('')}
+<label>${t('backup')}</label><div class="two"><button class="btn sec" id="ex">${t('exp')}</button><button class="btn sec" id="im">${t('imp')}</button></div><input type="file" id="imf" accept=".json,application/json" style="display:none">
+<button class="btn sec full" style="margin-top:10px" id="dm">${icon('flask',18)} ${t('demo')}</button>
+<button class="btn dan full" style="margin-top:10px" id="wp">${icon('trash',18)} ${t('wipe')}</button>`,()=>{
+const b={};document.querySelectorAll('[data-b]').forEach(i=>{const v=parseAmt(i.value);if(v)b[i.dataset.b]=v});
+const nr={};let ch=false;document.querySelectorAll('[data-fx]').forEach(i=>{const v=parseFloat(String(i.value).replace(',','.'));if(v>0){nr[i.dataset.fx]=v;if(Math.abs(v-+rate(i.dataset.fx).toFixed(4))>1e-9)ch=true}});if(ch)S.fx={r:nr,date:today(),src:'MAN'};
+const nc=document.getElementById('cu').value;if(nc!==S.cur&&document.getElementById('cvAll').checked){const old=S.cur,f=v=>Math.round(conv(v,old,nc)*100)/100;[S].concat(S.firms||[]).forEach(B=>{(B.tx||[]).forEach(x=>{if(x.oc===nc){x.amount=x.oa;delete x.oa;delete x.oc}else x.amount=f(x.amount)});(B.subs||[]).forEach(x=>x.amount=f(x.amount));(B.loans||[]).forEach(l=>{l.rate=f(l.rate);l.total=f(l.total)});if(B!==D&&B.bud)Object.keys(B.bud).forEach(k=>B.bud[k]=f(B.bud[k]))});Object.keys(b).forEach(k=>b[k]=f(b[k]))}
+S.cur=nc;D.bud=b;save();render();toast(t('saved'))});
+document.getElementById('fxU').onclick=()=>fetchFx(false).then(()=>{closeM();settings()});
+const ib=document.getElementById('instB');if(ib)ib.onclick=doInstall;
+document.getElementById('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;save();applyTheme();document.querySelectorAll('#thm button').forEach(z=>z.classList.toggle('on',z===b))};
+document.getElementById('acc').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;S.accent=b.dataset.ac;save();applyTheme();document.querySelectorAll('#acc button').forEach(z=>z.classList.toggle('on',z===b))};
+document.getElementById('edF').onclick=()=>{closeM();isBiz()?firmForm(D):switcher()};
+document.querySelectorAll('[data-rmcc]').forEach(b=>b.onclick=()=>{const[ty,id]=b.dataset.rmcc.split('|');D.cc[ty]=(D.cc[ty]||[]).filter(x=>x.id!==id);save();b.remove()});
+document.getElementById('lg').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lang=b.dataset.l;save();render();settings()};
+document.querySelectorAll('[data-rmc]').forEach(b=>b.onclick=()=>{const[c,k]=b.dataset.rmc.split('|');D.cs[c]=(D.cs[c]||[]).filter(x=>x.k!==k);save();b.remove()});
+document.getElementById('ex').onclick=()=>{const bl=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='novcanik-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()};
+document.getElementById('im').onclick=()=>document.getElementById('imf').click();
+document.getElementById('imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;S=Object.assign(def(),d);S.cs=S.cs||{};S.firms=S.firms||[];book();save();closeM();render();toast(t('impOk'))}catch(x){toast(t('impBad'))}};r.readAsText(f)};
+document.getElementById('dm').onclick=()=>{isBiz()?bizDemo():demo();closeM();render();toast(t('saved'))};
+document.getElementById('wp').onclick=()=>modal(t('delT'),`<p>${t('wipeQ')}</p>`,()=>{const l=S.lang;S=def();S.lang=l;book();save();render();toast(t('deleted'))},t('del'),'dan')}
+
+function demo(){const m0=today().slice(0,7);const add=(mo,d,type,c,sb,a,n,pm)=>D.tx.push({id:uid(),ts:Date.now()+D.tx.length,type,cat:c,sub:sb,amount:a,date:addMonths(m0+'-01',mo).slice(0,8)+pad(d),note:n,pm:pm||'card'});
+for(let i=-5;i<=0;i++){const f=1+((i*7)%5)/20;add(i,1,'in','plata','Plata',95000,'Plata','trans');if(i%2)add(i,12,'in','honorar','Frilens',15000,'Honorar','trans');add(i,2,'out','stan','Kirija',35000,'Stanarina','trans');add(i,4,'out','namirnice','Supermarket',Math.round(9800*f),'Maxi');add(i,9,'out','namirnice','Pijaca',Math.round(3400*f),'Kalenić pijaca','cash');add(i,11,'out','namirnice','Hleb i pekara',Math.round(1900*f),'Pekara','cash');add(i,6,'out','racuni','Infostan',Math.round(5900*f),'Infostan','ips');add(i,6,'out','racuni','Struja',Math.round(4100*f),'EPS','ips');add(i,7,'out','prevoz','Gorivo',Math.round(6500*f),'Gorivo');add(i,10,'out','hrana','Dostava hrane',Math.round(2600*f),'Wolt');add(i,13,'out','hrana','Kafić',Math.round(1600*f),'Kafa sa drugaricom','cash');add(i,8,'out','krediti','Keš kredit',12400,'Keš kredit','trans');add(i,5,'out','lepota','Frizer',1800,'Frizer','cash');add(i,3,'out','navike','Cigarete',Math.round(4200*f),'Cigarete','cash');if(i%3===0)add(i,13,'out','odeca','Obuća',7800,'Patike');add(i,14,'out','zabava','Bioskop',1500,'Bioskop');add(i,15,'out','ljubimci','Hrana za ljubimce',2400,'Granule za psa');add(i,16,'out','zdravlje','Apoteka / lekovi',Math.round(1700*f),'Apoteka')}
+const ex=(mo,dd,c,sb,a,n,pm,oa,oc)=>D.tx.push({id:uid(),ts:Date.now()+D.tx.length,type:'out',cat:c,sub:sb,amount:a,date:addMonths(m0+'-01',mo).slice(0,8)+pad(dd),note:n,pm:pm||'card',oa,oc});
+ex(0,5,'putovanja','Smeštaj / hotel',Math.round(conv(120,'EUR','RSD')),'Hotel – Budimpešta','card',120,'EUR');ex(0,9,'online','Temu',3450,'Temu porudžbina');ex(0,12,'baksis','Muzičari u kafani',2000,'Tamburaši','cash');ex(-1,19,'proslave','Slava – hrana i piće',18500,'Sveti Nikola – nabavka','cash');ex(-2,10,'zimnica','Paprika za ajvar',6200,'Paprika 50 kg','cash');ex(0,7,'digital','Kupovine u igrici',1200,'Dijamanti za igricu');
+D.tx.push({id:uid(),ts:Date.now(),type:'in',cat:'dijaspora',sub:'Od porodice iz inostranstva',amount:Math.round(conv(200,'EUR','RSD')),oa:200,oc:'EUR',date:m0+'-03',note:'Brat iz Nemačke',pm:'trans'});
+const d=n=>today().slice(0,8)+pad(n);
+D.subs.push({id:uid(),name:'Netflix',amount:1399,cycle:'m',next:d(18),cat:'pretplate',sub:'Striming video',icon:'🎬',pm:'card'},{id:uid(),name:'Spotify',amount:799,cycle:'m',next:today(),cat:'pretplate',sub:'Muzika',icon:'🎵',pm:'card'},{id:uid(),name:'Teretana',amount:3500,cycle:'m',next:addMonths(today(),1).slice(0,8)+'03',cat:'sport',sub:'Teretana',icon:'🏋️',pm:'cash'},{id:uid(),name:'Yettel',amount:2290,cycle:'m',next:d(22),cat:'telefon',sub:'Mobilni račun',icon:'📱',pm:'ips'},{id:uid(),name:'Google One',amount:2990,cycle:'y',next:addMonths(today(),2),cat:'pretplate',sub:'Cloud skladište',icon:'☁️',pm:'card'},{id:uid(),name:'ChatGPT Plus',amount:2350,cycle:'m',next:d(27),cat:'pretplate',sub:'AI alati',icon:'🤖',pm:'card',trial:addDays(today(),9)},{id:uid(),name:'HBO Max',amount:899,cycle:'m',next:d(20),cat:'pretplate',sub:'Striming video',icon:'🎬',pm:'card',paused:true});
+D.loans.push({id:uid(),name:'Keš kredit',sub:'Keš kredit',rate:12400,count:36,paid:14,total:446400,next:d(25)},{id:uid(),name:'Televizor na rate',sub:'Rate na kartici',rate:5000,count:12,paid:9,total:60000,next:d(20)});
+D.bud={namirnice:20000,hrana:5000,zabava:4000,prevoz:7000,navike:4000};save()}
+
+
+/* ---------- FIRME I PRO ---------- */
+const PRICE={m:'590 RSD',y:'4.990 RSD'};
+function firmLogo(f){return f.logo?`<img src="${f.logo}" alt="">`:`<span class="ini">${esc((f.name||'?').trim().charAt(0).toUpperCase())}</span>`}
+function proStatus(){const p=S.pro||{};if(p.active)return t('proActive');if(p.trial)return proLeft()>=0?t('trialLeft',{n:proLeft()}):t('trialEnd');return''}
+function partners(){const c={};D.tx.forEach(x=>{if(x.ptn)c[x.ptn]=(c[x.ptn]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,60)}
+function buy(plan){if(window.Billing&&window.Billing.buy)window.Billing.buy(plan);else toast(t('billNA'))}
+window.setPro=on=>{S.pro=S.pro||{};S.pro.active=!!on;save();book();render()};
+function proScreen(after){const used=!!(S.pro&&S.pro.trial),ok=proOk();
+modal(t('proT'),`<div class="prohero">${icon('building',42)}</div><p style="text-align:center;font-weight:800;font-size:16px">${t('proSub')}</p>
+<ul class="plist">${['proF1','proF2','proF3','proF4','proF5','proF6','proF7'].map(k=>`<li>${t(k)}</li>`).join('')}</ul>
+<div class="plans"><button type="button" data-plan="m"><b>${PRICE.m}</b><span>${t('buyM')}</span></button><button type="button" class="best" data-plan="y"><i>${t('saveY')}</i><b>${PRICE.y}</b><span>${t('buyY')}</span></button></div>
+<div class="hint" style="text-align:center;margin-top:10px">${proStatus()}</div>`,()=>{if(!used){S.pro=Object.assign(S.pro||{},{trial:today()});save();toast(t('trialOn'));if(after)setTimeout(after,0)}else if(ok&&after)setTimeout(after,0)},used?t('ok'):t('trial14'));
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>buy(b.dataset.plan))}
+function pick(id){if(id==='p'){S.mode='p'}else{if(!proOk()){closeM();setTimeout(()=>proScreen(()=>{S.mode=id;save();book();render()}),0);return}S.mode=id}save();book();closeM();tab='home';render();window.scrollTo(0,0)}
+function switcher(){const fs=S.firms||[];
+modal(t('switchT'),`<div class="row prow ${!isBiz()?'on':''}" data-pick="p"><div class="em p-mint">${icon('user',21)}</div><div class="grow"><div class="t1">${t('personal')}</div><div class="t2">${t('personalFree')}</div></div>${!isBiz()?icon('check',20):''}</div>
+${fs.map(f=>`<div class="row prow ${D===f?'on':''}" data-pick="${f.id}"><div class="em flogo" style="background:#fff">${firmLogo(f)}</div><div class="grow"><div class="t1">${esc(f.name)}</div><div class="t2">${f.pib?'PIB '+esc(f.pib)+' · ':''}<span class="pro">PRO</span> ${proOk()?'':icon('lock',13)}</div></div>${D===f?icon('check',20):''}</div>`).join('')}
+<button type="button" class="btn full" style="margin-top:12px" id="addF">+ ${t('addFirm')} <span class="pro">PRO</span></button>
+<div class="hint" style="text-align:center;margin-top:8px">${proStatus()}</div>`,()=>{},t('ok'));
+document.querySelector('#modal .mb').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(b.dataset.pick)});
+document.getElementById('addF').onclick=()=>{closeM();setTimeout(()=>proOk()?firmForm():proScreen(()=>firmForm()),0)}}
+function readLogo(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=320,k=Math.min(M/im.width,M/im.height,1),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const png=/png|svg|webp|gif/.test(file.type);if(!png){g.fillStyle='#fff';g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);cb(png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88))};im.onerror=()=>toast(t('imgBad'));im.src=r.result};r.onerror=()=>toast(t('imgBad'));r.readAsDataURL(file)}
+function firmForm(f){const ed=!!f;const v=f||{name:'',logo:'',pib:'',mb:'',addr:'',city:'',phone:'',email:'',acct:'',act:'',vatp:false};let logo=v.logo||'';
+const lg=()=>logo?`<img src="${logo}" alt="">`:icon('building',26);
+const fld=(id,lab,val,extra)=>`<label>${lab}</label><input id="${id}" value="${esc(val||'')}" ${extra||''}>`;
+modal(ed?t('editFirm'):t('addFirm'),`<label style="margin-top:0">${t('fLogo')}</label><div class="imgrow"><div class="em flogo" id="fLg" style="background:#fff">${lg()}</div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn sm" id="fLb">${logo?t('chLogo'):t('addLogo')}</button><button type="button" class="btn sm sec" id="fLr" style="${logo?'':'display:none'}">${icon('trash',16)} ${t('rmImg')}</button></div></div>
+${fld('fNm',t('fName')+' *',v.name,`placeholder="${t('fNamePh')}"`)}${fld('fAc',t('act'),v.act,`placeholder="${t('actPh')}"`)}
+<div class="two"><div>${fld('fPib',t('pib'),v.pib,'inputmode="numeric" maxlength="9"')}</div><div>${fld('fMb',t('mb'),v.mb,'inputmode="numeric" maxlength="8"')}</div></div>
+${fld('fAd',t('addr'),v.addr)}<div class="two"><div>${fld('fCi',t('city'),v.city)}</div><div>${fld('fPh',t('phone'),v.phone,'inputmode="tel"')}</div></div>
+${fld('fEm',t('email'),v.email,'inputmode="email"')}${fld('fAcc',t('acct'),v.acct)}
+<label class="ck"><input type="checkbox" id="fVp" ${v.vatp?'checked':''}> ${t('vatPayer')}</label>
+${ed?`<button type="button" class="btn dan full" style="margin-top:16px" id="fDl">${icon('trash',18)} ${t('delFirm')}</button>`:''}`,()=>{
+const g=id=>document.getElementById(id).value.trim();const n=g('fNm');if(!n){toast(t('badName'));return false}
+const pib=g('fPib'),mb=g('fMb');if(pib&&!/^\d{9}$/.test(pib)){toast(t('badPib'));return false}if(mb&&!/^\d{8}$/.test(mb)){toast(t('badMb'));return false}
+const o={name:n,logo,pib,mb,act:g('fAc'),addr:g('fAd'),city:g('fCi'),phone:g('fPh'),email:g('fEm'),acct:g('fAcc'),vatp:document.getElementById('fVp').checked};
+if(ed)Object.assign(f,o);else{const nf=Object.assign({id:'f_'+uid(),tx:[],subs:[],loans:[],bud:{},cs:{},cc:{out:[],in:[]}},o);S.firms=S.firms||[];S.firms.push(nf);S.mode=nf.id}
+if(!save())return false;book();tab='home';render();toast(t('saved'))});
+const fi=document.getElementById('imgIn');const upd=()=>{document.getElementById('fLg').innerHTML=lg();document.getElementById('fLb').textContent=logo?t('chLogo'):t('addLogo');document.getElementById('fLr').style.display=logo?'':'none'};
+document.getElementById('fLb').onclick=()=>{fi.value='';fi.onchange=e=>{const x=e.target.files[0];if(x)readLogo(x,d=>{logo=d;upd()})};fi.click()};
+document.getElementById('fLr').onclick=()=>{logo='';upd()};
+if(ed)document.getElementById('fDl').onclick=()=>modal(t('delT'),`<p>${t('delFirmQ',{n:esc(f.name)})}</p>`,()=>{S.firms=S.firms.filter(z=>z!==f);if(S.mode===f.id)S.mode='p';book();save();render();toast(t('deleted'))},t('del'),'dan')}
+
+function perTx(per){const y=cm.slice(0,4);return(per==='y'?D.tx.filter(x=>x.date.slice(0,4)===y):mTx(cm)).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts)}
+function perLabel(per){return per==='y'?t('yearL',{y:cm.slice(0,4)}):MON[S.lang][+cm.slice(5)-1]+' '+cm.slice(0,4)}
+function download(txt,name,type){const bl=new Blob([txt],{type});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csv(per){const rows=perTx(per);const sr=S.lang==='sr';
+const H=sr?['Datum','Tip','Kategorija','Potkategorija','Partner','Broj fakture','Opis','Iznos','Valuta','PDV %','PDV','Osnovica','Način plaćanja','Originalni iznos','Originalna valuta']:['Date','Type','Category','Subcategory','Partner','Invoice no.','Description','Amount','Currency','VAT %','VAT','Net','Payment method','Original amount','Original currency'];
+const q=v=>{v=String(v??'');return/[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const L=[H.join(';')].concat(rows.map(x=>{const va=vatAmt(x);return[x.date,x.type==='in'?t('qIn'):t('qOut'),cat(x.type,x.cat).name,subName(x.type,x.cat,x.sub),x.ptn||'',x.inv||'',x.note||'',n(x.type==='in'?x.amount:-x.amount),S.cur,x.vat||0,n(va),n(x.amount-va),pmLbl(x.pm).replace(/^\S+\s/,''),x.oc?n(x.oa):'',x.oc||''].map(q).join(';')}));
+const nm=(isBiz()?D.name:'licno').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'_')||'izvestaj';
+download('\ufeff'+L.join('\r\n'),nm+'_'+(per==='y'?cm.slice(0,4):cm)+'.csv','text/csv;charset=utf-8')}
+function report(per){noHide=true;try{report0(per)}finally{noHide=false}}
+function report0(per){const f=D,rows=perTx(per),inc=sum(rows,'in'),out=sum(rows,'out'),res=inc-out;
+const vi=rows.filter(x=>x.type==='out').reduce((s,x)=>s+vatAmt(x),0),vo=rows.filter(x=>x.type==='in').reduce((s,x)=>s+vatAmt(x),0);
+const grp=ty=>{const g={};rows.filter(x=>x.type===ty).forEach(x=>g[x.cat]=(g[x.cat]||0)+x.amount);return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+const tbl=(ty,tot)=>{const g=grp(ty);return g.length?`<table><tr><th>${t('cat')}</th><th class="r">${t('amount')}</th><th class="r">%</th></tr>${g.map(([k,v])=>{const c=cat(ty,k);return`<tr><td>${c.em} ${esc(c.name)}</td><td class="r">${money(v)}</td><td class="r">${Math.round(v/tot*100)}%</td></tr>`}).join('')}<tr><td><b>${t('total')}</b></td><td class="r"><b>${money(tot)}</b></td><td></td></tr></table>`:`<p>${t('noData')}</p>`};
+const det=[f.act,[f.addr,f.city].filter(Boolean).join(', '),[f.pib?'PIB: '+f.pib:'',f.mb?'MB: '+f.mb:''].filter(Boolean).join(' · '),f.acct?t('acct')+': '+f.acct:'',[f.phone,f.email].filter(Boolean).join(' · ')].filter(Boolean).map(esc).join('<br>');
+const el=document.getElementById('prt');
+el.innerHTML=`<div class="pbar"><button type="button" class="btn sec" id="pX">${icon('close',18)} ${t('closeB')}</button><button type="button" class="btn" id="pP">${icon('print',18)} ${t('print')}</button><button type="button" class="btn sec" id="pC">${icon('export',18)} ${t('csvB')}</button></div>
+<div class="ppage"><div class="phead"><div class="pl">${f.logo?`<img src="${f.logo}" alt="">`:`<span style="color:#007964">${icon('building',40)}</span>`}</div><div><h2>${esc(f.name)}</h2><div class="pdet">${det}</div></div></div>
+<div class="ptitle">${t('repTitle')} · ${perLabel(per)}</div>
+<div class="psum"><div><span>${t('income')}</span><b style="color:#059669">${money(inc)}</b></div><div><span>${t('expense')}</span><b style="color:#e11d48">${money(out)}</b></div><div><span>${t('result')}</span><b>${money(res)}</b></div>${f.vatp||vi||vo?`<div><span>${t('vatOut')} / ${t('vatIn')}</span><b>${money(vo)} / ${money(vi)}</b></div><div><span>${vo-vi>=0?t('vatDue'):t('vatRef')}</span><b>${money(Math.abs(vo-vi))}</b></div>`:''}</div>
+<h3>${t('expense')}</h3>${tbl('out',out)}<h3>${t('income')}</h3>${tbl('in',inc)}
+<h3>${t('txs')} (${rows.length})</h3><table><tr><th>${t('date')}</th><th>${t('note')} / ${t('partner').split(' (')[0]}</th><th>${t('cat')}</th><th>${t('invNo')}</th><th class="r">${t('vat')}</th><th class="r">${t('amount')}</th></tr>
+${rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${esc(x.note||subName(x.type,x.cat,x.sub)||'')}${x.ptn?'<br><span style="color:#666">'+esc(x.ptn)+'</span>':''}</td><td>${esc(catLabel(x.type,x.cat,x.sub))}</td><td>${esc(x.inv||'')}</td><td class="r">${x.vat?money(vatAmt(x)):''}</td><td class="r" style="color:${x.type==='in'?'#059669':'#e11d48'}">${x.type==='in'?'+':'−'}${money(x.amount)}</td></tr>`).join('')}</table>
+<div class="pfoot">${t('generated',{d:fmtDate(today())})}</div></div>`;
+el.classList.add('on');el.scrollTop=0;
+document.getElementById('pX').onclick=()=>{el.classList.remove('on');el.innerHTML=''};
+document.getElementById('pP').onclick=()=>{if(window.Billing&&window.Billing.print)window.Billing.print();else window.print()};
+document.getElementById('pC').onclick=()=>csv(per)}
+function bizDemo(){const m0=today().slice(0,7);let n=100;const add=(mo,d,type,c,sb,a,note,ptn,vat,pm)=>D.tx.push({id:uid(),ts:Date.now()+D.tx.length,type,cat:c,sub:sb,amount:a,date:addMonths(m0+'-01',mo).slice(0,8)+pad(d),note,ptn,vat,pm:pm||'trans',inv:type==='in'?'F-'+(n++)+'/'+m0.slice(0,4):''});
+for(let i=-5;i<=0;i++){const f=1+((i*7)%5)/20;
+add(i,3,'in','b_prodaja','Veleprodaja',Math.round(480000*f),'Isporuka kuhinja','Kuhinje Lux doo',20);add(i,15,'in','b_usl_in','Montaža',Math.round(160000*f),'Montaža nameštaja','Stan Invest doo',20);
+add(i,5,'out','b_roba','Sirovine',Math.round(210000*f),'Iverica i kant traka','Drvo Market doo',20);add(i,10,'out','b_plate','Neto plate',180000,'Plate – 3 radnika','',0);add(i,10,'out','b_plate','Porezi i doprinosi na plate',95000,'Doprinosi','Poreska uprava',0);
+add(i,1,'out','b_prostor','Zakup magacina',60000,'Zakup radionice','Petrović Nekretnine',0);add(i,8,'out','b_prostor','Struja',Math.round(24000*f),'Struja – radionica','EPS',20);add(i,12,'out','b_knjig','Knjigovođa',15000,'Knjigovodstvo','Biro Bilans',0);
+add(i,18,'out','b_vozila','Gorivo',Math.round(32000*f),'Dizel – kombi','NIS Petrol',20,'card');add(i,20,'out','b_marketing','Facebook i Instagram oglasi',12000,'Kampanja','Meta',0,'card');add(i,25,'out','b_porezi','PDV za uplatu',Math.round(45000*f),'PDV prethodni mesec','Poreska uprava',0)}
+const d=k=>today().slice(0,8)+pad(k);
+D.subs.push({id:uid(),name:'Microsoft 365',amount:1500,cycle:'m',next:d(22),cat:'b_softver',sub:'Microsoft 365 / Google Workspace',icon:'💻',pm:'card'},{id:uid(),name:'Knjigovodstveni softver',amount:2900,cycle:'m',next:d(26),cat:'b_softver',sub:'Knjigovodstveni softver',icon:'📒',pm:'trans'},{id:uid(),name:'Domen i hosting',amount:9600,cycle:'y',next:addMonths(today(),3),cat:'b_marketing',sub:'Domen i hosting',icon:'🌐',pm:'card'});
+D.loans.push({id:uid(),name:'Lizing kombija',sub:'Rata kredita',rate:38000,count:48,paid:20,total:1824000,next:d(27)});
+D.bud={b_marketing:15000,b_vozila:35000,b_kanc:5000};save()}
+
+
+/* ---------- UVODNI EKRAN ---------- */
+const OB=[{e:'💰',f:['💳','🪙','📈'],sr:['Sav novac na jednom mestu','Troškovi, prihodi, pretplate i krediti – pregledno, brzo i lepo.'],en:['All your money in one place','Expenses, income, subscriptions and loans – clear, fast and beautiful.']},
+{e:'📊',f:['🛒','⛽','🎉'],sr:['Znajte gde odlazi svaki dinar','1.000+ kategorija, budžeti, izveštaji i konvertor valuta po kursu NBS.'],en:['Know where every coin goes','1,000+ categories, budgets, reports and a currency converter.']},
+{e:'🏢',f:['🧾','🖨️','⭐'],sr:['I za vašu firmu','PRO: logo firme, PDV, partneri i izveštaj za knjigovođu – na dodir.'],en:['For your business too','PRO: business logo, VAT, partners and an accountant report – in one tap.']}];
+function onboard(){let i=0;const el=document.createElement('div');el.id='onb';document.body.appendChild(el);
+const draw=()=>{const o=OB[i],L=o[S.lang]||o.sr,last=i===OB.length-1;el.innerHTML=`<div class="ob-top"><div class="ob-lang">${['sr','en'].map(l=>`<button type="button" data-ol="${l}" class="${S.lang===l?'on':''}">${l==='sr'?'🇷🇸 SR':'🇬🇧 EN'}</button>`).join('')}</div></div>
+<div class="ob-art"><div class="ob-blob">${o.e}</div>${o.f.map((x,k)=>`<span class="ob-f f${k}">${x}</span>`).join('')}</div>
+<div class="ob-txt"><h2>${L[0]}</h2><p>${L[1]}</p>${last?`<div class="ob-sw">${ACC.map(a=>`<button type="button" data-oa="${a[0]}" class="${(S.accent||'green')===a[0]?'on':''}" style="background:linear-gradient(135deg,${a[1]},${a[2]})"></button>`).join('')}</div><div class="ob-swl">${t('pickColor')}</div>`:''}
+<div class="ob-dots">${OB.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+<div class="ob-btns"><button type="button" class="ob-skip" data-obx="1">${t('obSkip')}</button><button type="button" class="ob-next" data-obn="1">${last?t('obStart'):t('obNext')} ${icon('right',18)}</button></div></div>`};
+const fin=()=>{S.seen=1;save();el.classList.add('out');setTimeout(()=>el.remove(),320);render.k='';render()};
+el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.ol){S.lang=d.ol;save();render();draw();return}if(d.oa){S.accent=d.oa;save();applyTheme();draw();return}if(d.obx)return fin();if(d.obn){if(i===OB.length-1)return fin();i++;draw()}};
+let tx0=null;el.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;tx0=null;if(dx<-50&&i<OB.length-1){i++;draw()}else if(dx>50&&i>0){i--;draw()}});
+draw()}
+
+
+function monthPicker(){let y=+cm.slice(0,4);const body=()=>`<div class="yr"><button type="button" class="ib" data-py="-1" aria-label="prev">${icon('left')}</button><b>${y}</b><button type="button" class="ib" data-py="1" aria-label="next">${icon('right')}</button></div><div class="months">${MON[S.lang].map((n,i)=>{const k=y+'-'+pad(i+1);return`<button type="button" class="btn ${k===cm?'':'sec'}" data-pmo="${k}">${n}</button>`}).join('')}</div>`;
+modal(t('pickMonth'),body(),()=>{},t('ok'));const mb=document.querySelector('#modal .mb');mb.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.py){y+=+b.dataset.py;mb.innerHTML=body();return}if(b.dataset.pmo){cm=b.dataset.pmo;txF='all';closeM();render()}}}
+
+/* ---------- INSTALACIJA (PWA) ---------- */
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const m=document.querySelector('#modal.on #thm');if(m){closeM();settings()}});
+window.addEventListener('appinstalled',()=>{instEv=null;toast(t('instDone'))});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+function instBtn(){const ua=navigator.userAgent,and=/android/i.test(ua);let b;
+if(isStandalone())b=`<div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--a1)">${icon('check',20)} ${t('dlDone')}</div>`;
+else if(instEv)b=`<button type="button" class="btn full" id="instB">${icon('export',19)} ${t('dlBtn')}</button><div class="hint" style="text-align:center">${t('dlSub')}</div>`;
+else b=`<div style="display:flex;gap:10px;align-items:flex-start"><span class="em sm p-mint">${icon('export',18)}</span><div style="font-size:14px;line-height:1.45">${t(isIOS()?'dlIos':and?'dlAnd':'dlPc')}</div></div><div class="hint">${t('dlSub')}</div>`;
+return`<label style="margin-top:0">${t('dlT')}</label><div class="subbox" style="margin:0 0 4px">${b}</div>`}
+async function doInstall(){if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;closeM()}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- DOGAĐAJI ---------- */
+document.getElementById('nav').onclick=e=>{if(e.target.closest('#navAdd'))return document.getElementById('fab').click();const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;tab=k==='obl'?lastObl:k;render();window.scrollTo(0,0)}};
+document.getElementById('tnav').onclick=e=>document.getElementById('nav').onclick(e);
+document.getElementById('pm').onclick=()=>{cm=addMonths(cm+'-01',-1).slice(0,7);txF='all';render()};
+document.getElementById('nm').onclick=()=>{cm=addMonths(cm+'-01',1).slice(0,7);txF='all';render()};
+document.getElementById('setB').onclick=settings;
+document.getElementById('addD').onclick=()=>document.getElementById('fab').click();
+document.getElementById('ml').onclick=monthPicker;
+document.getElementById('prof').onclick=switcher;
+document.getElementById('fab').onclick=()=>tab==='subs'?subForm():tab==='loans'?loanForm():txForm();
+document.getElementById('main').oninput=e=>{if(e.target.id==='txq'){txQ=e.target.value;document.getElementById('txl').innerHTML=txList()}};
+document.getElementById('main').onclick=e=>{const g=a=>e.target.closest('['+a+']');let b;
+if(b=g('data-psub'))return paySub(b.dataset.psub);
+if(b=g('data-ploan'))return payLoan(b.dataset.ploan);
+if(b=g('data-esub'))return subForm(D.subs.find(z=>z.id===b.dataset.esub));
+if(b=g('data-eloan'))return loanForm(D.loans.find(z=>z.id===b.dataset.eloan));
+if(g('data-addsub'))return subForm();if(g('data-addloan'))return loanForm();
+if(b=g('data-f')){txF=b.dataset.f;return render()}
+if(g('data-hide')){S.hide=!S.hide;save();return render()}
+if(b=g('data-txf')){tab='tx';txF=b.dataset.txf;render();window.scrollTo(0,0);return}
+if(b=g('data-scroll')){const el=document.getElementById(b.dataset.scroll);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+if(b=g('data-obl')){tab=lastObl=b.dataset.obl;return render()}
+if(b=g('data-rep'))return report(b.dataset.rep);
+if(b=g('data-csv'))return csv(b.dataset.csv);
+if(g('data-upsell'))return switcher();
+if(b=g('data-qa')){const q=b.dataset.qa;return q==='rep'?report('m'):q==='fx'?converter():q==='sub'?subForm():txForm(null,{type:q})}
+if(b=g('data-go')){tab=b.dataset.go==='obl'?lastObl:b.dataset.go;render();window.scrollTo(0,0);return}
+if(b=g('data-gorc')){tab='rep';repCat=b.dataset.gorc;render();window.scrollTo(0,0);return}
+if(b=g('data-rc')){repCat=repCat===b.dataset.rc?'':b.dataset.rc;return render()}
+if(b=g('data-etx'))return txForm(D.tx.find(z=>z.id===b.dataset.etx))};
+book();
+render();
+if(!S.seen){if(S.tx.length||(S.firms||[]).length||S.subs.length){S.seen=1;save()}else onboard()}
+if(!S.fx||S.fx.date!==today())fetchFx(true);
+</script>
+</body>
+</html>
