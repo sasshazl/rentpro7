@@ -530,11 +530,22 @@ function editCene(aptId,from,to){
 function brisiCene(){const od=V('ce_od'),dd=V('ce_do'),ap=A(V('ce_a'));if(!od||!dd||dd<od){toast('Proverite datume.');return}
  const cilj=document.getElementById('ce_sve').checked?S.apts.filter(x=>x.building===ap.building):[ap];
  cilj.forEach(x=>{const k=acc(x.id);if(k.cene)for(let d=od;d<=dd;d=addD(d,1))delete k.cene[d]});log('Cene po noći obrisane',`${cilj.map(x=>x.code).join(', ')} · ${fd(od)}–${fd(dd)}`);closeM();save()}
+function bkTip(v){document.getElementById('b_type').value=v;document.querySelectorAll('#bk_tip button').forEach((x,i)=>x.classList.toggle('on',['gost','vlasnik','odrzavanje'][i]===v));document.getElementById('bk').classList.toggle('bk-blok',v!=='gost');bkSum()}
+function bkKanal(el,c){document.getElementById('b_ch').value=c;el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el))}
+function bkStatus(el,s){document.getElementById('b_st').value=s;el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el));bkSum()}
+function bkEt(el,e){document.getElementById('b_et').value=e;el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el))}
+function bkGost(d){const i=document.getElementById('b_g'),a=A(V('b_apt'));i.value=Math.max(1,Math.min(a?a.cap:20,(parseInt(i.value)||1)+d));bkSum()}
+function bkSum(){const h=document.getElementById('bk_h');if(!h)return;const a=A(V('b_apt')),f=V('b_from'),t=V('b_to'),n=f&&t&&t>f?diffD(f,t):0,tip=V('b_type'),st=V('b_st'),g=parseInt(V('b_g'))||0,c=toCents(V('b_price'));
+ const nn=document.getElementById('bk_n');if(nn)nn.innerHTML=n?`<b>${n}</b>${n===1?'noć':n<5?'noći':'noći'}`:'—';
+ const cp=document.getElementById('bk_cap');if(cp&&a)cp.textContent=g>a.cap?`kapacitet je ${a.cap}!`:`najviše ${a.cap}`,cp&&a&&cp.classList.toggle('c-nema',g>a.cap);
+ const po=document.getElementById('bk_po');if(po)po.innerHTML=n&&c>0?`= <b>${cenaKr(Math.round(c/n))}</b> po noći · ${n} ${n===1?'noć':'noći'}`:'';
+ const ime=tip==='gost'?(V('b_name').trim()||'Novi gost'):tip==='vlasnik'?'Boravak vlasnika':'Održavanje';
+ h.innerHTML=`${aptFoto(a,'bk')}<div class="bk-hx"><b>${esc(ime)}</b><span>${a?esc(a.building)+' '+esc(a.code):''}</span><span>${f?fd(f):'—'} → ${t?fd(t):'—'}${n?` · ${n} ${n===1?'noć':'noći'}`:''}</span></div><span class="tag ${BST[st]?BST[st][1]:''}">${BST[st]?BST[st][0]:''}</span>`}
 function bCena(force){const el=document.getElementById('b_price'),h=document.getElementById('b_cena_h');if(!el||!h)return;
  const r=cenaPeriod(V('b_apt'),V('b_from'),V('b_to'));
  if(!r){h.innerHTML=V('b_from')&&V('b_to')>V('b_from')?'Za ovaj period nisu unete sve cene u kalendaru.':'';return}
  h.innerHTML=`Po cenama iz kalendara: ${r.n} ${r.n===1?'noć':'noći'} = <b>${cenaKr(r.t)}</b> <button type="button" class="btn sm" onclick="bCena(true)">Upiši</button>`;
- if(force||el.dataset.auto==='1'||!toCents(el.value)){el.value=c2in(r.t);el.dataset.auto='1'}}
+ if(force||el.dataset.auto==='1'||!toCents(el.value)){el.value=c2in(r.t);el.dataset.auto='1'}bkSum()}
 /* --- Meni dana u kalendaru: cena (padajući meni + ručni unos) i brze radnje --- */
 const DANI_PUNO=['ponedeljak','utorak','sreda','četvrtak','petak','subota','nedelja'];
 function danMeni(aptId,d){
@@ -656,24 +667,35 @@ function editBooking(id,pre){
  if(!id&&!S.apts.length){modal('Nova rezervacija','<p>Još nema apartmana. Prvo dodajte apartman: <b>Apartmani → ＋ Novi apartman</b>.</p>',()=>{go('apartmani')},{ok:'Otvori Apartmane'});return}
  const b=id?S.bookings.find(x=>x.id===id):Object.assign({aptId:S.apts[0].id,from:todayISO(),to:addD(todayISO(),3),channel:'Direktno',guests:2,price:0,platformFee:0,paid:0,status:'potvrdjena',type:'gost',guestName:'',extId:'',note:'',payVia:'agencija',platformConfirmed:true,etur:'nije prijavljen'},pre||{});
  const lk=id&&isLocked(b.aptId,b.from,b.to);
- modal(id?`Rezervacija ${b.code}`:'Brza rezervacija',`
+ modal(id?`Rezervacija ${b.code}`:'Nova rezervacija',`
  ${lk?`<div class="note" style="margin-bottom:10px">🔒 Period je zaključan obračunom ${esc(lk.no)}. Datumi, cena, naplata i status se ne mogu menjati – ispravka ide kroz novu verziju obračuna.</div>`:''}
- <div class="grid g2">
- <label class="f">Tip<select id="b_type"><option value="gost" ${b.type==='gost'?'selected':''}>Gost</option><option value="vlasnik" ${b.type==='vlasnik'?'selected':''}>Blokada – boravak vlasnika</option><option value="odrzavanje" ${b.type==='odrzavanje'?'selected':''}>Blokada – održavanje</option></select></label>
- <label class="f">Apartman<select id="b_apt" onchange="bCena()">${S.apts.map(a=>`<option value="${a.id}" ${a.id===b.aptId?'selected':''}>${aptLbl(a)} · ${a.m2} m² · do ${a.cap} os.</option>`).join('')}</select></label>
- <label class="f">Dolazak<input type="date" id="b_from" value="${b.from}" onchange="bCena()"></label><label class="f">Odlazak<input type="date" id="b_to" value="${b.to}" onchange="bCena()"></label>
- <label class="f">Kanal<select id="b_ch">${CHANNELS.map(c=>`<option ${c===b.channel?'selected':''}>${c}</option>`).join('')}</select></label>
- <label class="f">Broj gostiju<input type="number" min="1" id="b_g" value="${b.guests}"></label>
- <label class="f">Gost (ime)<input id="b_name" value="${esc(b.type==='gost'?b.guestName:'')}"></label>
- <label class="f">Eksterni ID kanala<input id="b_ext" value="${esc(b.extId)}" placeholder="npr. B123456"></label>
- <label class="f">Ukupna cena (€)<input id="b_price" inputmode="decimal" value="${c2in(b.price)}" oninput="this.dataset.auto=''"><span id="b_cena_h" class="xs muted" style="margin-top:3px"></span></label>
- <label class="f">Provizija platforme (€)<input id="b_fee" inputmode="decimal" value="${c2in(b.platformFee)}"></label>
- <label class="f">Naplaćeno preko agencije (€)<input id="b_paid" inputmode="decimal" value="${c2in(b.payVia==='vlasnik'?0:b.paid)}"></label>
- <label class="f">Status<select id="b_st">${Object.keys(BST).map(s=>`<option value="${s}" ${s===b.status?'selected':''}>${BST[s][0]}</option>`).join('')}</select></label>
- <label class="f">eTurista (ručna evidencija)<select id="b_et"><option ${b.etur==='nije prijavljen'?'selected':''}>nije prijavljen</option><option ${b.etur==='prijavljen'?'selected':''}>prijavljen</option><option ${b.etur==='odjavljen'?'selected':''}>odjavljen</option><option ${b.etur==='—'?'selected':''}>—</option></select></label>
- <label class="f" style="justify-content:flex-end"><span><input type="checkbox" id="b_pc" ${b.platformConfirmed?'checked':''}> Uplata platforme potvrđena</span></label>
- </div><label class="f" style="margin-top:10px">Napomena<input id="b_note" value="${esc(b.note)}"></label>
- <p class="xs muted">Kanal „Vlasnik šalje“: gosta naplaćuje vlasnik, agencija knjiži samo usluge. eTurista se ne prijavljuje automatski – samo evidencija obaveze ovlašćenog lica.</p>`,
+ <div class="bk ${b.type!=='gost'?'bk-blok':''}" id="bk">
+ <div class="bk-h" id="bk_h"></div>
+ <input type="hidden" id="b_type" value="${b.type}">
+ <div class="bk-seg" id="bk_tip">${[['gost','👤 Gost'],['vlasnik','🏠 Boravak vlasnika'],['odrzavanje','🔧 Održavanje']].map(([v,l])=>`<button type="button" class="${b.type===v?'on':''}" onclick="bkTip('${v}')">${l}</button>`).join('')}</div>
+ <div class="bk-s"><div class="bk-t">Boravak</div>
+  <label class="f">Apartman<select id="b_apt" onchange="bCena();bkSum()">${S.apts.map(a=>`<option value="${a.id}" ${a.id===b.aptId?'selected':''}>${aptLbl(a)} · ${a.m2} m² · do ${a.cap} os.</option>`).join('')}</select></label>
+  <div class="bk-d"><label class="f">Dolazak<input type="date" id="b_from" value="${b.from}" onchange="bCena();bkSum()"></label><span class="bk-n" id="bk_n"></span><label class="f">Odlazak<input type="date" id="b_to" value="${b.to}" onchange="bCena();bkSum()"></label></div>
+  <div class="bk-g bk-gost"><span>Broj gostiju</span><div class="zi-q"><button type="button" onclick="bkGost(-1)" aria-label="manje">−</button><input type="number" min="1" id="b_g" class="q" value="${b.guests||1}" oninput="bkSum()"><button type="button" onclick="bkGost(1)" aria-label="više">+</button></div><small id="bk_cap"></small></div>
+ </div>
+ <div class="bk-s bk-gost"><div class="bk-t">Gost</div>
+  <label class="f">Ime i prezime<input id="b_name" value="${esc(b.type==='gost'?b.guestName:'')}" placeholder="npr. Marko Marković" oninput="bkSum()"></label>
+  <div class="f"><span>Kanal</span><input type="hidden" id="b_ch" value="${esc(b.channel)}"><div class="bk-ch">${CHANNELS.map(c=>`<button type="button" class="bkc ch-${chKl(c)} ${c===b.channel?'on':''}" onclick="bkKanal(this,'${c}')">${c}</button>`).join('')}</div></div>
+  <label class="f">Broj rezervacije sa kanala (nije obavezno)<input id="b_ext" value="${esc(b.extId)}" placeholder="npr. B123456"></label>
+ </div>
+ <div class="bk-s bk-gost"><div class="bk-t">Cena i plaćanje</div>
+  <label class="f bk-cena">Ukupna cena boravka (€)<input id="b_price" inputmode="decimal" value="${c2in(b.price)}" oninput="this.dataset.auto='';bkSum()" placeholder="0,00"><span id="b_cena_h" class="xs muted" style="margin-top:3px"></span></label>
+  <div class="bk-po" id="bk_po"></div>
+  <div class="grid g2"><label class="f">Provizija platforme (€)<input id="b_fee" inputmode="decimal" value="${c2in(b.platformFee)}" placeholder="0,00"></label>
+  <label class="f">Naplaćeno preko agencije (€)<input id="b_paid" inputmode="decimal" value="${c2in(b.payVia==='vlasnik'?0:b.paid)}" placeholder="0,00"></label></div>
+  <label class="bk-sw"><input type="checkbox" id="b_pc" ${b.platformConfirmed?'checked':''}><span></span>Uplata platforme potvrđena</label>
+ </div>
+ <div class="bk-s"><div class="bk-t">Status</div>
+  <input type="hidden" id="b_st" value="${b.status}"><div class="bk-st">${Object.keys(BST).map(s=>`<button type="button" class="bs-${s} ${s===b.status?'on':''}" onclick="bkStatus(this,'${s}')">${BST[s][0]}</button>`).join('')}</div>
+  <div class="f bk-gost" style="margin-top:10px"><span>eTurista (ručna evidencija)</span><input type="hidden" id="b_et" value="${esc(b.etur)}"><div class="bk-st bk-et">${['nije prijavljen','prijavljen','odjavljen','—'].map(e=>`<button type="button" class="${e===b.etur?'on':''}" onclick="bkEt(this,'${e}')">${e==='—'?'ne vodi se':e}</button>`).join('')}</div></div>
+ </div>
+ <div class="bk-s"><div class="bk-t">Napomena</div><textarea id="b_note" rows="2" placeholder="npr. dolazak kasno uveče, treba krevetac…">${esc(b.note)}</textarea></div>
+ <p class="xs muted">Kanal „Vlasnik šalje": gosta naplaćuje vlasnik, agencija knjiži samo usluge. eTurista se ne prijavljuje automatski – samo evidencija obaveze ovlašćenog lica.</p></div>`,
  ()=>{
   const nb={type:V('b_type'),aptId:V('b_apt'),from:V('b_from'),to:V('b_to'),channel:V('b_ch'),guests:Number(V('b_g')),guestName:V('b_name').trim(),extId:V('b_ext').trim(),price:toCents(V('b_price')),platformFee:toCents(V('b_fee')),paid:toCents(V('b_paid')),status:V('b_st'),etur:V('b_et'),platformConfirmed:document.getElementById('b_pc').checked,note:V('b_note')};
   if(!nb.from||!nb.to)return 'Unesite datume dolaska i odlaska.';
@@ -700,7 +722,7 @@ function editBooking(id,pre){
    S.bseq=nextBseq();const n=Object.assign({id:uid(),code:'R-'+String(S.bseq).padStart(4,'0')},nb,Cloud.pecat());S.bookings.push(n);syncWO(n);log('Nova rezervacija',`${n.code} · ${apt.code} · ${fd(n.from)}–${fd(n.to)} · ${eur(n.price)}`);toast(`Rezervacija ${n.code} sačuvana.`);
   }
  },{ok:'Sačuvaj',wide:true,extra:(id&&b.type==='gost'&&ACTIVE.concat(['upit']).includes(b.status)&&!lk?`<button class="btn dan" style="margin-right:auto" onclick="cancelBooking('${id}')">Otkaži rezervaciju</button>`:'')+(id&&b.type==='gost'&&ACTIVE.includes(b.status)&&b.to>=todayISO()?`<button class="btn gold" onclick="sendGuest('${id}')">${ic('send',15)} Uputstvo gostu</button>`:'')});
- if(!id)bCena();else{const h=document.getElementById('b_cena_h');if(h)bCena(false)}
+ if(!id)bCena();else{const h=document.getElementById('b_cena_h');if(h)bCena(false)}bkSum();
 }
 function cancelBooking(id){
  const b=S.bookings.find(x=>x.id===id);
