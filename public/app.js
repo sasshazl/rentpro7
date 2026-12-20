@@ -101,7 +101,7 @@ function migrateV2(){
  const c38=S.contracts.find(c=>c.aptId==='a038'&&c.version===1);if(c38&&c38.cleanCustom==null)c38.cleanCustom=2000;
  S.apts.filter(a=>a.m2>80).forEach(a=>S.contracts.filter(c=>c.aptId===a.id&&c.cleanCustom==null).forEach(c=>{c.cleanCustom=5500;c.nyCustom=11000}));
  S.owners.forEach((o,i)=>{if(!o.bank)o.bank=demoBank(i)});
- S.wos.filter(w=>w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);w.price=cleanPrice(A(w.aptId),w.date,b?.channel||'')});
+ S.wos.filter(w=>w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);setWoP(w,cleanPrice(A(w.aptId),w.date,b?.channel||''))});
  S.v=2;S.audit.unshift({ts:nowStamp(),user:'Sistem',role:'sistem',action:'Ažuriranje na cenovnik 2027',detail:'Paketi Clean & Host / Rent / Full, računi vlasnika. Postojeći podaci i zaključani obračuni nisu menjani.'});
 }
 function isNY(date){const md=date.slice(5),f=S.settings.ny.from,t=S.settings.ny.to;return f<=t?(md>=f&&md<=t):(md>=f||md<=t)}
@@ -230,14 +230,34 @@ function syncWO(b,silent){
  const need=b.type==='gost'&&ACTIVE.includes(b.status);
  if(!need){if(wo&&!['zavrsen','proveren','otkazan'].includes(wo.status)){wo.status='otkazan';if(!silent)log('Nalog otkazan',`${A(b.aptId).code} · ${fd(wo.date)} (rezervacija ${b.code})`)}return}
  const apt=A(b.aptId);
- if(wo){if(!['zavrsen','proveren'].includes(wo.status)){if(wo.date!==b.to&&!silent)log('Nalog pomeren',`${apt.code}: ${fd(wo.date)} → ${fd(b.to)}`);wo.date=b.to;wo.price=cleanPrice(apt,b.to,b.channel);if(wo.status==='otkazan')wo.status='planiran'}return}
- S.wos.push({id:uid(),aptId:b.aptId,bookingId:b.id,type:'ciscenje',date:b.to,time:'11:00',status:'planiran',workerId:null,checklist:{},photos:0,note:'',material:'',price:cleanPrice(apt,b.to,b.channel)});
+ if(wo){if(!['zavrsen','proveren'].includes(wo.status)){if(wo.date!==b.to&&!silent)log('Nalog pomeren',`${apt.code}: ${fd(wo.date)} → ${fd(b.to)}`);wo.date=b.to;setWoP(wo,cleanPrice(apt,b.to,b.channel));if(wo.status==='otkazan')wo.status='planiran'}return}
+ {const nw={id:uid(),aptId:b.aptId,bookingId:b.id,type:'ciscenje',date:b.to,time:'11:00',status:'planiran',workerId:null,checklist:{},photos:0,note:'',material:''};S.wos.push(nw);setWoP(nw,cleanPrice(apt,b.to,b.channel))}
  if(!silent)log('Nalog planiran automatski',`${apt.code} · čišćenje ${fd(b.to)} (rezervacija ${b.code})`);
 }
+/* ---------- cena nalaga za vlasnika (samo admin i recepcija) i zarada osoblja ---------- */
+const woP=w=>{const v=(S.wocene||{})[w.id];return v!=null?v:(w.price||0)};
+function setWoP(w,v){if(U.role==='clean')return;S.wocene=S.wocene||{};S.wocene[w.id]=v;delete w.price}
+const RAD_DEF={cisc:1000,post:0,pesk:0};
+function radCene(){return Object.assign({},RAD_DEF,(S.settings||{}).rad||{})}
+function woPranjeDef(w){const b=w.bookingId&&S.bookings.find(x=>x.id===w.bookingId),g=b&&b.guests?b.guests:(A(w.aptId)?.cap||2);return {post:g,pesk:g*2}}
+function woZarada(w){if(w.zarada!=null&&['zavrsen','proveren'].includes(w.status))return w.zarada;const r=radCene(),p=w.pranje||{post:0,pesk:0};return (w.type==='ciscenje'?r.cisc:0)+(+p.post||0)*r.post+(+p.pesk||0)*r.pesk}
+function pranjeCard(w,ed){const p=w.pranje||woPranjeDef(w),r=radCene();
+ const red=(k,l,j)=>`<div class="ko-r"><span><b>${l}</b><small>${r[k]?eur(r[k])+' / '+j:''}</small></span>${ed?`<div class="zi-q"><button type="button" onclick="prQ('${w.id}','${k}',-1)">−</button><input class="q" inputmode="numeric" id="pr_${k}" value="${+p[k]||0}" onchange="prSet('${w.id}')"><button type="button" onclick="prQ('${w.id}','${k}',1)">+</button></div>`:`<b>${+p[k]||0}</b>`}</div>`;
+ return `<div class="card sec"><h3>🧺 Pranje veša</h3><p class="xs muted" style="margin:0 0 6px">Upišite koliko ste oprali posle ovog gosta.</p>${red('post','Posteljina','komplet')}${red('pesk','Peškiri','kom.')}</div>
+ <div class="card sec zr"><span>💶 Vaša zarada za ovaj nalog</span><b id="zr_n">${eur(woZarada(Object.assign({},w,{pranje:p})))}</b><small>čišćenje ${eur(w.type==='ciscenje'?r.cisc:0)}${r.post||r.pesk?' + pranje':''}</small></div>`}
+function prQ(id,k,d){const i=document.getElementById('pr_'+k);i.value=Math.max(0,Math.min(99,(parseInt(i.value)||0)+d));prSet(id)}
+function prSet(id){const w=S.wos.find(x=>x.id===id&&x.workerId===U.userId);if(!w)return;const g=k=>{const v=parseInt(V('pr_'+k));return isNaN(v)||v<0?0:Math.min(99,v)};w.pranje={post:g('post'),pesk:g('pesk')};const z=document.getElementById('zr_n');if(z)z.textContent=eur(woZarada(w));save(false)}
+function zaradaMesec(per,workerId){const ws=S.wos.filter(w=>w.workerId===workerId&&['zavrsen','proveren'].includes(w.status)&&perOf(w.date)===per);return {n:ws.filter(w=>w.type==='ciscenje').length,post:ws.reduce((s,w)=>s+(+(w.pranje||{}).post||0),0),pesk:ws.reduce((s,w)=>s+(+(w.pranje||{}).pesk||0),0),z:ws.reduce((s,w)=>s+woZarada(w),0),ws}}
+function editRadCene(){const r=radCene();modal('💶 Cene rada osoblja',`<p class="sm muted">Ovo je zarada radnice. Nema veze sa cenom koju naplaćujete vlasniku – radnica tu cenu ne vidi.</p><div class="grid g2"><label class="f">Čišćenje apartmana (€ po nalogu)<input id="rc_c" inputmode="decimal" value="${c2in(r.cisc)}"></label><label class="f">Pranje posteljine (€ po kompletu)<input id="rc_p" inputmode="decimal" value="${c2in(r.post)}"></label><label class="f">Pranje peškira (€ po komadu)<input id="rc_k" inputmode="decimal" value="${c2in(r.pesk)}"></label></div><p class="xs muted">Nova cena važi za naloge koji još nisu završeni. Završeni nalozi zadržavaju zaradu iz trenutka završetka.</p>`,()=>{const v=[V('rc_c'),V('rc_p'),V('rc_k')].map(x=>x.trim()===''?0:toCents(x));if(v.some(x=>isNaN(x)||x<0||x>100000))return 'Upišite iznose u evrima (npr. 10 ili 1,50).';S.settings.rad={cisc:v[0],post:v[1],pesk:v[2]};log('Cene rada osoblja',`čišćenje ${eur(v[0])} · posteljina ${eur(v[1])} · peškir ${eur(v[2])}`);toast('Cene rada sačuvane.')})}
+function radObracunCard(){const per=U.radPer||perOf(todayISO()),rad=S.users.filter(u=>u.role==='clean'||S.wos.some(w=>w.workerId===u.id));const r=radCene();
+ const red=rad.map(u=>({u,...zaradaMesec(per,u.id)})).filter(x=>x.ws.length||x.u.role==='clean');
+ return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px;flex-wrap:wrap"><h3 class="sp" style="margin:0">💶 Obračun rada osoblja · ${perName(per)}</h3><button class="btn sm" onclick="U.radPer=perAdd('${per}',-1);render()">‹</button><button class="btn sm" onclick="U.radPer=perAdd('${per}',1);render()">›</button><button class="btn sm" onclick="editRadCene()">Cene rada</button></div>
+ <p class="xs muted" style="margin:6px 0 10px">Čišćenje ${eur(r.cisc)} po nalogu${r.post?` · posteljina ${eur(r.post)}/komplet`:''}${r.pesk?` · peškir ${eur(r.pesk)}/kom.`:''}. Računaju se završeni nalozi.</p>
+ ${red.length?`<div class="tw"><table><thead><tr><th>Radnik</th><th class="r">Čišćenja</th><th class="r">Posteljina</th><th class="r">Peškiri</th><th class="r">Zarada</th></tr></thead><tbody>${red.map(x=>`<tr><td class="b">${esc(x.u.name)}</td><td class="r">${x.n}</td><td class="r">${x.post}</td><td class="r">${x.pesk}</td><td class="r b">${eur(x.z)}</td></tr>`).join('')}<tr><td class="b">Ukupno</td><td class="r b">${red.reduce((s,x)=>s+x.n,0)}</td><td class="r b">${red.reduce((s,x)=>s+x.post,0)}</td><td class="r b">${red.reduce((s,x)=>s+x.pesk,0)}</td><td class="r b">${eur(red.reduce((s,x)=>s+x.z,0))}</td></tr></tbody></table></div>`:'<p class="sm muted">Još nema radnika za čišćenje. Napravite nalog u Podešavanja → Zaposleni i nalozi.</p>'}</div>`}
 function bookCleanExpense(w,silent){
  if(S.expenses.find(e=>e.woId===w.id))return false;
- S.expenses.push({id:uid(),aptId:w.aptId,date:w.date,desc:'Clean servis (nalog)',amount:w.price,receipt:true,status:'odobren',source:'clean',woId:w.id});
- if(!silent)log('Usluga proknjižena',`${A(w.aptId).code} · čišćenje ${fd(w.date)} · ${eur(w.price)}`);return true;
+ S.expenses.push({id:uid(),aptId:w.aptId,date:w.date,desc:'Clean servis (nalog)',amount:woP(w),receipt:true,status:'odobren',source:'clean',woId:w.id});
+ if(!silent)log('Usluga proknjižena',`${A(w.aptId).code} · čišćenje ${fd(w.date)} · ${eur(woP(w))}`);return true;
 }
 
 /* ---------- obračun ---------- */
@@ -1207,7 +1227,7 @@ function editApt(id){const a=A(id);const blds=[...new Set(S.apts.map(x=>x.buildi
   const m2=Number(String(V('ea_m2')).replace(',','.')),cap=Math.round(Number(V('ea_cap')));if(!(m2>=10&&m2<=500))return 'Površina mora biti između 10 i 500 m².';if(!(cap>=1&&cap<=30))return 'Kapacitet mora biti između 1 i 30 osoba.';
   const max=Math.max(0,...S.bookings.filter(b=>b.aptId===id&&b.type==='gost'&&ACTIVE.includes(b.status)&&b.to>todayISO()).map(b=>b.guests));if(cap<max)return `Postoje buduće rezervacije sa ${max} gostiju – kapacitet ne može biti manji.`;
   const old=`${a.m2} m², ${a.cap} os.`;a.m2=m2;a.cap=cap;a.building=V('ea_b');
-  S.wos.filter(w=>w.aptId===id&&w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);w.price=cleanPrice(a,w.date,b?.channel||'')});
+  S.wos.filter(w=>w.aptId===id&&w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);setWoP(w,cleanPrice(a,w.date,b?.channel||''))});
   log('Podaci apartmana izmenjeni',`${a.code}: ${old} → ${m2} m², ${cap} os. · Clean & Host ${eur(cleanPrice(a,todayISO(),''))}`);
  },{ok:'Sačuvaj'});eaPrev(id)}
 function newApt(){
@@ -1518,14 +1538,14 @@ function avClean(){
  const T=todayISO(),f=U.woF;
  let list=S.wos.filter(w=>f==='aktivni'?(!['proveren','otkazan'].includes(w.status)&&w.date<=addD(T,14)):f==='danas'?w.date===T:f==='provera'?w.status==='zavrsen':w.date>=addD(T,-30));
  list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
- return `<div class="row" style="margin-bottom:12px"><div class="pill-tabs">${[['aktivni','Aktivni (14 dana)'],['danas','Danas'],['provera','Čeka proveru'],['sve','Poslednjih 30 dana +']].map(x=>`<button class="${f===x[0]?'on':''}" onclick="U.woF='${x[0]}';render()">${x[1]}</button>`).join('')}</div><span class="sp"></span><button class="btn pr" onclick="newManualWO()">＋ Ručni nalog</button></div>
+ return `<div class="row" style="margin-bottom:12px"><div class="pill-tabs">${[['aktivni','Aktivni (14 dana)'],['danas','Danas'],['provera','Čeka proveru'],['sve','Poslednjih 30 dana +']].map(x=>`<button class="${f===x[0]?'on':''}" onclick="U.woF='${x[0]}';render()">${x[1]}</button>`).join('')}</div><span class="sp"></span><button class="btn" onclick="editRadCene()">💶 Cene rada</button><button class="btn pr" onclick="newManualWO()">＋ Ručni nalog</button></div>
  <div class="card tw" style="padding:0"><table><thead><tr><th>Datum</th><th>Apt.</th><th>Vrsta</th><th>Radnik</th><th>Sledeći dolazak</th><th class="r">Cena</th><th>Status</th><th></th></tr></thead><tbody>
- ${list.slice(0,250).map(w=>{const na=nextArrival(w.aptId,w.date);return `<tr class="click" onclick="openWO('${w.id}')"><td class="nw">${fd(w.date)} ${w.time||''}</td><td class="b">${A(w.aptId).code}</td><td>${w.type==='ciscenje'?'Čišćenje':'Održavanje'}</td><td>${esc(S.users.find(u=>u.id===w.workerId)?.name||'—')}</td><td class="nw sm">${na?fd(na.from)+' 14:00':'—'}</td><td class="r nw">${eur(w.price)}</td><td>${tag(...WST[w.status])}</td><td class="muted">›</td></tr>`}).join('')||'<tr><td colspan="8" class="muted">Nema naloga.</td></tr>'}</tbody></table></div>
+ ${list.slice(0,250).map(w=>{const na=nextArrival(w.aptId,w.date);return `<tr class="click" onclick="openWO('${w.id}')"><td class="nw">${fd(w.date)} ${w.time||''}</td><td class="b">${A(w.aptId).code}</td><td>${w.type==='ciscenje'?'Čišćenje':'Održavanje'}</td><td>${esc(S.users.find(u=>u.id===w.workerId)?.name||'—')}</td><td class="nw sm">${na?fd(na.from)+' 14:00':'—'}</td><td class="r nw">${eur(woP(w))}</td><td>${tag(...WST[w.status])}</td><td class="muted">›</td></tr>`}).join('')||'<tr><td colspan="8" class="muted">Nema naloga.</td></tr>'}</tbody></table></div>${radObracunCard()}
  <div class="card sec"><h3>Cenovnik čišćenja (po kvadraturi)</h3><table><thead><tr><th>Razred</th><th class="r">Standard</th><th class="r">Novogodišnje (vlasnik šalje goste)</th></tr></thead><tbody>${S.rates.map(r=>`<tr><td>${r.label}</td><td class="r">${eur(r.std)}</td><td class="r">${eur(r.ny)}</td></tr>`).join('')}</tbody></table><p class="xs muted">Izmena u Podešavanjima. Usluga se knjiži tačno jednom – kada admin proveri nalog.</p></div>`;
 }
 function openWO(id){
  const w=S.wos.find(x=>x.id===id),a=A(w.aptId),b=S.bookings.find(x=>x.id===w.bookingId);const idx=WFLOW.indexOf(w.status);
- modal(`Nalog · ${a.code} · ${fd(w.date)}`,`<p class="sm">${w.type==='ciscenje'?'Čišćenje':'Održavanje'} · ${a.m2} m² · cena ${eur(w.price)} ${b?`· posle rezervacije ${b.code}`:''}</p>
+ modal(`Nalog · ${a.code} · ${fd(w.date)}`,`<p class="sm">${w.type==='ciscenje'?'Čišćenje':'Održavanje'} · ${a.m2} m² · cena za vlasnika ${eur(woP(w))} ${b?`· posle rezervacije ${b.code}`:''}</p>
  <div class="grid g2"><label class="f">Radnik<select id="w_w"><option value="">— nije dodeljen —</option>${S.users.filter(u=>u.role==='clean').map(u=>`<option value="${u.id}" ${u.id===w.workerId?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label class="f">Vreme<input id="w_t" type="time" value="${w.time||'11:00'}"></label></div>
  <p style="margin:12px 0 4px">Status: ${tag(...WST[w.status])} · kontrolna lista ${Object.values(w.checklist||{}).filter(Boolean).length}/${CHECK.length} · fotografija: ${w.photos||0}</p>${w.note?`<p class="sm">Beleška radnika: ${esc(w.note)}</p>`:''}${w.material?`<p class="sm">Materijal: ${esc(w.material)}</p>`:''}
  <p class="xs muted">Tok: planiran → dodeljen → u radu → završen → proveren. ${S.expenses.find(e=>e.woId===w.id)?'Usluga je već proknjižena.':'Usluga se knjiži pri proveri.'}</p>`,()=>{
@@ -1536,7 +1556,7 @@ function verifyWO(id){const w=S.wos.find(x=>x.id===id);if(w.status!=='zavrsen'){
 function cancelWO(id){const w=S.wos.find(x=>x.id===id);w.status='otkazan';log('Nalog otkazan ručno',`${A(w.aptId).code} ${fd(w.date)}`);closeM();save()}
 function newManualWO(){modal('Ručni radni nalog',`<div class="grid g2"><label class="f">Apartman<select id="m_a">${S.apts.map(a=>`<option value="${a.id}">${aptLbl(a)}</option>`).join('')}</select></label><label class="f">Vrsta<select id="m_t"><option value="ciscenje">Čišćenje</option><option value="odrzavanje">Održavanje</option></select></label><label class="f">Datum<input type="date" id="m_d" value="${todayISO()}"></label><label class="f">Vreme<input type="time" id="m_h" value="11:00"></label><label class="f">Radnik<select id="m_w"><option value="">— kasnije —</option>${S.users.filter(u=>u.role==='clean').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></label><label class="f">Cena (€, prazno = po cenovniku)<input id="m_p" inputmode="decimal"></label></div><label class="f" style="margin-top:8px">Napomena<input id="m_n"></label>`,()=>{
  const a=A(V('m_a'));if(!V('m_d'))return 'Unesite datum.';let p=V('m_p').trim()?toCents(V('m_p')):cleanPrice(a,V('m_d'),'');if(isNaN(p)||p<0)return 'Cena mora biti ≥ 0.';
- S.wos.push({id:uid(),aptId:a.id,bookingId:null,type:V('m_t'),date:V('m_d'),time:V('m_h'),status:V('m_w')?'dodeljen':'planiran',workerId:V('m_w')||null,checklist:{},photos:0,note:V('m_n'),material:'',price:p});log('Ručni nalog',`${a.code} · ${fd(V('m_d'))}`);
+ S.wos.push({id:uid(),aptId:a.id,bookingId:null,type:V('m_t'),date:V('m_d'),time:V('m_h'),status:V('m_w')?'dodeljen':'planiran',workerId:V('m_w')||null,checklist:{},photos:0,note:V('m_n'),material:''});setWoP(S.wos[S.wos.length-1],p);log('Ručni nalog',`${a.code} · ${fd(V('m_d'))}`);
 },{ok:'Kreiraj nalog'})}
 
 /* --- SMART --- */
@@ -1610,7 +1630,7 @@ function saveCen(){
  P.rent=rent;P.full=full;P.fullMin=mn;S.rates.forEach((r,i)=>{if(r.std==null)return;r.std=toCents(V('rs'+i));r.ny=toCents(V('rn'+i))});S.extras.forEach((x,i)=>{if(x.price!=null)x.price=toCents(V('cx'+i))});
  const bt=Number(String(V('c_bt')).replace(',','.'));if(!(bt>=0)){toast('Boravišna taksa mora biti broj ≥ 0.');return}S.settings.btaksa=bt;
  S.settings.ny={from:f,to:t};S.settings.agencyAcct=V('c_acct').trim()||S.settings.agencyAcct;S.settings.agencyBank=V('c_bank').trim()||S.settings.agencyBank;
- S.wos.filter(w=>w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);w.price=cleanPrice(A(w.aptId),w.date,b?.channel||'')});
+ S.wos.filter(w=>w.type==='ciscenje'&&!['proveren','otkazan','zavrsen'].includes(w.status)).forEach(w=>{const b=S.bookings.find(x=>x.id===w.bookingId);setWoP(w,cleanPrice(A(w.aptId),w.date,b?.channel||''))});
  log('Cenovnik izmenjen',`Rent ${rent}% · Full ${full}% (min ${eur(mn)}) · praznično ${md2(f)}–${md2(t)}`);toast('Cenovnik sačuvan.');save();
 }
 function resetDemo(){}
@@ -1681,7 +1701,7 @@ function checkIn(id){const b=S.bookings.find(x=>x.id===id);b.status='prijavljen'
 function checkOut(id){const b=S.bookings.find(x=>x.id===id);b.status='odjavljen';S.keys[b.aptId]='Vraćen';syncWO(b);log('Odjava gosta',`${A(b.aptId).code} · ${b.code} · ključ vraćen`);closeM();const ps=payState(b);pushNotif('out',b,`Izlazak · ${A(b.aptId).code} · ${b.type==='gost'?b.guestName:'Vlasnik'} · ključ vraćen${ps?' · '+ps.l:''}`);save()}
 function reportProblem(){modal('Prijavi problem',`<label class="f">Apartman<select id="pp_a">${S.apts.map(a=>`<option value="${a.id}">${aptLbl(a)}</option>`).join('')}</select></label><label class="f" style="margin-top:8px">Opis problema<input id="pp_d" placeholder="npr. ne radi bojler"></label><label class="f" style="margin-top:8px"><span><input type="checkbox" id="pp_w" checked> Otvori nalog održavanja</span></label>`,()=>{
  const d=V('pp_d').trim();if(d.length<3)return 'Opišite problem.';const a=A(V('pp_a'));S.incidents.push({id:uid(),aptId:a.id,ts:nowStamp(),desc:d,status:'otvoren',by:userName()});
- if(document.getElementById('pp_w').checked)S.wos.push({id:uid(),aptId:a.id,bookingId:null,type:'odrzavanje',date:todayISO(),time:'12:00',status:'planiran',workerId:null,checklist:{},photos:0,note:d,material:'',price:0});
+ if(document.getElementById('pp_w').checked)S.wos.push({id:uid(),aptId:a.id,bookingId:null,type:'odrzavanje',date:todayISO(),time:'12:00',status:'planiran',workerId:null,checklist:{},photos:0,note:d,material:''});
  log('Problem prijavljen',`${a.code} · ${d}`);toast('Problem prijavljen.');
 },{ok:'Prijavi'})}
 function closeInc(id){const i=S.incidents.find(x=>x.id===id);i.status='zatvoren';log('Problem zatvoren',`${A(i.aptId).code} · ${i.desc}`);save()}
@@ -2006,7 +2026,7 @@ function vClean(){
  const me=S.users.find(u=>u.id===U.userId),T=todayISO();
  const mine=S.wos.filter(w=>w.workerId===U.userId&&w.status!=='otkazan');
  let list,title;
- if(U.tab==='hist'){list=mine.filter(w=>['zavrsen','proveren'].includes(w.status)).sort((a,b)=>a.date<b.date?1:-1).slice(0,30);title='Završeni nalozi'}
+ if(U.tab==='hist'){list=mine.filter(w=>['zavrsen','proveren'].includes(w.status)).sort((a,b)=>a.date<b.date?1:-1).slice(0,30);const zm=zaradaMesec(perOf(T),U.userId),zp=zaradaMesec(perAdd(perOf(T),-1),U.userId);title=`Završeni nalozi</h3><div class="card zr" style="margin-bottom:12px"><span>💶 Moja zarada · ${perName(perOf(T))}</span><b>${eur(zm.z)}</b><small>${zm.n} čišćenja · posteljina ${zm.post} · peškiri ${zm.pesk}${zp.z?` · prošli mesec ${eur(zp.z)}`:''}</small></div><h3 style="display:none">`}
  else if(U.tab==='next'){list=mine.filter(w=>w.date>T&&w.date<=addD(T,7)&&!['zavrsen','proveren'].includes(w.status)).sort((a,b)=>a.date<b.date?-1:1);title='Narednih 7 dana'}
  else{list=mine.filter(w=>(w.date===T)||(w.date<T&&['dodeljen','u_radu'].includes(w.status))).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);title='Moji nalozi · danas'}
  const body=U.woOpen&&mine.find(w=>w.id===U.woOpen)?cleanWO(mine.find(w=>w.id===U.woOpen)):`<h3 style="margin-bottom:10px">${title}</h3>${list.map(w=>{const na=nextArrival(w.aptId,w.date);return `<div class="card" style="margin-bottom:10px;cursor:pointer" onclick="U.woOpen='${w.id}';render()"><div class="row"><b class="sp">${esc(A(w.aptId).building)} ${A(w.aptId).code} · ${w.time||''}</b>${tag(...WST[w.status])}</div><div class="sm muted">${fd(w.date)} · ${w.type==='ciscenje'?`Odlazak 10:00${na&&na.from===w.date?' / dolazak 14:00':''}`:'Održavanje: '+esc(w.note)}</div></div>`}).join('')||'<p class="muted">Nema naloga.</p>'}`;
@@ -2018,7 +2038,7 @@ function cleanWO(w){
  ${ed?accCard(a.id,{noTs:true}):`<div class="note sm" style="margin-bottom:10px">${ic('pin',14)} ${esc(addrLine(a.id))} · šifra sefa se prikazuje samo dok nalog traje.</div>`}
  <div class="card">${CHECK.map((c,i)=>`<label class="chk"><input type="checkbox" id="ck${i}" ${w.checklist?.[c]?'checked':''} ${ed?'':'disabled'} onchange="ckItem('${w.id}',${i},this.checked)"><span class="sp">${c}</span></label>`).join('')}
  <label class="chk" style="border:0"><span class="sp">Fotografije posle rada <span class="xs muted">(${w.photos||0}) – bez gostiju na slici</span></span><input type="file" accept="image/*" multiple ${ed?'':'disabled'} style="width:auto;height:auto" onchange="addPhotos('${w.id}',this.files.length)"></label></div>
- ${w.type==='ciscenje'?kontrolaCard(w,ed):''}
+ ${w.type==='ciscenje'?kontrolaCard(w,ed)+pranjeCard(w,ed):''}
  <label class="f sec">Beleška<input class="inp" id="wn" value="${esc(w.note)}" ${ed?'':'disabled'}></label><label class="f" style="margin-top:8px">Potrošen materijal<input class="inp" id="wm" value="${esc(w.material)}" ${ed?'':'disabled'} placeholder="npr. 2 deterdženta"></label>
  ${ed?`${w.status!=='u_radu'?`<button class="btn full sec" onclick="startWO('${w.id}')">ZAPOČNI RAD</button>`:''}<button class="btn pr full sec" onclick="finishWO('${w.id}')">ZAVRŠI NALOG</button>`:`<p class="sec">${tag(...WST[w.status])} ${w.status==='zavrsen'?'<span class="sm muted">Čeka proveru admina.</span>':''}</p>`}`;
 }
@@ -2029,7 +2049,7 @@ function finishWO(id){
  const w=S.wos.find(x=>x.id===id&&x.workerId===U.userId);if(!w)return;
  w.note=V('wn');w.material=V('wm');const miss=CHECK.filter(c=>!w.checklist?.[c]);
  if(w.type==='ciscenje'&&miss.length){toast('Označite sve stavke kontrolne liste: '+miss.join(', '));save(false);return}
- modal('Završi nalog',`<p>${esc(A(w.aptId).code)} · ${fd(w.date)}. Nalog prelazi u status „završen“ i čeka proveru admina.</p>${!w.photos?'<p class="note">Niste dodali fotografije posle rada.</p>':''}${w.type==='ciscenje'&&!w.kontrola?'<p class="note">Niste sačuvali kontrolu posle gosta (prebrojavanje i potrošni materijal).</p>':''}`,()=>{w.status='zavrsen';w.doneAt=nowStamp();log('Nalog završen',`${A(w.aptId).code} ${fd(w.date)} · ${userName()}`);U.woOpen=null;toast('Nalog završen.')},{ok:'Završi'});
+ modal('Završi nalog',`<p>${esc(A(w.aptId).code)} · ${fd(w.date)}. Nalog prelazi u status „završen“ i čeka proveru admina.</p>${!w.photos?'<p class="note">Niste dodali fotografije posle rada.</p>':''}${w.type==='ciscenje'&&!w.kontrola?'<p class="note">Niste sačuvali kontrolu posle gosta (prebrojavanje i potrošni materijal).</p>':''}`,()=>{if(w.type==='ciscenje'&&!w.pranje)w.pranje=woPranjeDef(w);w.zarada=woZarada(w);w.status='zavrsen';w.doneAt=nowStamp();log('Nalog završen',`${A(w.aptId).code} ${fd(w.date)} · ${userName()}`);U.woOpen=null;toast('Nalog završen.')},{ok:'Završi'});
 }
 
 /* ---------- RECEPCIJA (uloga) ---------- */

@@ -25,6 +25,7 @@
     if (!p || z.agencija_id !== p.agencija_id) return false;
     if (['etg', 'etAcc'].includes(z.vrsta) && p.uloga !== 'vlasnik') return false;
     if (p.uloga === 'admin') return true;
+    if (p.uloga === 'recepcija' && z.vrsta === 'wocene') return true;
     if (['ciscenje', 'recepcija'].includes(p.uloga)) return OS.includes(z.vrsta);
     if (p.uloga === 'vlasnik') { if (z.vrsta === 'stanje') return true; if (!VL.includes(z.vrsta)) return false; const v = mojVlasnik(db, p); return (z.owner_id && z.owner_id === v) || mojiApt(db, p).includes(z.apt_id) }
     return false;
@@ -33,6 +34,7 @@
     if (!p || z.agencija_id !== p.agencija_id) return false;
     if (p.uloga === 'admin') return true;
     const svoje = () => { const v = mojVlasnik(db, p); return (z.owner_id && z.owner_id === v) || mojiApt(db, p).includes(z.apt_id) };
+    if (p.uloga === 'recepcija' && z.vrsta === 'wocene' && op !== 'delete') return true;
     if (['ciscenje', 'recepcija'].includes(p.uloga)) return op === 'insert' ? ['wos', 'incidents', 'notifs', 'audit', 'expenses', 'keys', 'prep'].includes(z.vrsta) : op === 'update' ? ['wos', 'incidents', 'notifs', 'bookings', 'keys', 'prep'].includes(z.vrsta) : false;
     if (p.uloga === 'vlasnik') return op === 'insert' ? (z.vrsta === 'audit' || (['requests', 'etg', 'etAcc', 'notifs'].includes(z.vrsta) && svoje())) : op === 'update' ? (['requests', 'etg', 'etAcc', 'notifs', 'bookings', 'expenses'].includes(z.vrsta) && svoje()) : false;
     return false;

@@ -11,7 +11,7 @@
   const SB_KEY = 'sb_publishable_6FSbhAvBaYDRr-tid-XJ-A_rbdv_P7Y'; // javni ključ – podatke štite pravila u bazi
   const VERZIJA = '1.0.0';
   const ARR = ['owners', 'apts', 'contracts', 'bookings', 'wos', 'expenses', 'statements', 'payouts', 'outbox', 'audit', 'jobs', 'requests', 'incidents', 'devices', 'notifs', 'zap'];
-  const MAPS = ['keys', 'etg', 'prep', 'etAcc', 'acc'];
+  const MAPS = ['keys', 'etg', 'prep', 'etAcc', 'acc', 'wocene'];
   const DESC = ['audit', 'jobs', 'notifs'];
   const LOKALNO = ['theme', 'cur'];          // tema i valuta su lično podešavanje svakog korisnika
   const NEAKTIVNOST_MS = 8 * 3600e3;         // automatska odjava posle 8 h neaktivnosti
@@ -189,7 +189,7 @@
     } else if (ARR.includes(r.vrsta)) {
       const a = S[r.vrsta], i = a.findIndex(x => x.id === r.id);
       if (i >= 0) a[i] = p; else a.push(p);
-    } else if (MAPS.includes(r.vrsta)) S[r.vrsta][r.id] = p.v;
+    } else if (MAPS.includes(r.vrsta)) (S[r.vrsta] = S[r.vrsta] || {})[r.id] = p.v;
     base.set(k, { v: r.verzija, h: otisak(JSON.stringify(r.podaci)), apt: r.apt_id ?? null, own: r.owner_id ?? null });
   }
   function ukloni(vrsta, id) {
@@ -201,7 +201,11 @@
     ARR.forEach(v => { const d = DESC.includes(v); S[v].sort((a, b) => ((a._t || 0) - (b._t || 0)) * (d ? -1 : 1)) });
   }
   function dopuniZaUlogu() {
-    if (isAdmin()) return;
+    if (isAdmin()) {   // cena naloga za vlasnika se seli u zaseban zapis koji osoblje za čišćenje ne preuzima
+      let n = 0; (S.wos || []).forEach(w => { if (w && w.price != null) { if (S.wocene[w.id] == null) S.wocene[w.id] = w.price; delete w.price; n++ } });
+      if (n) setTimeout(() => C.changed(), 0);
+      return;
+    }
     // osoblje ne vidi vlasnike ni ugovore – prikaz dobija samo neutralne zamene (ne šalju se serveru)
     S.apts.forEach(a => { if (a.ownerId && !S.owners.find(o => o.id === a.ownerId)) S.owners.push({ id: a.ownerId, name: 'Vlasnik', email: '', phone: '', active: true, _stub: true }) });
   }
