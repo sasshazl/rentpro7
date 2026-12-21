@@ -146,6 +146,21 @@ function cleanPrice(apt,date,channel,k){const c=k||contractFor(apt.id,date)||{};
 const chKl=c=>c==='Booking'?'booking':c==='Airbnb'?'airbnb':c==='Vlasnik šalje'?'vlasnik':'direkt';
 const IC_IN=(s=16)=>`<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-label="Ulazak"><path d="M14 3h5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-5"/><path d="M3 12h11"/><path d="M10 8l4 4-4 4"/></svg>`;
 const IC_OUT=(s=16)=>`<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-label="Izlazak"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5"/><path d="M9 12h12"/><path d="M17 8l4 4-4 4"/></svg>`;
+const NACIN=['Gotovina','Račun / uplata','Kartica','Booking','Airbnb'];
+function naplati(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const due=b.price-b.paid,pl=b.channel==='Booking'||b.channel==='Airbnb';
+ const ist=(b.uplate||[]).map(u=>`<div class="np-r"><span>${fd(u.d)} · ${esc(u.n)}${u.by?` · ${esc(u.by)}`:''}</span><b>${eur(u.a)}</b></div>`).join('');
+ modal(`💵 Naplata · ${b.code}`,`<div class="np-h"><div><span>Gost</span><b>${esc(b.guestName)}</b></div><div><span>Ukupno</span><b>${eur(b.price)}</b></div><div><span>Uplaćeno</span><b>${eur(b.paid)}</b></div><div class="np-d"><span>Preostalo</span><b>${eur(due)}</b><small>${rsd(due)}</small></div></div>
+ ${ist?`<div class="np-i"><div class="bk-t">Dosadašnje uplate</div>${ist}</div>`:''}
+ <div class="bk-seg" id="np_t" style="margin-top:12px"><button type="button" class="on" onclick="npTip(this,1,'${b.id}')">Ceo iznos</button><button type="button" onclick="npTip(this,0,'${b.id}')">Delimično</button></div>
+ <label class="f" style="margin-top:10px">Iznos uplate (€)<input id="np_a" inputmode="decimal" value="${c2in(due)}" disabled></label>
+ <div class="f"><span>Način plaćanja</span><input type="hidden" id="np_n" value="${pl?b.channel:'Gotovina'}"><div class="bk-st">${NACIN.map(n=>`<button type="button" class="${n===(pl?b.channel:'Gotovina')?'on':''}" onclick="document.getElementById('np_n').value='${n}';this.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===this))">${n}</button>`).join('')}</div></div>
+ <label class="f">Datum uplate<input type="date" id="np_d" value="${todayISO()}" max="${todayISO()}"></label>
+ ${pl?`<label class="bk-sw" style="margin-top:6px"><input type="checkbox" id="np_pc" ${b.platformConfirmed?'checked':''}><span></span>Uplata platforme potvrđena</label>`:''}`,()=>{
+  const a=toCents(V('np_a')),d=V('np_d')||todayISO();if(isNaN(a)||a<=0)return 'Upišite iznos uplate (npr. 150 ili 75,50).';if(a>due)return `Iznos je veći od preostalog (${eur(due)}).`;if(d>todayISO())return 'Datum uplate ne može biti u budućnosti.';
+  b.paid+=a;b.uplate=b.uplate||[];b.uplate.push({a,d,n:V('np_n'),by:userName(),ts:nowStamp()});const pc=document.getElementById('np_pc');if(pc)b.platformConfirmed=pc.checked;
+  log('Uplata gosta',`${b.code} · ${b.guestName} · ${eur(a)} · ${V('np_n')}${b.paid>=b.price?' · plaćeno u celosti':` · preostalo ${eur(b.price-b.paid)}`}`);toast(b.paid>=b.price?`✓ ${b.code} je plaćena u celosti.`:`Uplata ${eur(a)} zabeležena, preostalo ${eur(b.price-b.paid)}.`)},{ok:'Potvrdi uplatu',extra:b.paid>0?`<button class="btn dan" style="margin-right:auto" onclick="ponistiUplatu('${b.id}')">Poništi poslednju uplatu</button>`:''})}
+function npTip(el,cel,id){el.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el));const i=document.getElementById('np_a'),b=S.bookings.find(x=>x.id===id);i.disabled=!!cel;if(cel&&b)i.value=c2in(b.price-b.paid);if(!cel){i.value='';i.focus()}}
+function ponistiUplatu(id){const b=S.bookings.find(x=>x.id===id);if(!b||!b.paid)return;const u=(b.uplate||[]).pop(),a=u?u.a:b.paid;b.paid=Math.max(0,b.paid-a);log('Uplata poništena',`${b.code} · ${eur(a)}`);closeM();toast(`Uplata ${eur(a)} je poništena.`);save()}
 function payState(b){
  if(!b||b.type!=='gost')return null;
  if(b.payVia==='vlasnik')return{k:'own',s:'Naplaćuje vlasnik',l:'Naplaćuje vlasnik',due:0};
@@ -677,7 +692,7 @@ function avRez(){
   <div class="rz-m"><div class="rz-t"><span class="acode sm2" style="background:${bcol(a.building)}">${esc(a.code)}</span><b>${esc(ime)}</b>${g?`<span class="xs muted">👤 ${b.guests}</span>`:''}</div>
    <div class="rz-s">${DANI[dow(b.from)]} ${fd(b.from).slice(0,6)} 14:00 → ${DANI[dow(b.to)]} ${fd(b.to).slice(0,6)} 10:00 · <b>${n} ${n===1?'noć':'noći'}</b> · ${esc(a.building)} · <span class="xs">${b.code}</span></div></div>
   <div class="rz-k">${g?`<span class="chb ${ck}">${esc(b.channel==='Vlasnik šalje'?'Gost vlasnika':b.channel)}</span>`:tag(b.type==='vlasnik'?'Vlasnik':'Održavanje','gold')}</div>
-  <div class="rz-c">${g?`<b>${money(b.price)}</b><div>${payTag(b)}</div>`:'<span class="muted">—</span>'}</div>
+  <div class="rz-c">${g?`<b>${money(b.price)}</b><div>${payTag(b)}</div>${b.payVia!=='vlasnik'&&b.status!=='otkazana'&&b.paid<b.price&&b.price>0?`<button class="btn sm rz-pay" onclick="event.stopPropagation();naplati('${b.id}')">💵 Naplati</button>`:''}`:'<span class="muted">—</span>'}</div>
   <div class="rz-st">${tag(...BST[b.status])}${window.Cloud&&Cloud.cekaPotvrdu('bookings/'+b.id)?'<br><span class="tag warn" title="Sačuvano na uređaju, čeka potvrdu servera">⏳ čeka potvrdu</span>':''}</div></div>`};
  return `<div class="rzk"><div class="card kpi"><div class="lbl">Rezervacija</div><div class="val">${tot}</div><div class="sm muted">${GR.find(x=>x[0]===f.g)[1].toLowerCase()}${f.per?' · '+perName(f.per):''}</div></div><div class="card kpi"><div class="lbl">Noćenja</div><div class="val">${noc}</div><div class="sm muted">gosti, bez otkazanih</div></div><div class="card kpi"><div class="lbl">Prihod od smeštaja</div><div class="val">${money(pri)}</div><div class="sm muted">ukupna cena rezervacija</div></div><div class="card kpi"><div class="lbl">Nenaplaćeno</div><div class="val" style="color:${nen?'var(--red)':'inherit'}">${money(nen)}</div><div class="sm muted">preko agencije</div></div></div>
  <div class="rzf"><div class="pill-tabs">${GR.map(x=>`<button class="${f.g===x[0]?'on':''}" onclick="U.resF.g='${x[0]}';render()">${x[1]}</button>`).join('')}</div><span class="sp"></span><button class="btn pr" onclick="editBooking()">＋ Nova rezervacija</button></div>
@@ -710,7 +725,7 @@ function editBooking(id,pre){
  </div>
  <div class="bk-s bk-gost"><div class="bk-t">Cena i plaćanje</div>
   <label class="f bk-cena">Ukupna cena boravka (€)<input id="b_price" inputmode="decimal" value="${c2in(b.price)}" oninput="this.dataset.auto='';bkSum()" placeholder="0,00"><span id="b_cena_h" class="xs muted" style="margin-top:3px"></span></label>
-  <div class="bk-po" id="bk_po"></div>
+  <div class="bk-po" id="bk_po"></div>${id&&b.type==='gost'&&b.payVia!=='vlasnik'?`<div class="np-st"><span>${payTag0(b)}</span>${b.paid<b.price?`<button type="button" class="btn sm rz-pay" onclick="closeM();naplati('${b.id}')">💵 Naplati</button>`:''}</div>`:''}
   <div class="grid g2"><label class="f">Provizija platforme (€)<input id="b_fee" inputmode="decimal" value="${c2in(b.platformFee)}" placeholder="0,00"></label>
   <label class="f">Naplaćeno preko agencije (€)<input id="b_paid" inputmode="decimal" value="${c2in(b.payVia==='vlasnik'?0:b.paid)}" placeholder="0,00"></label></div>
   <label class="bk-sw"><input type="checkbox" id="b_pc" ${b.platformConfirmed?'checked':''}><span></span>Uplata platforme potvrđena</label>

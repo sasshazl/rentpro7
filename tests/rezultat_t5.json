@@ -27,7 +27,7 @@
  {
   "t": "Kalendar: cene vidljive na slobodnim danima",
   "r": "PASS",
-  "det": "22"
+  "det": "20"
  },
  {
   "t": "Kalendar: trake obojene po kanalu",
@@ -42,7 +42,7 @@
  {
   "t": "Nova rezervacija: cena izračunata iz kalendara (3 noći)",
   "r": "PASS",
-  "det": "280 €"
+  "det": "255 €"
  },
  {
   "t": "Rezervacije: kartice grupisane po mesecima",
