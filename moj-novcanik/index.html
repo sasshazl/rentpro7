@@ -500,6 +500,19 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 .dcw canvas.dcl{position:absolute;display:none;width:120px!important;height:120px!important;max-width:none;max-height:none;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:3;pointer-events:none}
 .dcbusy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-weight:700;border-radius:16px}.dcbusy.on{display:flex}
 .dce .dcw canvas#dcC{background:#fff}
+
+.sml{display:flex;flex-direction:column;gap:8px}.smi{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.smi i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-style:normal;background:var(--chip);flex:none}.smi span{flex:1}.smi b{display:block;font-size:15px}.smi em{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:2px}.smi>svg{color:var(--a1)}
+.dcwarn{margin:6px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#f0a443 16%,var(--card));color:var(--tx);font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.dcthr button[disabled]{opacity:.35}
+.seg3{grid-template-columns:repeat(3,1fr)}.ocrtx{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:10px}
+
+.sgpad{position:relative;border:2px dashed var(--line);border-radius:16px;background:#fff;touch-action:none;overflow:hidden}.sgpad canvas{display:block;width:100%;touch-action:none;cursor:crosshair}.sgline{position:absolute;left:8%;right:8%;bottom:24%;height:1.5px;background:#c9d1d8;pointer-events:none}.sgx{position:absolute;left:8%;bottom:26%;color:#9aa4ad;font-weight:700;pointer-events:none}
+.sgtools{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.sgcol{display:flex;gap:8px;margin-right:auto}.sgcol button{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.sgcol button.on{box-shadow:0 0 0 3px var(--a1)}
+.sggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sgit{position:relative}.sgimg{width:100%;aspect-ratio:2.2;border:1px solid var(--line);border-radius:14px;background:#fff;display:grid;place-items:center;padding:8px;cursor:pointer}.sgimg img{max-width:100%;max-height:100%}.sgdel{position:absolute;top:4px;right:4px;border:0;background:var(--card);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;color:var(--red);box-shadow:var(--sh)}
+.sgstage{position:relative;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);touch-action:none}.sgstage>img{display:block;width:100%}.sgo{position:absolute;touch-action:none;cursor:move;outline:2px dashed #33a0ff;outline-offset:3px;border-radius:4px}.sgo img{display:block;width:100%;pointer-events:none}.sgdt{display:block;font:600 11px system-ui;color:#10307a}
+.sgbtn{background:linear-gradient(135deg,#10307a,#2f5fd0)!important}.sgbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:8px}.sgok{font-size:12.5px;font-weight:700;color:#0b8a72}
+.dcsg{position:absolute;left:6px;bottom:6px;font-style:normal;background:rgba(255,255,255,.9);border-radius:8px;padding:1px 5px;font-size:12px}.dcbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mgl{display:flex;flex-direction:column;gap:8px}.mgi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.mgi.on{border-color:var(--a1);box-shadow:0 0 0 2px var(--a1)}.mgi img,.mgi>i{width:40px;height:52px;object-fit:cover;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-style:normal;flex:none}.mgi b{flex:1;font-size:14px}.mgi em{font-style:normal;color:var(--mut);font-size:12px}.mgn{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}.mgi.on .mgn{background:var(--a1);border-color:var(--a1);color:#fff}
 </style>
 </head>
 <body>
@@ -2132,17 +2145,16 @@ function dcList(){S.docs=S.docs||[];return S.docs}
 let dcQ='',dcFo='';
 const dcFName=k=>{const f=DC_F.find(x=>x[0]===k)||DC_F[DC_F.length-1];return f[1]+' '+t('fd_'+f[0])};
 function dcExpTag(d){if(!d.exp)return'';const n=daysTo(d.exp);return n<0?`<i class="dcx bad">${t('dcExpd',{d:fmtDate(d.exp)})}</i>`:n<=30?`<i class="dcx warn">${t('dcExpSoon',{n})}</i>`:`<i class="dcx">${t('dcExpS',{d:fmtDate(d.exp)})}</i>`}
-function rDocs(){const all=dcList(),q=rcNorm(dcQ);let L=all.filter(d=>(!dcFo||d.folder===dcFo)&&(!q||rcNorm((d.title||'')+' '+(d.note||'')+' '+t('fd_'+d.folder)).includes(q))).sort((a,b)=>(b.date||'')<(a.date||'')?-1:(b.date||'')>(a.date||'')?1:(b.ts||0)-(a.ts||0));
+function rDocs(){const all=dcList(),q=rcNorm(dcQ);let L=all.filter(d=>(!dcFo||d.folder===dcFo)&&(!q||rcNorm((d.title||'')+' '+(d.note||'')+' '+t('fd_'+d.folder)+' '+(d.text||'')).includes(q))).sort((a,b)=>(b.date||'')<(a.date||'')?-1:(b.date||'')>(a.date||'')?1:(b.ts||0)-(a.ts||0));
  const cnt={};all.forEach(d=>cnt[d.folder]=(cnt[d.folder]||0)+1);
  let h=`<div class="dcact"><button type="button" class="dcbig" data-dcscan><i>${icon('camera',24)}</i><b>${t('dcScan')}</b></button><button type="button" class="dcbig sec" data-dcfile><i>${icon('folder',22)}</i><b>${t('dcAddF')}</b><span>${t('dcAddFS')}</span></button></div><input type="file" id="dcFile" accept="image/*,application/pdf" multiple style="display:none"><input type="file" id="dcCam" accept="image/*" capture="environment" style="display:none">`;
  if(all.length){h+=`<input id="dcq" class="srch" placeholder="${t('dcSearch')}" value="${esc(dcQ)}" autocomplete="off"><div class="chips dcfc"><button type="button" class="chip ${dcFo?'':'on'}" data-dcf="">${t('dcAll')} (${all.length})</button>${DC_F.filter(f=>cnt[f[0]]).map(f=>`<button type="button" class="chip ${dcFo===f[0]?'on':''}" data-dcf="${f[0]}">${f[1]} ${t('fd_'+f[0])} (${cnt[f[0]]})</button>`).join('')}</div>
-  <div class="lctop" style="margin:4px 0 10px"><div class="t2">${L.length} · ${t('docs').toLowerCase()}</div><button class="btn sm sec" data-dcexp>${icon('pdf',17)} ${t('dcExport')}</button></div>`}
+  <div class="lctop" style="margin:4px 0 10px"><div class="t2">${L.length} · ${t('docs').toLowerCase()}</div><span class="dcbt">${all.filter(d=>d.kind!=='pdf').length>1?`<button class="btn sm sec" data-dcmg>${icon('merge',16)} ${t('sgMerge')}</button>`:''}<button class="btn sm sec" data-dcexp>${icon('pdf',17)} ${t('dcExport')}</button></span></div>`}
  if(!all.length)return h+`<div class="card empty" style="text-align:center;padding:26px 16px">${icon('archive',34)}<p>${t('dcNone')}</p></div>`;
- h+=`<div class="dcg">${L.map(d=>`<button type="button" class="dcc" data-dc="${d.id}"><span class="dct">${d.thumb?`<img src="${d.thumb}" alt="" loading="lazy">`:`<i>${icon(d.kind==='pdf'?'pdf':'doc',34)}</i>`}<em>${t('dcPages',{n:(d.pages||[]).length})}</em></span><b>${esc(d.title||t('docs'))}</b><span class="dcm">${DC_F.find(f=>f[0]===d.folder)?DC_F.find(f=>f[0]===d.folder)[1]:'📁'} ${d.date?fmtDate(d.date):''}${d.amount?' · '+money(d.amount):''}</span>${dcExpTag(d)}</button>`).join('')}</div>`;
+ h+=`<div class="dcg">${L.map(d=>`<button type="button" class="dcc" data-dc="${d.id}"><span class="dct">${d.thumb?`<img src="${d.thumb}" alt="" loading="lazy">`:`<i>${icon(d.kind==='pdf'?'pdf':'doc',34)}</i>`}<em>${t('dcPages',{n:(d.pages||[]).length})}</em>${d.sig&&Object.keys(d.sig).length?'<i class="dcsg">✍️</i>':''}</span><b>${esc(d.title||t('docs'))}</b><span class="dcm">${DC_F.find(f=>f[0]===d.folder)?DC_F.find(f=>f[0]===d.folder)[1]:'📁'} ${d.date?fmtDate(d.date):''}${d.amount?' · '+money(d.amount):''}</span>${dcExpTag(d)}</button>`).join('')}</div>`;
  return h}
 /* --- dodavanje: kamera / fajlovi --- */
 let dcDraft=null;
-function dcStartScan(addTo){dcDraft={pages:[],addTo:addTo||null};const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=e=>dcGotFiles([...e.target.files],true);c.click()}
 function dcPickFiles(){dcDraft={pages:[],addTo:null};const c=document.getElementById('dcFile');c.value='';c.onchange=e=>dcGotFiles([...e.target.files],false);c.click()}
 async function dcSavePdfFile(f){const id=uid(),pid='pg_'+uid();if(f.size>12e6){toast(t('full'));return}await IDB.put(pid,f);dcList().push({id,title:f.name.replace(/\.pdf$/i,''),folder:dcFo||'ostalo',date:today(),pages:[pid],kind:'pdf',size:f.size,ts:Date.now()});save();try{cloudPage(pid)}catch(e){}}
 
@@ -2220,29 +2232,25 @@ function dcvEnhance(cv,mode){if(!mode||mode==='orig')return cv;const w=cv.width,
    const bl=dcvBox(cor,w,h,1);for(let i=0;i<n;i++){let v=cor[i]+(cor[i]-bl[i])*(mode==='gray'?.4:.8);v=mode==='gray'?Math.max(0,Math.min(255,(v-20)*255/(240-20))):curve(v);if(mode!=='gray'&&v>242)v=255;D[i*4]=D[i*4+1]=D[i*4+2]=v;D[i*4+3]=255}}}
  {const mx=Math.round(w*.006)+1,my=Math.round(h*.006)+1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<mx||y<my||x>=w-mx||y>=h-my){const k=(y*w+x)*4;D[k]=D[k+1]=D[k+2]=255}}
  ox.putImageData(od,0,0);return o}
-function dcvProcess(src,p,maxW){let c=p.quad?dcvWarp(src,p.quad,p.a4!==false,maxW):src;c=dcvEnhance(c,p.flt);if(p.rot)c=cvRotate(c,p.rot);return c}
+
 
 Object.assign(T.sr,{dvEdges:'Ivice',dvResult:'Rezultat',dvAuto:'Automatski',dvFull:'Ceo kadar',dvA4:'A4 format',dvMagic:'Magično',dvColor:'Boja',dvFound:'Dokument je pronađen i ispravljen ✔',dvNotFound:'Ivice nisu pronađene – povucite 4 ugla do ivica papira.',dvDragH:'Povucite plave uglove tačno na ivice papira.',dvWork:'Obrađujem…',dvTip:'Savet: slikajte na tamnoj podlozi, ceo papir u kadru, bez blica.'});
 Object.assign(T.en,{dvEdges:'Edges',dvResult:'Result',dvAuto:'Automatic',dvFull:'Whole frame',dvA4:'A4 format',dvMagic:'Magic',dvColor:'Colour',dvFound:'Document found and straightened ✔',dvNotFound:'Edges not found – drag the 4 corners to the paper edges.',dvDragH:'Drag the blue corners exactly onto the paper edges.',dvWork:'Processing…',dvTip:'Tip: shoot on a dark surface, whole sheet in frame, no flash.'});
-async function dcGotFiles(fs,cam){if(!fs.length)return;const pdfs=fs.filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)),imgs=fs.filter(f=>!pdfs.includes(f));
- for(const f of pdfs){await dcSavePdfFile(f)}
- if(!imgs.length){if(pdfs.length){render();toast(t('dcSaved'))}return}
- const first=dcDraft.pages.length;
- for(const f of imgs){try{const c=await fileToCanvas(f,2600);const q=dcvDetect(c);dcDraft.pages.push({src:c,rot:0,quad:q||(cam?dcvFullQuad():null),found:!!q,flt:q||cam?'magic':'orig',a4:!!(q||cam)})}catch(e){toast(t('dcNoImg'))}}
- if(dcDraft.pages.length>first)dcEdit(first,dcDraft.pages[first].found?'r':'e')}
 function dcSmall(c,m){const k=Math.min(1,m/Math.max(c.width,c.height));if(k>=1)return c;const r=document.createElement('canvas');r.width=Math.round(c.width*k);r.height=Math.round(c.height*k);r.getContext('2d').drawImage(c,0,0,r.width,r.height);return r}
 function dcEdit(i,view){const p=dcDraft.pages[i];if(!p)return;const n=dcDraft.pages.length;let v=view||'r';if(!p.small)p.small=dcSmall(p.src,1100);
- const fl=[['magic',t('dvMagic')],['color',t('dvColor')],['gray',t('dcF_gray')],['bw',t('dcF_bw')],['orig',t('dcF_orig')]];
- modal(t('dcEdT',{n:i+1})+(n>1?' / '+n:''),`<div class="seg" style="margin-bottom:10px"><button type="button" data-dv="e" class="${v==='e'?'on':''}">${icon('crop',16)} ${t('dvEdges')}</button><button type="button" data-dv="r" class="${v==='r'?'on':''}">${icon('doc',16)} ${t('dvResult')}</button></div>
+ const md=dcDraft.mode||'doc',isId=md!=='doc';const fl=isId?[['natural',t('dvNat')],['light',t('dvLight')],['color',t('dvColor')],['orig',t('dcF_orig')],['gray',t('dcF_gray')],['bw',t('dcF_bw')]]:[['magic',t('dvMagic')],['color',t('dvColor')],['light',t('dvLight')],['natural',t('dvNat')],['gray',t('dcF_gray')],['bw',t('dcF_bw')],['orig',t('dcF_orig')]];
+ const side=md==='id'?(i===0?t('idFront'):i===1?t('idBack'):''):'';
+ modal(side||(t('dcEdT',{n:i+1})+(n>1?' / '+n:'')),`<div class="seg" style="margin-bottom:10px"><button type="button" data-dv="e" class="${v==='e'?'on':''}">${icon('crop',16)} ${t('dvEdges')}</button><button type="button" data-dv="r" class="${v==='r'?'on':''}">${icon('doc',16)} ${t('dvResult')}</button></div>
  <div class="dce" id="dcE"><div class="dcw" id="dcW"><canvas id="dcC"></canvas>${v==='e'?`<svg class="dcq" id="dcQ" viewBox="0 0 1000 1000" preserveAspectRatio="none"><polygon id="dcPoly"/></svg>${[0,1,2,3].map(k=>`<i class="dch" data-q="${k}"></i>`).join('')}<canvas class="dcl" id="dcL" width="120" height="120"></canvas>`:''}</div><div class="dcbusy" id="dcB">${t('dvWork')}</div></div>
- <div class="hint" id="dcMsg" style="text-align:center">${v==='e'?(p.found?t('dvDragH'):t('dvNotFound')):(p.found?t('dvFound'):t('dvTip'))}</div>
- ${v==='e'?`<div class="dctools"><button type="button" class="chip" id="dqA">✨ ${t('dvAuto')}</button><button type="button" class="chip" id="dqF">⬜ ${t('dvFull')}</button><button type="button" class="chip ${p.a4!==false&&p.quad?'on':''}" id="dqA4">📄 ${t('dvA4')}</button></div>`
+ <div class="hint" id="dcMsg" style="text-align:center">${v==='e'?(p.found?t('dvDragH'):t('dvNotFound')):(p.found?t('dvFound'):t('dvTip'))+' · 👆 '+t('sgCmp')}</div>${p.blurry||p.glare?`<div class="dcwarn">${p.blurry?t('dvBlur'):''}${p.blurry&&p.glare?'<br>':''}${p.glare?t('dvGlare'):''}<button type="button" class="btn sm sec" id="dcRt">${icon('camera',15)} ${t('dvRetake')}</button></div>`:''}
+ ${v==='e'?`<div class="dctools"><button type="button" class="chip" id="dqA">✨ ${t('dvAuto')}</button><button type="button" class="chip" id="dqF">⬜ ${t('dvFull')}</button>${isId?'':`<button type="button" class="chip ${p.a4!==false&&p.quad?'on':''}" id="dqA4">📄 ${t('dvA4')}</button>`}</div>`
  :`<div class="dctools">${fl.map(f=>`<button type="button" class="chip ${p.flt===f[0]?'on':''}" data-flt="${f[0]}">${f[1]}</button>`).join('')}<button type="button" class="btn sec sm" id="dcRo">${icon('rotate',16)} ${t('dcRot')}</button></div>`}
- ${n>1?`<div class="dcthr">${dcDraft.pages.map((q,k)=>`<button type="button" data-pgo="${k}" class="${k===i?'on':''}">${k+1}</button>`).join('')}</div>`:''}
+ ${n>1?`<div class="dcthr"><button type="button" data-pmv="-1" aria-label="${t('dcMoveL')}" ${i===0?'disabled':''}>‹</button>${dcDraft.pages.map((q,k)=>`<button type="button" data-pgo="${k}" class="${k===i?'on':''}">${k+1}</button>`).join('')}<button type="button" data-pmv="1" aria-label="${t('dcMoveR')}" ${i===n-1?'disabled':''}>›</button></div>`:''}
+ ${md==='id'&&n===1&&!dcDraft.addTo?`<button type="button" class="btn full" id="dcBk" style="margin-top:10px">${icon('camera',17)} ${t('idBackBtn')}</button><div class="hint" style="text-align:center">${t('idNextBack')}</div>`:''}
  <div class="two" style="margin-top:10px"><button type="button" class="btn sec" id="dcMo">${icon('camera',17)} ${t('dcMore')}</button>${n>1?`<button type="button" class="btn sec lcdel" id="dcRm">${icon('trash',16)} ${t('dcDelPage')}</button>`:''}</div>`,()=>{setTimeout(()=>dcDraft.addTo?dcFinish(null):dcInfo(),0)},dcDraft.addTo?t('save'):t('dcNext'));
  const C=document.getElementById('dcC'),busy=document.getElementById('dcB');
  const draw=async()=>{busy.classList.add('on');await new Promise(r=>setTimeout(r,20));let c;
-  if(v==='e')c=p.small;else c=dcvProcess(p.small,{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot},760);
+  if(v==='e')c=p.small;else{c=dcvProcess(p.small,{quad:p.quad,fmt:p.fmt,flt:p.flt,a4:p.a4!==false,rot:p.rot},760);p._orig=dcvProcess(p.small,{quad:p.quad,fmt:p.fmt,flt:'orig',a4:p.a4!==false,rot:p.rot},760);p._res=c}
   const k=Math.min(1,900/Math.max(c.width,c.height));C.width=Math.round(c.width*k);C.height=Math.round(c.height*k);C.getContext('2d').drawImage(c,0,0,C.width,C.height);busy.classList.remove('on');if(v==='e')place()};
  const Q=()=>p.quad||(p.quad=dcvFullQuad());
  const place=()=>{const q=Q(),poly=document.getElementById('dcPoly');if(!poly)return;poly.setAttribute('points',q.map(a=>(a[0]*1000)+','+(a[1]*1000)).join(' '));document.querySelectorAll('.dch').forEach(h=>{const a=q[+h.dataset.q];h.style.left=a[0]*100+'%';h.style.top=a[1]*100+'%'})};
@@ -2255,64 +2263,227 @@ function dcEdit(i,view){const p=dcDraft.pages[i];if(!p)return;const n=dcDraft.pa
    h.onpointerup=h.onpointercancel=()=>{dg=-1;h.classList.remove('on');L.style.display='none'}});
   document.getElementById('dqA').onclick=()=>{const q=dcvDetect(p.src);if(q){p.quad=q;p.found=true;p.a4=true;if(p.flt==='orig')p.flt='magic';place();document.getElementById('dcMsg').textContent=t('dvDragH')}else{toast(t('dvNotFound'))}};
   document.getElementById('dqF').onclick=()=>{p.quad=[[0,0],[1,0],[1,1],[0,1]];place()};
-  document.getElementById('dqA4').onclick=e=>{p.a4=p.a4===false;e.currentTarget.classList.toggle('on',p.a4!==false)}}
+  const a4b=document.getElementById('dqA4');if(a4b)a4b.onclick=e=>{p.a4=p.a4===false;p.fmt=p.a4?'a4':'free';e.currentTarget.classList.toggle('on',p.a4!==false)}}
  else{document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{p.flt=b.dataset.flt;document.querySelectorAll('[data-flt]').forEach(x=>x.classList.toggle('on',x===b));draw()});
   document.getElementById('dcRo').onclick=()=>{p.rot=(p.rot+90)%360;draw()}}
+ if(v==='r'){const sh2=w2=>{const z=w2?p._orig:p._res;if(!z)return;C.getContext('2d').drawImage(z,0,0,C.width,C.height)};C.onpointerdown=e=>{e.preventDefault();sh2(true)};C.onpointerup=C.onpointerleave=C.onpointercancel=()=>sh2(false)}
  document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dcEdit(i,b.dataset.dv));
  document.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>dcEdit(+b.dataset.pgo,v));
+ document.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{const j2=i+ +b.dataset.pmv;if(j2<0||j2>=n)return;const P2=dcDraft.pages;[P2[i],P2[j2]]=[P2[j2],P2[i]];dcEdit(j2,v)});
+ const rt=document.getElementById('dcRt');if(rt)rt.onclick=()=>{const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=async e=>{const f=e.target.files[0];if(!f)return;dcDraft.pages.splice(i,1);const tail=dcDraft.pages.splice(i);await dcGotFiles([f],true);const nw=dcDraft.pages.pop();dcDraft.pages.splice(i,0,nw);dcDraft.pages.push(...tail);dcEdit(i,nw&&nw.found?'r':'e')};c.click()};
+ const bk=document.getElementById('dcBk');if(bk)bk.onclick=()=>document.getElementById('dcMo').click();
  document.getElementById('dcMo').onclick=()=>{const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=e=>dcGotFiles([...e.target.files],true);c.click()};
  const rm=document.getElementById('dcRm');if(rm)rm.onclick=()=>{dcDraft.pages.splice(i,1);dcEdit(Math.max(0,i-1),v)};
  draw()}
-async function dcBuildPages(){const out=[];for(const p of dcDraft.pages){const c=dcvProcess(p.src,{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot});const j=await cvJpeg(c,1100000);out.push({c,j})}return out}
+async function dcBuildPages(){const out=[];for(const p of dcDraft.pages){const c=dcvProcess(p.src,{quad:p.quad,fmt:p.fmt,flt:p.flt,a4:p.a4!==false,rot:p.rot});const j=await cvJpeg(c,1100000);out.push({c,j})}return out}
 
-function dcInfo(d0){const ed=!!d0,d=Object.assign({title:'',folder:dcFo||'racuni',date:today(),exp:'',note:'',amount:''},d0||{});
+
+/* ===== Lična dokumenta u boji, kvalitet, vodeni žig, OCR ===== */
+Object.assign(T.sr,{smT:'Šta skenirate?',smDoc:'Dokument / papir',smDocS:'Ugovor, račun, garancija – A4, čist i oštar',smId:'Lična karta / vozačka / kartica',smIdS:'Obe strane u punoj boji, prave dimenzije, kopija na jednoj A4 strani',smPass:'Pasoš',smPassS:'Strana sa podacima u punoj boji',smPhoto:'Fotografija / dokument u boji',smPhotoS:'Prirodne boje, bez pretvaranja u crno-belo',idFront:'Prednja strana',idBack:'Zadnja strana',idNextBack:'Sada slikajte zadnju stranu',idBackBtn:'Slikaj zadnju stranu',idSkipBack:'Bez zadnje strane',dvNat:'Prirodno',dvBlur:'⚠️ Slika je mutna – za oštriji rezultat slikajte ponovo, mirno i bliže.',dvGlare:'⚠️ Primećen je odsjaj – pomerite karticu ili ugasite blic.',dvRetake:'Slikaj ponovo',dcMoveL:'Pomeri levo',dcMoveR:'Pomeri desno',exOpt:'Podešavanja PDF-a',exQ:'Kvalitet',exQStd:'Standard',exQHi:'Najbolji',exQSm:'Mali fajl (za mejl)',exWm:'Vodeni žig (zaštita od zloupotrebe)',exWmPh:'npr. KOPIJA – samo za banku',exWmH:'Preporučeno za kopije ličnih dokumenata: upišite kome i zašto šaljete kopiju.',exIdCopy:'Obe strane na jednoj A4 strani (kao fotokopija)',exGo:'Napravi PDF',ocrBtn:'Prepoznaj tekst (OCR)',ocrRun:'Prepoznajem tekst… {p}%',ocrT:'Tekst sa dokumenta',ocrNone:'Tekst nije prepoznat.',ocrErr:'Prepoznavanje teksta nije uspelo. Potreban je internet pri prvom korišćenju.',ocrCopy:'Kopiraj tekst',ocrH:'Tekst je sačuvan uz dokument i može da se pretražuje.',idT:'Lična dokumenta',idExpAsk:'Kada ističe ovaj dokument?'});
+Object.assign(T.en,{smT:'What are you scanning?',smDoc:'Document / paper',smDocS:'Contract, receipt, warranty – A4, clean and sharp',smId:'ID card / driving licence / card',smIdS:'Both sides in full colour, true size, copy on one A4 page',smPass:'Passport',smPassS:'Data page in full colour',smPhoto:'Photo / colour document',smPhotoS:'Natural colours, no black-and-white conversion',idFront:'Front side',idBack:'Back side',idNextBack:'Now take a photo of the back side',idBackBtn:'Photograph back side',idSkipBack:'No back side',dvNat:'Natural',dvBlur:'⚠️ The photo is blurry – for a sharper result take it again, steady and closer.',dvGlare:'⚠️ Glare detected – move the card or turn off the flash.',dvRetake:'Retake',dcMoveL:'Move left',dcMoveR:'Move right',exOpt:'PDF settings',exQ:'Quality',exQStd:'Standard',exQHi:'Best',exQSm:'Small file (for e-mail)',exWm:'Watermark (misuse protection)',exWmPh:'e.g. COPY – for the bank only',exWmH:'Recommended for copies of ID documents: write who the copy is for and why.',exIdCopy:'Both sides on one A4 page (like a photocopy)',exGo:'Create PDF',ocrBtn:'Recognise text (OCR)',ocrRun:'Recognising text… {p}%',ocrT:'Text from the document',ocrNone:'No text recognised.',ocrErr:'Text recognition failed. Internet is needed the first time.',ocrCopy:'Copy text',ocrH:'The text is saved with the document and is searchable.',idT:'ID documents',idExpAsk:'When does this document expire?'});
+const DC_FMT={a4:{ar:1/1.4142,mm:[210,297]},id1:{ar:85.6/53.98,mm:[85.6,53.98]},pass:{ar:125/88,mm:[125,88]}};
+/* veličina izlaza po formatu */
+function dcvSizeF(q,sw,sh,fmt,maxW){if(!fmt||fmt==='a4')return dcvSize(q,sw,sh,true,maxW);if(fmt==='free')return dcvSize(q,sw,sh,false,maxW);
+ const P=q.map(p=>[p[0]*sw,p[1]*sh]),dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);const wT=(dist(P[0],P[1])+dist(P[3],P[2]))/2,hT=(dist(P[0],P[3])+dist(P[1],P[2]))/2,land=wT>=hT,ar=DC_FMT[fmt].ar;
+ const M=maxW||1400,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let W,H;if(land){W=cl(Math.round(wT*1.25),640,M);H=Math.round(W/ar)}else{H=cl(Math.round(hT*1.25),640,M);W=Math.round(H/ar)}return{W,H,land}}
+/* prirodne boje: auto-nivoi po kanalu, blaga zasićenost i oštrina */
+function dcvLight(cv){const n2=dcvNatural(cv),x=n2.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,n2.width,n2.height),a=id.data;for(let i=0;i<a.length;i+=4)for(let c=0;c<3;c++){const v=a[i+c]/255;a[i+c]=Math.min(255,255*Math.pow(v,.72)*1.04)}x.putImageData(id,0,0);return n2}
+function dcvNatural(cv){const w=cv.width,h=cv.height,id=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h),a=id.data,n=w*h;const lo=[],hi=[];
+ for(let c=0;c<3;c++){const hs=new Uint32Array(256);for(let i=0;i<n;i++)hs[a[i*4+c]]++;let s2=0,l=0,hh=255;for(let v=0;v<256;v++){s2+=hs[v];if(s2>=n*.006){l=v;break}}s2=0;for(let v=255;v>=0;v--){s2+=hs[v];if(s2>=n*.006){hh=v;break}}lo.push(l);hi.push(Math.max(l+40,hh))}
+ // zajednička bela tačka da se ne pokvare boje
+ const L=Math.min(...lo),Hh=Math.max(...hi);
+ const g=dcvGray(id),bl=dcvBox(g,w,h,1);const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h),D=od.data;
+ for(let i=0;i<n;i++){const k=i*4,sh2=(g[i]-bl[i])*.55;let r=(a[k]-lo[0])*255/(hi[0]-lo[0])*.6+(a[k]-L)*255/(Hh-L)*.4+sh2,gg=(a[k+1]-lo[1])*255/(hi[1]-lo[1])*.6+(a[k+1]-L)*255/(Hh-L)*.4+sh2,b=(a[k+2]-lo[2])*255/(hi[2]-lo[2])*.6+(a[k+2]-L)*255/(Hh-L)*.4+sh2;
+  const m=(r+gg+b)/3;r=m+(r-m)*1.12;gg=m+(gg-m)*1.12;b=m+(b-m)*1.12;D[k]=r<0?0:r>255?255:r;D[k+1]=gg<0?0:gg>255?255:gg;D[k+2]=b<0?0:b>255?255:b;D[k+3]=255}
+ ox.putImageData(od,0,0);return o}
+function dcvProcess(src,p,maxW){let c=src;if(p.quad){const fmt=p.fmt||(p.a4!==false?'a4':'free');if(fmt==='a4'||fmt==='free')c=dcvWarp(src,p.quad,fmt==='a4',maxW);else{c=dcvWarpF(src,p.quad,fmt,maxW)}}
+ c=p.flt==='natural'?dcvNatural(c):p.flt==='light'?dcvLight(c):dcvEnhance(c,p.flt);if(p.rot)c=cvRotate(c,p.rot);return c}
+function dcvWarpF(cv,q,fmt,maxW){const{W,H}=dcvSizeF(q,cv.width,cv.height,fmt,maxW);const tmp=dcvWarpWH(cv,q,W,H);return tmp}
+function dcvWarpWH(cv,q,W,H){const sw=cv.width,sh=cv.height,s=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh).data;const[a,b,c,d,e,f,g,h]=dcvHomo(q.map(p=>[p[0]*sw,p[1]*sh]));
+ const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H),D=od.data;
+ for(let y=0;y<H;y++){const v=(y+.5)/H;for(let x=0;x<W;x++){const u=(x+.5)/W,z=g*u+h*v+1,X=(a*u+b*v+c)/z-.5,Y=(d*u+e*v+f)/z-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi,k=(y*W+x)*4;
+  if(xi<0||yi<0||xi>=sw-1||yi>=sh-1){D[k]=D[k+1]=D[k+2]=255;D[k+3]=255;continue}const p0=(yi*sw+xi)*4,p1=p0+4,p2=p0+sw*4,p3=p2+4,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+  for(let ch=0;ch<3;ch++)D[k+ch]=s[p0+ch]*w0+s[p1+ch]*w1+s[p2+ch]*w2+s[p3+ch]*w3;D[k+3]=255}}ox.putImageData(od,0,0);return o}
+/* kvalitet snimka: mutno i odsjaj */
+function dcvQuality(cv,q){const s=dcSmall(cv,700),w=s.width,h=s.height,id=s.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h),a=id.data;
+ const inQ=(x,y)=>{if(!q)return true;let ins=false;for(let i=0,j=3;i<4;j=i++){const xi=q[i][0]*w,yi=q[i][1]*h,xj=q[j][0]*w,yj=q[j][1]*h;if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins};
+ const g=dcvGray(id);let sum=0,sq=0,n=0,gl=0,tot=0;for(let y=2;y<h-2;y+=2)for(let x=2;x<w-2;x+=2){if(!inQ(x,y))continue;const i=y*w+x,l=g[i-1]+g[i+1]+g[i-w]+g[i+w]-4*g[i];sum+=l;sq+=l*l;n++;tot++;const k=i*4;if(a[k]>250&&a[k+1]>250&&a[k+2]>250)gl++}
+ const vr=n?sq/n-(sum/n)*(sum/n):999;return{sharp:vr,blurry:vr<200,glare:tot?gl/tot:0}}
+/* izbor vrste skeniranja */
+function dcScanMenu(){const it=(k,ic,ti,su)=>`<button type="button" class="smi" data-sm="${k}"><i>${ic}</i><span><b>${ti}</b><em>${su}</em></span>${icon('right',18)}</button>`;
+ modal(t('smT'),`<div class="sml">${it('doc','📄',t('smDoc'),t('smDocS'))}${it('id','🪪',t('smId'),t('smIdS'))}${it('pass','🛂',t('smPass'),t('smPassS'))}${it('photo','🖼️',t('smPhoto'),t('smPhotoS'))}</div>`,()=>{setTimeout(()=>dcStartScan(null,'doc'),0)},t('smDoc'));
+ document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{const m=b.dataset.sm;closeM();dcStartScan(null,m)})}
+function dcStartScan(addTo,mode){const ad=addTo?dcList().find(x=>x.id===addTo):null;dcDraft={pages:[],addTo:addTo||null,mode:mode||(ad&&ad.kind==='id'?'id':'doc')};const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=e=>dcGotFiles([...e.target.files],true);c.click()}
+function dcModeDefaults(mode,q){if(mode==='id')return{fmt:'id1',flt:'natural'};if(mode==='pass')return{fmt:'pass',flt:'natural'};if(mode==='photo')return{fmt:'free',flt:'natural'};return{fmt:q?'a4':'a4',flt:'magic'}}
+async function dcGotFiles(fs,cam){if(!fs.length)return;const pdfs=fs.filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)),imgs=fs.filter(f=>!pdfs.includes(f));
+ for(const f of pdfs){await dcSavePdfFile(f)}
+ if(!imgs.length){if(pdfs.length){render();toast(t('dcSaved'))}return}
+ const first=dcDraft.pages.length,mode=dcDraft.mode||'doc';
+ for(const f of imgs){try{const c=await fileToCanvas(f,mode==='id'||mode==='pass'?3000:2600);const q=dcvDetect(c);const df=dcModeDefaults(mode,q);const pg={src:c,rot:0,quad:q||(cam?dcvFullQuad():null),found:!!q,fmt:df.fmt,flt:q||cam||mode!=='doc'?df.flt:'orig',a4:df.fmt==='a4'};
+   const qq=dcvQuality(c,pg.quad);pg.blurry=qq.blurry;pg.glare=qq.glare>.015&&mode!=='doc';dcDraft.pages.push(pg)}catch(e){toast(t('dcNoImg'))}}
+ if(dcDraft.pages.length>first)dcEdit(first,dcDraft.pages[first].found?'r':'e')}
+/* izvoz sa opcijama */
+async function dcPageCanvas(b){const bm=await createImageBitmap(b);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);return c}
+function dcWatermark(c,txt){if(!txt)return c;const x=c.getContext('2d'),fs=Math.max(18,Math.round(Math.min(c.width,c.height)/16));x.save();x.globalAlpha=.22;x.fillStyle='#c0121e';x.font='800 '+fs+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.translate(c.width/2,c.height/2);x.rotate(-Math.atan2(c.height,c.width));const step=fs*3.2,span=Math.hypot(c.width,c.height);for(let y=-span/2;y<span/2;y+=step)for(let xx=-span/2;xx<span/2;xx+=x.measureText(txt).width+fs*2)x.fillText(txt,xx,y);x.restore();return c}
+async function dcIdCopy(d,o){const W=1654,H=2339,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const f=DC_FMT[d.fmt||'id1']||DC_FMT.id1,pxmm=W/210;let y=Math.round(28*pxmm);
+ for(const pid of d.pages||[]){const b=await dcPageBlob(pid);if(!b)continue;let s=await dcPageCanvas(b);const land=s.width>=s.height,wmm=land?f.mm[0]:f.mm[1],hmm=land?f.mm[1]:f.mm[0];const dw=Math.round(wmm*pxmm),dh=Math.round(hmm*pxmm);
+  if(o&&o.wm)s=dcWatermark(s,o.wm);x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=10;x.drawImage(s,Math.round((W-dw)/2),y,dw,dh);x.restore();x.strokeStyle='#d0d5da';x.lineWidth=2;x.strokeRect(Math.round((W-dw)/2),y,dw,dh);y+=dh+Math.round(18*pxmm)}
+ x.fillStyle='#9aa4ad';x.font='22px system-ui,sans-serif';x.textAlign='center';x.fillText((d.title||'')+' · '+fmtDate(today()),W/2,H-60);return c}
+async function dcExportDocs(list,share,o){if(!list.length)return;o=o||{};
+ if(list.length===1&&list[0].kind==='pdf'){const b=await dcPageBlob(list[0].pages[0]);if(b){const nm=safeName(list[0].title)+'.pdf';share?await shareOrSave(b,nm,list[0].title):dlBlob(b,nm)}return}
+ toast(t('dcMaking'));const pages=[];const re=o.q==='small'||o.q==='hi'||!!o.wm;
+ const add=async c=>{const j=o.q==='small'?await cvJpeg(dcSmall(c,1240),300000):await cvJpeg(c,o.q==='hi'?1500000:1100000);pages.push({blob:j.blob,w:j.w,h:j.h})};
+ for(const d of list){if(d.kind==='pdf')continue;
+  if(d.kind==='id'&&o.idcopy!==false){await add(await dcIdCopy(d,o));continue}
+  for(const pid of d.pages||[]){const b=await dcPageBlob(pid);if(!b)continue;if(re){let c=await dcPageCanvas(b);if(o.wm)c=dcWatermark(c,o.wm);await add(c)}else{const dm=(d.dims||{})[pid];let w,h;if(dm){[w,h]=dm}else{const bm=await createImageBitmap(b);w=bm.width;h=bm.height}pages.push({blob:b,w,h})}}}
+ if(!pages.length){toast(t('dcMissingNo'));return}
+ const title=list.length===1?list[0].title:t('docs')+' '+fmtDate(today());const pdf=await makePdf(pages,title),nm=safeName(title)+'.pdf';
+ if(share)await shareOrSave(pdf,nm,title);else dlBlob(pdf,nm)}
+function dcExportOpts(list,share,back){const hasId=list.some(d=>d.kind==='id'||d.folder==='licna');
+ modal(t('exOpt'),`<label>${t('exQ')}</label><div class="seg seg3" id="exq"><button type="button" data-eq="std" class="on">${t('exQStd')}</button><button type="button" data-eq="hi">${t('exQHi')}</button><button type="button" data-eq="small">${t('exQSm')}</button></div>
+ ${list.some(d=>d.kind==='id')?`<label class="ck"><input type="checkbox" id="exIc" checked> ${t('exIdCopy')}</label>`:''}
+ <label>${t('exWm')}</label><input id="exW" placeholder="${t('exWmPh')}" value="${hasId?esc((S.lang==='sr'?'KOPIJA – ':'COPY – ')+fmtDate(today())):''}" maxlength="60"><div class="hint">${t('exWmH')}</div>
+ <label class="ck"><input type="checkbox" id="exS" ${share?'checked':''}> ${t('dcShare')}</label>`,()=>{const q=(document.querySelector('[data-eq].on')||{}).dataset.eq||'std',wm=document.getElementById('exW').value.trim(),ic=document.getElementById('exIc'),sh=document.getElementById('exS').checked;setTimeout(async()=>{await dcExportDocs(list,sh,{q,wm,idcopy:ic?ic.checked:true});if(back)back()},0)},t('exGo'));
+ document.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-eq]').forEach(x=>x.classList.toggle('on',x===b)))}
+function dcExportAsk(){const all=dcList(),inF=dcFo?all.filter(d=>d.folder===dcFo):null;
+ modal(t('dcExportT'),`<p>${t('dcExportQ')}</p><div class="dcexl"><button type="button" class="btn sec full" data-dex="all">${icon('archive',17)} ${t('dcExpAll',{n:all.length})}</button>${inF?`<button type="button" class="btn sec full" data-dex="f">${icon('folder',17)} ${t('dcExpF',{f:t('fd_'+dcFo),n:inF.length})}</button>`:''}</div>`,()=>{},t('cancel'));
+ document.querySelectorAll('[data-dex]').forEach(b=>b.onclick=()=>{closeM();setTimeout(()=>dcExportOpts(b.dataset.dex==='f'?inF:all,true),0)})}
+/* OCR – prepoznavanje teksta (učitava se tek kad zatreba) */
+let ocrLib=null;
+function ocrLoad(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(ocrLib)return ocrLib;ocrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>window.Tesseract?ok(window.Tesseract):no();s.onerror=()=>{ocrLib=null;no()};document.head.appendChild(s)});return ocrLib}
+async function dcOcr(d,btn){try{const T2=await ocrLoad();let out='';const P=(d.pages||[]).filter(()=>d.kind!=='pdf');
+  for(let i=0;i<P.length;i++){const b=await dcPageBlob(P[i]);if(!b)continue;const r=await T2.recognize(b,'srp_latn+srp+eng',{logger:m=>{if(m.status==='recognizing text'&&btn&&document.body.contains(btn))btn.textContent=t('ocrRun',{p:Math.round(((i+m.progress)/P.length)*100)})}});out+=(out?'\n\n':'')+String(r.data.text||'').trim()}
+  d.text=out.slice(0,60000);save();return d.text}catch(e){toast(t('ocrErr'));return null}}
+function dcShowText(d){modal(t('ocrT'),d.text?`<textarea class="ocrtx" rows="14" readonly>${esc(d.text)}</textarea><div class="hint">${t('ocrH')}</div><button type="button" class="btn sec full" id="ocC">${icon('copy',16)} ${t('ocrCopy')}</button>`:`<p>${t('ocrNone')}</p>`,()=>{},t('ok'));const c=document.getElementById('ocC');if(c)c.onclick=()=>{try{navigator.clipboard.writeText(d.text);toast(t('lcCopied'))}catch(e){}}}
+
+
+/* ===== Potpis i elektronski potpis ===== */
+Object.assign(T.sr,{sgSign:'Potpiši',sgT:'Potpis',sgMy:'Moji potpisi',sgNew:'Novi potpis',sgDraw:'Potpišite se prstom u polju ispod',sgClear:'Obriši',sgUndo:'Vrati',sgPhoto:'Slikaj potpis sa papira',sgColor:'Boja mastila',sgSaved:'Potpis je sačuvan',sgEmpty:'Prvo se potpišite u polju.',sgNone:'Još nemate sačuvan potpis. Napravite ga – crtanjem prstom ili slikanjem potpisa sa papira.',sgDel:'Obriši potpis',sgPlace:'Postavite potpis',sgPlaceH:'Prevucite potpis na mesto, veličinu podesite klizačem.',sgSize:'Veličina',sgDate:'Dodaj datum ispod potpisa',sgPage:'Strana',sgDone:'Dokument je potpisan ✔',sgUndoSig:'Ukloni potpis sa ove strane',sgUndone:'Potpis je uklonjen',sgEs:'Elektronski potpis (pečat sa vremenom, imenom i otiskom dokumenta)',sgEsName:'Ime i prezime potpisnika',sgEsNameNeed:'Upišite ime i prezime za elektronski potpis.',sgEsH:'Ovo je jednostavni elektronski potpis: na dokument se dodaje pečat sa vašim imenom, tačnim vremenom i jedinstvenim otiskom (SHA-256) i QR kod za proveru. Za kvalifikovani elektronski potpis (sa sertifikatom, npr. lična karta sa čipom ili ConsentID) potrebna je posebna usluga ovlašćenog izdavaoca.',sgEsBy:'Elektronski potpisao: {n}',sgEsAt:'Vreme: {d}',sgEsId:'Otisak dokumenta: {h}',sgBadge:'Potpisano',sgInfo:'Potpisao {n} · {d}',sgVerify:'Provera potpisa',sgVerOk:'✔ Strana nije menjana posle potpisivanja.',sgVerBad:'⚠️ Strana je menjana posle potpisivanja!',sgPdfNo:'PDF fajl ne može da se potpiše ovde – skenirajte ga ili uvezite kao sliku.',sgMerge:'Spoji u jedan PDF',sgMergeT:'Spajanje dokumenata',sgMergeH:'Izaberite dokumente redom kojim želite da budu u PDF-u.',sgMergeN:'Spoji izabrane ({n})',sgCmp:'Drži za original',dvLight:'Posvetli'});
+Object.assign(T.en,{sgSign:'Sign',sgT:'Signature',sgMy:'My signatures',sgNew:'New signature',sgDraw:'Sign with your finger in the box below',sgClear:'Clear',sgUndo:'Undo',sgPhoto:'Photograph signature on paper',sgColor:'Ink colour',sgSaved:'Signature saved',sgEmpty:'Sign in the box first.',sgNone:'No saved signature yet. Create one – draw with your finger or photograph your signature on paper.',sgDel:'Delete signature',sgPlace:'Place the signature',sgPlaceH:'Drag the signature into place, set its size with the slider.',sgSize:'Size',sgDate:'Add date under the signature',sgPage:'Page',sgDone:'Document signed ✔',sgUndoSig:'Remove signature from this page',sgUndone:'Signature removed',sgEs:'Electronic signature (stamp with time, name and document fingerprint)',sgEsName:'Signer’s full name',sgEsNameNeed:'Enter the full name for the electronic signature.',sgEsH:'This is a simple electronic signature: a stamp with your name, exact time and a unique fingerprint (SHA-256) plus a verification QR code is added to the document. A qualified electronic signature (with a certificate, e.g. chip ID card or ConsentID) requires a separate service from an authorised provider.',sgEsBy:'Electronically signed by: {n}',sgEsAt:'Time: {d}',sgEsId:'Document fingerprint: {h}',sgBadge:'Signed',sgInfo:'Signed by {n} · {d}',sgVerify:'Verify signature',sgVerOk:'✔ The page has not been changed since signing.',sgVerBad:'⚠️ The page was changed after signing!',sgPdfNo:'A PDF file cannot be signed here – scan it or import it as an image.',sgMerge:'Merge into one PDF',sgMergeT:'Merge documents',sgMergeH:'Select the documents in the order you want them in the PDF.',sgMergeN:'Merge selected ({n})',sgCmp:'Hold for original',dvLight:'Lighten'});
+IP.pen='M3 21l3.5-1 11-11-2.5-2.5-11 11z M14.5 6.5l2.5 2.5 M15 4l5 5';IP.merge='M6 3v6a4 4 0 0 0 4 4h4 M18 3v6a4 4 0 0 1-4 4 M12 13v8 M9 18l3 3 3-3';
+function sgList(){S.sigs=S.sigs||[];return S.sigs}
+async function sgHash(bytes){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* crtanje potpisa */
+function sgPad(onSave){let col='#10307a',strokes=[],cur=null;
+ modal(t('sgNew'),`<div class="hint">${t('sgDraw')}</div><div class="sgpad"><canvas id="sgC"></canvas><span class="sgline"></span><span class="sgx">✕</span></div>
+ <div class="sgtools"><div class="sgcol">${['#10307a','#111111','#0b6b3a'].map(c=>`<button type="button" data-sgc="${c}" class="${c===col?'on':''}" style="background:${c}"></button>`).join('')}</div><button type="button" class="chip" id="sgU">↶ ${t('sgUndo')}</button><button type="button" class="chip" id="sgX">${t('sgClear')}</button></div>
+ <button type="button" class="btn sec full" id="sgP" style="margin-top:10px">${icon('camera',17)} ${t('sgPhoto')}</button><input type="file" id="sgF" accept="image/*" capture="environment" style="display:none">`,()=>{if(!strokes.length){toast(t('sgEmpty'));return false}const png=sgExport(strokes,col);onSave(png)},t('save'));
+ const C=document.getElementById('sgC'),box=C.parentElement,dpr=Math.min(3,window.devicePixelRatio||1);const W=box.clientWidth,H=Math.round(W*.48);C.width=W*dpr;C.height=H*dpr;C.style.height=H+'px';const x=C.getContext('2d');x.scale(dpr,dpr);
+ const redraw=()=>{x.clearRect(0,0,W,H);strokes.forEach(s2=>sgStroke(x,s2,col,1))};
+ const pt=e=>{const r=C.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:performance.now(),p:e.pressure||.5}};
+ C.onpointerdown=e=>{e.preventDefault();C.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()};
+ C.onpointermove=e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>cur.push(pt(ev)));redraw()};
+ C.onpointerup=C.onpointercancel=()=>{cur=null};
+ document.querySelectorAll('[data-sgc]').forEach(b=>b.onclick=()=>{col=b.dataset.sgc;document.querySelectorAll('[data-sgc]').forEach(z=>z.classList.toggle('on',z===b));redraw()});
+ document.getElementById('sgU').onclick=()=>{strokes.pop();redraw()};document.getElementById('sgX').onclick=()=>{strokes=[];redraw()};
+ document.getElementById('sgP').onclick=()=>document.getElementById('sgF').click();
+ document.getElementById('sgF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=await fileToCanvas(f,1600);const png=sgFromPhoto(c,col);closeM();onSave(png)}catch(er){toast(t('dcNoImg'))}}}
+function sgStroke(x,s2,col,sc){if(!s2.length)return;const W=x.canvas.width/(sc===1?(Math.min(3,window.devicePixelRatio||1)):1),H=x.canvas.height/(sc===1?(Math.min(3,window.devicePixelRatio||1)):1);x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';x.lineJoin='round';
+ const base=Math.max(1.6,W/220);if(s2.length===1){x.beginPath();x.arc(s2[0].x*W,s2[0].y*H,base*.9,0,7);x.fill();return}
+ for(let i=1;i<s2.length;i++){const a=s2[i-1],b=s2[i],dt=Math.max(1,b.t-a.t),v=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)/dt;const w=Math.max(base*.45,Math.min(base*1.5,base*(1.35-v*.35)));
+  x.lineWidth=w;x.beginPath();if(i>1){const p=s2[i-2];x.moveTo((p.x+a.x)/2*W,(p.y+a.y)/2*H);x.quadraticCurveTo(a.x*W,a.y*H,(a.x+b.x)/2*W,(a.y+b.y)/2*H)}else{x.moveTo(a.x*W,a.y*H);x.lineTo(b.x*W,b.y*H)}x.stroke()}}
+function sgExport(strokes,col){// izvoz u PNG sa providnom pozadinom, isečen oko potpisa
+ const W=1200,H=576,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');strokes.forEach(s2=>sgStroke(x,s2,col,2));return sgTrim(c)}
+function sgTrim(c){const x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let xx=0;xx<c.width;xx++)if(d[(y*c.width+xx)*4+3]>10){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0)return c.toDataURL('image/png');const m=12,o=document.createElement('canvas');o.width=x1-x0+2*m;o.height=y1-y0+2*m;o.getContext('2d').drawImage(c,x0-m,y0-m,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+function sgFromPhoto(c,col){// potpis sa papira: ukloni pozadinu, ostavi mastilo
+ const w=c.width,h=c.height,x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,w,h),g=dcvGray(id),bg=dcvBg(g,w,h);const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h),D=od.data;
+ const rgb=[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)];
+ for(let i=0;i<w*h;i++){const v=g[i]/Math.max(30,bg[i]);const a=v>.82?0:v<.55?255:Math.round((.82-v)/.27*255);D[i*4]=rgb[0];D[i*4+1]=rgb[1];D[i*4+2]=rgb[2];D[i*4+3]=a}
+ ox.putImageData(od,0,0);return sgTrim(o)}
+/* biranje potpisa */
+function sgPick(cb){const L=sgList();
+ modal(t('sgMy'),`${L.length?`<div class="sggrid">${L.map(s2=>`<div class="sgit"><button type="button" class="sgimg" data-sgp="${s2.id}"><img src="${s2.png}" alt=""></button><button type="button" class="sgdel" data-sgd="${s2.id}" aria-label="${t('sgDel')}">${icon('trash',15)}</button></div>`).join('')}</div>`:`<p class="t2">${t('sgNone')}</p>`}
+ <button type="button" class="btn full" id="sgN" style="margin-top:12px">${icon('pen',17)} ${t('sgNew')}</button>`,()=>{},t('cancel'));
+ document.getElementById('sgN').onclick=()=>sgPad(png=>{const s2={id:uid(),png,ts:Date.now()};sgList().unshift(s2);if(sgList().length>6)sgList().pop();save();toast(t('sgSaved'));setTimeout(()=>cb(s2),0)});
+ document.querySelectorAll('[data-sgp]').forEach(b=>b.onclick=()=>{const s2=sgList().find(z=>z.id===b.dataset.sgp);closeM();setTimeout(()=>cb(s2),0)});
+ document.querySelectorAll('[data-sgd]').forEach(b=>b.onclick=()=>{S.sigs=sgList().filter(z=>z.id!==b.dataset.sgd);save();sgPick(cb)})}
+/* postavljanje na stranu */
+async function sgPlace(d,pi){if(d.kind==='pdf'){toast(t('sgPdfNo'));return}
+ sgPick(async sig=>{const pid=d.pages[pi];const b=await dcPageBlob(pid);if(!b)return toast(t('dcMissingNo'));const pc=await dcPageCanvas(b);const url=URL.createObjectURL(b);
+  let pos={x:.56,y:.8,w:.32},dt=false,es=!!S.signer,name=S.signer||'';
+  modal(t('sgPlace'),`<div class="hint">${t('sgPlaceH')}</div><div class="sgstage" id="sgS"><img src="${url}" id="sgBg" alt=""><div class="sgo" id="sgO"><img src="${sig.png}" alt=""><span class="sgdt" id="sgDt"></span></div></div>
+  <label>${t('sgSize')}</label><input type="range" id="sgZ" min="10" max="70" value="${pos.w*100}">
+  <label class="ck"><input type="checkbox" id="sgD"> ${t('sgDate')}</label>
+  <label class="ck"><input type="checkbox" id="sgE" ${es?'checked':''}> ${t('sgEs')}</label><div id="sgEw" style="${es?'':'display:none'}"><label>${t('sgEsName')}</label><input id="sgN2" value="${esc(name)}" autocomplete="name" maxlength="60"><div class="hint">${t('sgEsH')}</div></div>`,()=>{es=document.getElementById('sgE').checked;name=document.getElementById('sgN2').value.trim();if(es&&!name){toast(t('sgEsNameNeed'));return false}if(es){S.signer=name}
+   setTimeout(()=>sgApply(d,pi,pc,sig,pos,dt,es?name:''),0)},t('sgSign'));
+  const st=document.getElementById('sgS'),o=document.getElementById('sgO'),bg=document.getElementById('sgBg');
+  const lay=()=>{o.style.left=pos.x*100+'%';o.style.top=pos.y*100+'%';o.style.width=pos.w*100+'%';document.getElementById('sgDt').textContent=dt?fmtDate(today()):''};
+  bg.onload=lay;lay();let dg=null;
+  o.onpointerdown=e=>{e.preventDefault();o.setPointerCapture(e.pointerId);const r=st.getBoundingClientRect();dg={dx:(e.clientX-r.left)/r.width-pos.x,dy:(e.clientY-r.top)/r.height-pos.y}};
+  o.onpointermove=e=>{if(!dg)return;const r=st.getBoundingClientRect();pos.x=Math.max(0,Math.min(1-pos.w,(e.clientX-r.left)/r.width-dg.dx));pos.y=Math.max(0,Math.min(.97,(e.clientY-r.top)/r.height-dg.dy));lay()};
+  o.onpointerup=o.onpointercancel=()=>dg=null;
+  document.getElementById('sgZ').oninput=e=>{pos.w=e.target.value/100;pos.x=Math.min(pos.x,1-pos.w);lay()};
+  document.getElementById('sgD').onchange=e=>{dt=e.target.checked;lay()};
+  document.getElementById('sgE').onchange=e=>{document.getElementById('sgEw').style.display=e.target.checked?'':'none'}})}
+async function sgApply(d,pi,pc,sig,pos,dt,esName){const pid=d.pages[pi];const im=await new Promise(ok=>{const i2=new Image();i2.onload=()=>ok(i2);i2.src=sig.png});
+ const c=document.createElement('canvas');c.width=pc.width;c.height=pc.height;const x=c.getContext('2d');x.drawImage(pc,0,0);
+ const w=pos.w*c.width,h=w*im.height/im.width;x.drawImage(im,pos.x*c.width,pos.y*c.height,w,h);
+ if(dt){x.fillStyle='#10307a';x.font='600 '+Math.round(c.width/48)+'px system-ui,sans-serif';x.fillText(fmtDate(today()),pos.x*c.width,pos.y*c.height+h+Math.round(c.width/40))}
+ let rec=null;
+ if(esName){const at=new Date();const pre=await cvJpeg(c,1100000);const hash=await sgHash(await pre.blob.arrayBuffer());const short=hash.slice(0,16).toUpperCase().replace(/(.{4})(?=.)/g,'$1-');
+  // pečat
+  const sw=Math.round(c.width*.52),sh=Math.round(c.width*.1),gap=Math.round(c.width*.012),sigB=pos.y*c.height+h+(dt?c.width/32:0);let sx=Math.round(Math.max(c.width*.03,Math.min(c.width*.97-sw,pos.x*c.width+w/2-sw/2))),sy=Math.round(sigB+gap);if(sy+sh>c.height-c.width*.02)sy=Math.round(pos.y*c.height-gap-sh);if(sy<c.width*.02)sy=Math.round(c.height-sh-c.width*.03);
+  x.save();x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='#0b8a72';x.lineWidth=Math.max(2,c.width/400);x.beginPath();x.roundRect?x.roundRect(sx,sy,sw,sh,sh*.12):x.rect(sx,sy,sw,sh);x.fill();x.stroke();
+  try{const q=new QRGen(-1,1);q.addData(unescape(encodeURIComponent('MN-ESIG|'+esName+'|'+at.toISOString()+'|'+hash)));q.make();const n=q.getModuleCount(),qs=sh*.84,m=qs/n,qx=sx+sh*.08,qy=sy+sh*.08;x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(qx+k*m,qy+r*m,Math.ceil(m),Math.ceil(m))}catch(e){}
+  const tx=sx+sh*1.02,fs=Math.round(sh*.17);x.fillStyle='#0b5f50';x.font='800 '+fs+'px system-ui,sans-serif';x.fillText(t('sgEsBy',{n:esName}),tx,sy+sh*.3);x.fillStyle='#333';x.font=Math.round(fs*.85)+'px system-ui,sans-serif';
+  x.fillText(t('sgEsAt',{d:at.toLocaleString(loc())}),tx,sy+sh*.55);x.fillText(t('sgEsId',{h:short}),tx,sy+sh*.78);x.restore();rec={name:esName,at:at.getTime(),hash}}
+ const j=await cvJpeg(c,1300000);
+ const npid='pg_'+uid();let origKey=(d.orig||{})[pid];
+ if(!origKey){const ob=await IDB.get(pid).catch(()=>null);if(ob){origKey=npid+'_o';await IDB.put(origKey,ob)}}
+ await IDB.put(npid,j.blob);d.orig=d.orig||{};delete d.orig[pid];if(origKey)d.orig[npid]=origKey;
+ d.pages[pi]=npid;d.dims=d.dims||{};d.dims[npid]=[j.w,j.h];delete d.dims[pid];d.sig=d.sig||{};delete d.sig[pid];d.sig[npid]=Object.assign({by:sig.id,ts:Date.now(),fp:await sgHash(await j.blob.arrayBuffer())},rec||{});
+ if(pi===0)d.thumb=cvThumb(c,260);save();IDB.del(pid).catch(()=>{});try{cloudDelPages([pid]);cloudPage(npid)}catch(e){}
+ toast(t('sgDone'));dcView(d.id,pi)}
+async function sgUndo(d,pi){const pid=d.pages[pi],ok=(d.orig||{})[pid];if(!ok)return;const b=await IDB.get(ok).catch(()=>null);if(!b)return;const npid='pg_'+uid();await IDB.put(npid,b);d.pages[pi]=npid;const bm=await createImageBitmap(b);d.dims[npid]=[bm.width,bm.height];delete d.orig[pid];if(d.sig)delete d.sig[pid];IDB.del(pid).catch(()=>{});IDB.del(ok).catch(()=>{});
+ if(pi===0){const c=await dcPageCanvas(b);d.thumb=cvThumb(c,260)}save();try{cloudDelPages([pid]);cloudPage(npid)}catch(e){}toast(t('sgUndone'));dcView(d.id,pi)}
+async function sgVerify(d,pi){const pid=d.pages[pi],r=(d.sig||{})[pid];if(!r)return;const b=await dcPageBlob(pid);const h=b?await sgHash(await b.arrayBuffer()):'';
+ modal(t('sgVerify'),`<p style="font-weight:800">${h===r.fp?t('sgVerOk'):t('sgVerBad')}</p>${r.name?`<p>${t('sgEsBy',{n:esc(r.name)})}<br>${t('sgEsAt',{d:new Date(r.at).toLocaleString(loc())})}<br><span class="t2" style="word-break:break-all">SHA-256: ${r.hash}</span></p>`:`<p>${t('sgInfo',{n:'',d:new Date(r.ts).toLocaleString(loc())}).replace(/^\S+\s+·\s*/,'')}</p>`}`,()=>{},t('ok'))}
+/* spajanje u jedan PDF */
+function dcMergePick(){const L=dcList().filter(d=>d.kind!=='pdf');let sel=[];
+ const draw=()=>{modal(t('sgMergeT'),`<div class="hint">${t('sgMergeH')}</div><div class="mgl">${L.map(d=>{const k=sel.indexOf(d.id);return`<button type="button" class="mgi ${k>=0?'on':''}" data-mg="${d.id}"><span class="mgn">${k>=0?k+1:''}</span>${d.thumb?`<img src="${d.thumb}" alt="">`:`<i>${icon('doc',20)}</i>`}<b>${esc(d.title||'')}</b><em>${t('dcPages',{n:(d.pages||[]).length})}</em></button>`}).join('')}</div>`,()=>{if(!sel.length)return false;const list=sel.map(id=>L.find(d=>d.id===id));setTimeout(()=>dcExportOpts(list,true),0)},t('sgMergeN',{n:sel.length}));
+  document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const id=b.dataset.mg,k=sel.indexOf(id);if(k>=0)sel.splice(k,1);else sel.push(id);draw()})};draw()}
+
+function dcInfo(d0){const ed=!!d0,idm=!ed&&dcDraft&&['id','pass'].includes(dcDraft.mode),d=Object.assign({title:idm?(dcDraft.mode==='pass'?t('smPass'):t('smId').split(' /')[0]):'',folder:idm?'licna':(dcFo||'racuni'),date:today(),exp:'',note:'',amount:''},d0||{});
  modal(ed?t('dcEditInfo'):t('dcInfoT'),`${!ed&&dcDraft&&dcDraft.pages[0]?`<div class="dcprev"><canvas id="dcPv"></canvas><span>${t('dcPages',{n:dcDraft.pages.length})}</span></div>`:''}
  <label>${t('dcTitle')}</label><input id="diT" value="${esc(d.title)}" placeholder="${t('dcTitlePh')}" maxlength="80">
  <label>${t('dcFolder')}</label><div class="chips dcfpick">${DC_F.map(f=>`<button type="button" class="chip ${d.folder===f[0]?'on':''}" data-dfo="${f[0]}">${f[1]} ${t('fd_'+f[0])}</button>`).join('')}</div>
  <div class="two"><div><label>${t('dcDate')}</label><input id="diD" type="date" value="${esc(d.date)}"></div><div><label>${t('dcAmt')}</label><input id="diA" inputmode="decimal" value="${d.amount?String(d.amount).replace('.',','):''}" placeholder="0"></div></div>
- <label>${t('dcExp')}</label><input id="diE" type="date" value="${esc(d.exp)}"><div class="hint">${t('dcExpH')}</div>
+ <label>${idm?t('idExpAsk'):t('dcExp')}</label><input id="diE" type="date" value="${esc(d.exp)}"><div class="hint">${t('dcExpH')}</div>
  <label>${t('dcNote')}</label><input id="diN" value="${esc(d.note)}" maxlength="200">`,()=>{const g=id=>document.getElementById(id);d.title=g('diT').value.trim()||(t('fd_'+d.folder)+' '+fmtDate(g('diD').value||today()));d.date=g('diD').value||today();d.exp=g('diE').value;d.note=g('diN').value.trim();const a=parseAmt(g('diA').value);d.amount=a>0?a:'';
   if(ed){const L=dcList(),i=L.findIndex(x=>x.id===d.id);if(i>=0)L[i]=d;save();render();toast(t('dcSaved'));return}
   setTimeout(()=>dcFinish(d),0)},t('save'));
  document.querySelectorAll('[data-dfo]').forEach(b=>b.onclick=()=>{d.folder=b.dataset.dfo;document.querySelectorAll('[data-dfo]').forEach(x=>x.classList.toggle('on',x===b))});
- const pv=document.getElementById('dcPv');if(pv){const p=dcDraft.pages[0];let c=dcvProcess(dcSmall(p.src,500),{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot},300);const k=Math.min(1,140/Math.max(c.width,c.height));pv.width=Math.round(c.width*k);pv.height=Math.round(c.height*k);pv.getContext('2d').drawImage(c,0,0,pv.width,pv.height)}}
+ const pv=document.getElementById('dcPv');if(pv){const p=dcDraft.pages[0];let c=dcvProcess(dcSmall(p.src,500),{quad:p.quad,fmt:p.fmt,flt:p.flt,a4:p.a4!==false,rot:p.rot},300);const k=Math.min(1,140/Math.max(c.width,c.height));pv.width=Math.round(c.width*k);pv.height=Math.round(c.height*k);pv.getContext('2d').drawImage(c,0,0,pv.width,pv.height)}}
 async function dcFinish(d){modal(t('docs'),`<div style="text-align:center;padding:30px 8px"><div class="spin"></div><div style="margin-top:14px;color:var(--mut)">${t('dcMaking').replace('PDF','')}</div></div>`,()=>false,t('ok'));
  try{const built=await dcBuildPages(),ids=[];for(const b of built){const pid='pg_'+uid();await IDB.put(pid,b.j.blob);ids.push({pid,w:b.j.w,h:b.j.h,s:b.j.blob.size})}
   if(dcDraft.addTo){const x=dcList().find(z=>z.id===dcDraft.addTo);if(x){x.pages=x.pages.concat(ids.map(i=>i.pid));x.dims=Object.assign(x.dims||{},Object.fromEntries(ids.map(i=>[i.pid,[i.w,i.h]])));x.size=(x.size||0)+ids.reduce((s2,i)=>s2+i.s,0)}}
-  else{d.id=uid();d.ts=Date.now();d.pages=ids.map(i=>i.pid);d.dims=Object.fromEntries(ids.map(i=>[i.pid,[i.w,i.h]]));d.size=ids.reduce((s2,i)=>s2+i.s,0);d.thumb=cvThumb(built[0].c,260);dcList().push(d)}
+  else{d.id=uid();d.ts=Date.now();d.pages=ids.map(i=>i.pid);if(dcDraft.mode==='id'||dcDraft.mode==='pass'){d.kind='id';d.fmt=dcDraft.mode==='pass'?'pass':'id1'}d.dims=Object.fromEntries(ids.map(i=>[i.pid,[i.w,i.h]]));d.size=ids.reduce((s2,i)=>s2+i.s,0);d.thumb=cvThumb(built[0].c,260);dcList().push(d)}
   const id=dcDraft.addTo||d.id;dcDraft=null;save();ids.forEach(i=>{try{cloudPage(i.pid)}catch(e){}});closeM();render();toast(t('dcSaved'));setTimeout(()=>dcView(id),50)}
  catch(e){closeM();toast(t('full'))}}
 /* --- pregled --- */
 async function dcPageBlob(pid){let b=await IDB.get(pid).catch(()=>null);if(b)return b;if(typeof cloudGetPage==='function'){b=await cloudGetPage(pid);if(b){await IDB.put(pid,b).catch(()=>{});return b}}return null}
 function dcView(id,pi){const d=dcList().find(x=>x.id===id);if(!d)return;const P=d.pages||[];let i=Math.min(pi||0,Math.max(0,P.length-1));
  modal(esc(d.title||t('docs')),`<div class="dcv"><div class="dcimg" id="dvI"><div class="spin"></div></div>${P.length>1?`<div class="dcnav"><button type="button" class="ib" id="dvP">${icon('left',18)}</button><span id="dvN">${t('dcPageOf',{i:i+1,n:P.length})}</span><button type="button" class="ib" id="dvX">${icon('right',18)}</button></div>`:''}</div>
- <div class="dcmeta"><span>${dcFName(d.folder)}</span>${d.date?`<span>📅 ${fmtDate(d.date)}</span>`:''}${d.amount?`<span>💰 ${money(d.amount)}</span>`:''}${dcExpTag(d)}</div>${d.note?`<div class="hint">${esc(d.note)}</div>`:''}
- <div class="two" style="margin-top:12px"><button type="button" class="btn" id="dvS">${icon('share',16)} ${t('dcShare')}</button><button type="button" class="btn sec" id="dvD">${icon('pdf',16)} ${t('dcSavePdf')}</button></div>
- <div class="two" style="margin-top:8px">${d.kind==='pdf'?'':`<button type="button" class="btn sec" id="dvA">${icon('plus',16)} ${t('dcAddPage')}</button>`}<button type="button" class="btn sec" id="dvE">${icon('note',16)} ${t('dcEditInfo')}</button></div>
- <button type="button" class="btn sec full lcdel" id="dvR" style="margin-top:8px">${icon('trash',17)} ${t('dcDel')}</button>`,()=>{},t('ok'));
+ <div class="sgbar" id="dvSg"></div><div class="dcmeta"><span>${dcFName(d.folder)}</span>${d.date?`<span>📅 ${fmtDate(d.date)}</span>`:''}${d.amount?`<span>💰 ${money(d.amount)}</span>`:''}${dcExpTag(d)}</div>${d.note?`<div class="hint">${esc(d.note)}</div>`:''}
+ <div class="two" style="margin-top:12px"><button type="button" class="btn" id="dvS">${icon('share',16)} ${t('dcShare')}</button><button type="button" class="btn sec" id="dvD">${icon('pdf',16)} ${t('exOpt')}</button></div>
+ ${d.kind==='pdf'?'':`<button type="button" class="btn full sgbtn" id="dvG" style="margin-top:8px">${icon('pen',17)} ${t('sgSign')}</button>`}<div class="two" style="margin-top:8px">${d.kind==='pdf'?'':`<button type="button" class="btn sec" id="dvA">${icon('plus',16)} ${t('dcAddPage')}</button>`}<button type="button" class="btn sec" id="dvE">${icon('note',16)} ${t('dcEditInfo')}</button></div>
+ ${d.kind==='pdf'?'':`<button type="button" class="btn sec full" id="dvO" style="margin-top:8px">${icon('note',16)} ${d.text?t('ocrT'):t('ocrBtn')}</button>`}<button type="button" class="btn sec full lcdel" id="dvR" style="margin-top:8px">${icon('trash',17)} ${t('dcDel')}</button>`,()=>{},t('ok'));
  let url=null;const box=document.getElementById('dvI');
  const show=async()=>{if(url){URL.revokeObjectURL(url);url=null}box.innerHTML='<div class="spin"></div>';const b=await dcPageBlob(P[i]);if(!document.body.contains(box))return;
   if(!b){box.innerHTML=`<p class="t2" style="padding:20px;text-align:center">${t('dcMissingNo')}</p>`;return}url=URL.createObjectURL(b);
   if(d.kind==='pdf'){box.innerHTML=`<div class="dcpdf">${icon('pdf',46)}<b>${esc(d.title)}.pdf</b><span>${(b.size/1048576).toFixed(1).replace('.',',')} MB</span><a class="btn sm" href="${url}" target="_blank" rel="noopener">${t('dcOpen')}</a></div>`}
-  else box.innerHTML=`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt=""></a>`;const nn=document.getElementById('dvN');if(nn)nn.textContent=t('dcPageOf',{i:i+1,n:P.length})};
+  else box.innerHTML=`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt=""></a>`;const nn=document.getElementById('dvN');if(nn)nn.textContent=t('dcPageOf',{i:i+1,n:P.length});const sb=document.getElementById('dvSg'),r=(d.sig||{})[P[i]];if(sb){sb.innerHTML=r?`<span class="sgok">✍️ ${t('sgBadge')}${r.name?' · '+esc(r.name):''} · ${new Date(r.at||r.ts).toLocaleString(loc())}</span><button type="button" class="lnk" id="dvV">${t('sgVerify')}</button>${(d.orig||{})[P[i]]?`<button type="button" class="lnk" id="dvU">${t('sgUndoSig')}</button>`:''}`:'';const v2=document.getElementById('dvV');if(v2)v2.onclick=()=>sgVerify(d,i);const u2=document.getElementById('dvU');if(u2)u2.onclick=()=>sgUndo(d,i)}};
  show();const g=x=>document.getElementById(x);
+ if(g('dvG'))g('dvG').onclick=()=>sgPlace(d,i);
  if(g('dvP'))g('dvP').onclick=()=>{i=(i-1+P.length)%P.length;show()};if(g('dvX'))g('dvX').onclick=()=>{i=(i+1)%P.length;show()};
- g('dvS').onclick=()=>dcExportDocs([d],true);g('dvD').onclick=()=>dcExportDocs([d],false);
+ const bk=()=>dcView(d.id,i);g('dvS').onclick=()=>d.kind==='id'||d.folder==='licna'?dcExportOpts([d],true,bk):dcExportDocs([d],true);g('dvD').onclick=()=>dcExportOpts([d],false,bk);if(g('dvO'))g('dvO').onclick=async()=>{if(d.text){dcShowText(d);return}const bt=g('dvO');bt.disabled=true;const r=await dcOcr(d,bt);if(document.body.contains(bt)){bt.disabled=false;bt.innerHTML=icon('note',16)+' '+t('ocrT')}if(r!=null)dcShowText(d)};
  if(g('dvA'))g('dvA').onclick=()=>dcStartScan(d.id);
  g('dvE').onclick=()=>dcInfo(d);
  g('dvR').onclick=()=>{confirmDel(()=>{S.docs=dcList().filter(x=>x.id!==d.id);P.forEach(p=>IDB.del(p).catch(()=>{}));try{cloudDelPages(P)}catch(e){}},t('dcDelQ',{n:esc(d.title||'')}))}}
 /* --- izvoz u PDF --- */
-async function dcExportDocs(list,share){if(!list.length)return;
- if(list.length===1&&list[0].kind==='pdf'){const b=await dcPageBlob(list[0].pages[0]);if(b){const nm=safeName(list[0].title)+'.pdf';share?await shareOrSave(b,nm,list[0].title):dlBlob(b,nm)}return}
- toast(t('dcMaking'));const pages=[];let skipped=0;
- for(const d of list){if(d.kind==='pdf'){skipped++;continue}for(const pid of d.pages||[]){const b=await dcPageBlob(pid);if(!b)continue;const dm=(d.dims||{})[pid];let w,h;if(dm){[w,h]=dm}else{const bm=await createImageBitmap(b);w=bm.width;h=bm.height}pages.push({blob:b,w,h})}}
- if(!pages.length){toast(t('dcMissingNo'));return}
- const title=list.length===1?list[0].title:t('docs')+' '+fmtDate(today());const pdf=await makePdf(pages,title),nm=safeName(title)+'.pdf';
- if(share)await shareOrSave(pdf,nm,title);else dlBlob(pdf,nm)}
-function dcExportAsk(){const all=dcList(),inF=dcFo?all.filter(d=>d.folder===dcFo):null;
- modal(t('dcExportT'),`<p>${t('dcExportQ')}</p><div class="dcexl"><button type="button" class="btn sec full" data-dex="all">${icon('archive',17)} ${t('dcExpAll',{n:all.length})}</button>${inF?`<button type="button" class="btn sec full" data-dex="f">${icon('folder',17)} ${t('dcExpF',{f:t('fd_'+dcFo),n:inF.length})}</button>`:''}</div>
- <label class="ck"><input type="checkbox" id="dexS" checked> ${t('dcShare')}</label>`,()=>{},t('ok'));
- document.querySelectorAll('[data-dex]').forEach(b=>b.onclick=()=>{const sh=document.getElementById('dexS').checked;closeM();dcExportDocs(b.dataset.dex==='f'?inF:all,sh)})}
 
 /* ===== Nalog i šifrovana rezervna kopija u oblaku ===== */
 Object.assign(T.sr,{obHave:'Već imate nalog? Prijavite se i vratite svoje podatke',clMore:'Još opcija',clT:'Nalog i rezervna kopija',clIntro:'Napravite besplatan nalog i svi podaci (transakcije, računi, dokumenti, beleške, kartice) čuvaju se šifrovano u oblaku. Ako izgubite ili promenite telefon, samo se prijavite.',clLogin:'Prijava',clReg:'Napravi nalog',clEmail:'E-mail',clPass:'Lozinka',clPass2:'Ponovite lozinku',clRemember:'Ostavi me prijavljenog na ovom uređaju',clForgot:'Zaboravili ste lozinku?',clNoAcc:'Nemate nalog? Napravite ga',clHaveAcc:'Već imate nalog? Prijavite se',clPassH:'Najmanje 8 znakova. Lozinku znate samo vi – mi je ne vidimo i ne možemo da je pročitamo.',clBadEmail:'Upišite ispravan e-mail.',clShort:'Lozinka mora imati najmanje 8 znakova.',clMismatch:'Lozinke se ne poklapaju.',clWrong:'Pogrešan e-mail ili lozinka.',clExists:'Nalog sa ovim e-mailom već postoji. Prijavite se.',clLocked:'Previše pokušaja. Probajte ponovo za {n} min.',clNet:'Nema veze sa serverom. Proverite internet.',clWork:'Sačekajte…',clRecT:'Vaš kod za oporavak',clRecH:'Zapišite ovaj kod i čuvajte ga na sigurnom (papir, menadžer lozinki). Ako zaboravite lozinku, samo pomoću njega vraćate nalog i podatke. Bez lozinke i bez ovog koda podaci se ne mogu povratiti – ni mi ne možemo.',clRecCopy:'Kopiraj kod',clRecSave:'Sačuvaj kao fajl',clRecOk:'Zapisao sam kod na sigurno mesto',clRecNeed:'Potvrdite da ste zapisali kod.',clFgT:'Oporavak naloga',clFgH:'Upišite e-mail, kod za oporavak koji ste dobili pri otvaranju naloga i novu lozinku.',clRecCode:'Kod za oporavak',clNewPass:'Nova lozinka',clRecBad:'Pogrešan e-mail ili kod za oporavak.',clLogged:'Prijavljeni ste kao',clLast:'Poslednja kopija: {d}',clNever:'još nije napravljena',clSync:'Sačuvaj sada',clPull:'Vrati iz oblaka',clOut:'Odjavi se',clOutAll:'Odjavi sve uređaje',clDelAcc:'Obriši nalog i podatke u oblaku',clDelQ:'Ovo trajno briše nalog i sve kopije u oblaku. Podaci na ovom telefonu ostaju. Upišite lozinku za potvrdu.',clDeleted:'Nalog je obrisan.',clOk:'Sigurnosna kopija je sačuvana ✔',clSyncing:'Čuvam kopiju…',clPulled:'Podaci su vraćeni iz oblaka ✔',clPullQ:'Zameniti podatke na ovom telefonu podacima iz oblaka?',clConfT:'Podaci se razlikuju',clConfB:'U oblaku postoji novija kopija (od {d}), a i na ovom telefonu ima nesačuvanih izmena. Šta želite da zadržite?',clUseCloud:'Podatke iz oblaka',clUseLocal:'Podatke sa ovog telefona',clFirstB:'U oblaku već postoje vaši podaci (kopija od {d}). Da li da ih preuzmem na ovaj telefon?',clFirstLocal:'Ne, sačuvaj podatke sa ovog telefona u oblak',clSpace:'Zauzeto u oblaku: {v} od {q}',clDev:'Prijavljenih uređaja: {n}',clAuto:'Automatska kopija posle svake izmene',clE2E:'🔒 Šifrovano na telefonu – server vidi samo šifrovane podatke.',clStatusOn:'Kopija u oblaku je uključena',clStatusOff:'Nema rezervne kopije – napravite nalog',clQuota:'Prostor u oblaku je pun.',clExpired:'Prijava je istekla. Prijavite se ponovo.',clPages:'Dokumenti u oblaku: {n}',clUp:'Šaljem dokumente u oblak: {n} preostalo',clWelcome:'Dobro došli! Podaci se sada čuvaju u oblaku.'});
@@ -3333,7 +3504,7 @@ if(g('data-upsell'))return switcher();
 if(g('data-rcall')){tab='rcs';rcQ='';render();window.scrollTo(0,0);return}if(b=g('data-hub')){tab=b.dataset.hub;render();window.scrollTo(0,0);return}
 if(b=g('data-ntt')){const [id,k]=b.dataset.ntt.split('|'),n=ntList().find(z=>z.id===id);if(n&&n.items[+k]){n.items[+k].d=!n.items[+k].d;n.upd=Date.now();b.classList.toggle('d');const keep=b;setTimeout(()=>{n.items.sort((a,c)=>a.d-c.d);save();render()},420);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}return}
 if(b=g('data-nt'))return ntForm(ntList().find(z=>z.id===b.dataset.nt));if(g('data-ntnew'))return ntForm();
-if(b=g('data-dc'))return dcView(b.dataset.dc);if(g('data-dcscan'))return dcStartScan();if(g('data-dcfile'))return dcPickFiles();if(g('data-dcexp'))return dcExportAsk();if(b=g('data-dcf')){dcFo=b.dataset.dcf;return render()}if(b=g('data-rca')){const x=rcAll().find(z=>z.id===b.dataset.rca);return x&&rcView(x)}
+if(b=g('data-dc'))return dcView(b.dataset.dc);if(g('data-dcscan'))return dcScanMenu();if(g('data-dcfile'))return dcPickFiles();if(g('data-dcexp'))return dcExportAsk();if(g('data-dcmg'))return dcMergePick();if(b=g('data-dcf')){dcFo=b.dataset.dcf;return render()}if(b=g('data-rca')){const x=rcAll().find(z=>z.id===b.dataset.rca);return x&&rcView(x)}
 if(b=g('data-lc'))return lcShow(b.dataset.lc);if(g('data-lcadd'))return lcForm();if(g('data-lcall')){tab='cards';render();window.scrollTo(0,0);return}
 if(b=g('data-qa')){const q=b.dataset.qa;return q==='scan'?scanReceipt():q==='rep'?report('m'):q==='fx'?converter():q==='sub'?subForm():txForm(null,{type:q})}
 if(b=g('data-go')){tab=b.dataset.go==='obl'?lastObl:b.dataset.go;render();window.scrollTo(0,0);return}
