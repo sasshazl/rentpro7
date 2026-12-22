@@ -21,6 +21,13 @@ const R = []; const ok = (t, u, d = '') => { R.push({ t, r: u ? 'PASS' : 'FAIL' 
     await p.screenshot({ path: OUT + 'G0-pregled-telefon.png' });
     await p.evaluate(() => window.scrollTo(0, 820)); await p.waitForTimeout(200); await p.screenshot({ path: OUT + 'G1-pregled-telefon-2.png' });
     await p.evaluate(() => window.scrollTo(0, 1700)); await p.waitForTimeout(200); await p.screenshot({ path: OUT + 'G2-pregled-telefon-3.png' });
+    await p.evaluate(() => window.scrollTo(0, 0)); const mn = p.locator('.mn'); await mn.scrollIntoViewIfNeeded(); await mn.screenshot({ path: OUT + 'G3-sledeci-dolazak.png' });
+    ok('Sledeći dolazak: ime gosta u jednom redu', await p.evaluate(() => { const g = document.querySelector('.mn-g'); return g && g.getClientRects().length === 1 && g.offsetHeight < 45 }));
+    await p.click('.mn-o'); ok('Dugme „Otvori rezervaciju"', await p.waitForSelector('#bk', { timeout: 3000 }).then(() => true).catch(() => false)); await p.evaluate(() => closeM());
+    await p.click('.mn-s'); await p.waitForTimeout(300);
+    ok('Strelica: spisak svih predstojećih rezervacija', await p.evaluate(() => /Predstojeće rezervacije/.test(document.getElementById('modal').innerText) && document.querySelectorAll('#modal .pq').length > 3));
+    await p.screenshot({ path: OUT + 'G4-predstojece.png' });
+    await p.locator('#modal .pq').first().click(); ok('Klik na stavku otvara rezervaciju', await p.waitForSelector('#bk', { timeout: 3000 }).then(() => true).catch(() => false)); await p.evaluate(() => closeM());
     // izbor dana
     await p.evaluate(() => window.scrollTo(0, 0)); const dan = p.locator('.mh-wk button:not(.mh-ar)').nth(0); await dan.click(); await p.waitForTimeout(200);
     ok('Klik na dan u nedelji menja raspored', await p.evaluate(() => !!U.pd && document.querySelector('.mh-wk button.on') !== null));

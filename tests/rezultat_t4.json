@@ -22,7 +22,7 @@
  {
   "t": "Novi apartman sa ugovorom po cenovniku (Full 35%, min 35 €, smena 30 € za 38 m²)",
   "r": "PASS",
-  "det": "{\"id\":\"imxxmy3wxyeg6j\",\"code\":\"101\",\"m2\":38,\"owner\":\"Petar Petrović\",\"pk\":\"full\",\"pct\":35,\"min\":3500,\"clean\":3000}"
+  "det": "{\"id\":\"imxyjavnyxtxk8\",\"code\":\"101\",\"m2\":38,\"owner\":\"Petar Petrović\",\"pk\":\"full\",\"pct\":35,\"min\":3500,\"clean\":3000}"
  },
  {
   "t": "Dupla šifra apartmana je odbijena",
@@ -67,7 +67,7 @@
  {
   "t": "Preklapanje odbijeno već u dijalogu (pre slanja)",
   "r": "PASS",
-  "det": "Konflikt termina: 101 je zauzet 31.12.2026.–04.01.2027. (R-0001). Smena istog da"
+  "det": "Konflikt termina: 101 je zauzet 01.01.2027.–05.01.2027. (R-0001). Smena istog da"
  },
  {
   "t": "Vlasnik se samo prijavio (email + lozinka) i vidi svoja 2 apartmana i rezervaciju",
