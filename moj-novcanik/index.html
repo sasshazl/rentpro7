@@ -437,6 +437,11 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 .lcpop{max-height:132px;overflow:auto}.lcpop .chip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .lcph{display:flex;gap:8px}.lcdel{color:var(--red)!important}.lcfr{inset:28% 10%}
 @media (max-width:939px){.h-lc{order:2}}
+
+.camc{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}.camc>*{pointer-events:auto}
+.camc .cb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:22px;padding:8px 13px;background:rgba(0,0,0,.55);color:#fff;font:700 13px system-ui;backdrop-filter:blur(6px)}.camc .cb.on{background:#ffd43b;color:#111}
+.cz{display:flex;gap:4px;background:rgba(0,0,0,.55);border-radius:22px;padding:4px;margin-left:auto;backdrop-filter:blur(6px)}.cz button{border:0;background:0;color:#fff;font:700 12.5px system-ui;padding:6px 10px;border-radius:18px}.cz button.on{background:#fff;color:#111}
+.rcam video{cursor:crosshair}.rfr,.rst{pointer-events:none}.rfr{inset:14% 16%!important}.lcfr{inset:26% 8%!important}
 </style>
 </head>
 <body>
@@ -1944,10 +1949,10 @@ async function lcScan(onOk,onBack){let stream=null,done=false,busy=false;
  if(only&&st)st.textContent=t('lcNoCam1d');
  const fin=v=>{if(done||!v||!v.text)return;done=true;stop();setTimeout(()=>onOk(v),0)};
  document.getElementById('rcPh').onclick=()=>document.getElementById('rcF').click();
- document.getElementById('rcF').onchange=async e=>{const f=e.target.files[0];if(!f||!det)return;try{let src;try{src=await createImageBitmap(f)}catch(er){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}const r=await det(src);if(r)fin(r);else toast(t('scanNoQr'))}catch(er){toast(t('scanNoQr'))}};
- try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  if(!document.body.contains(V)){stop();return}V.srcObject=stream;await V.play().catch(()=>{});if(!only)st.textContent=t('scanLook');
-  const tick=async()=>{if(!document.body.contains(V)||done){stop();return}if(det&&!busy&&V.readyState>=2){busy=true;try{fin(await det(V))}catch(e){}busy=false}setTimeout(tick,200)};tick()}
+ document.getElementById('rcF').onchange=async e=>{const f=e.target.files[0];if(!f||!det)return;try{let src;try{src=await createImageBitmap(f)}catch(er){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}const r=await camReadPhoto(det,src);if(r)fin(r);else toast(t('scanNoQr'))}catch(er){toast(t('scanNoQr'))}};
+ try{stream=await camStart(V,st,document.getElementById('rcCam'));
+  if(!document.body.contains(V)){stop();return}if(!only)st.textContent=t('scanLook')+' · '+t('camFocus');let pass=0;
+  const tick=async()=>{if(!document.body.contains(V)||done){stop();return}if(det&&!busy&&V.readyState>=2){busy=true;try{fin(await camRead(det,V,pass++))}catch(e){}busy=false}setTimeout(tick,120)};tick()}
  catch(e){const cm2=document.getElementById('rcCam');if(cm2)cm2.classList.add('off');if(st)st.textContent=t('scanNoCam').replace(/ ili nalepite link\.| or paste the link\./,'.')}}
 
 /* ===== PDF izveštaj, dugme Nazad, pregled računa ===== */
@@ -2204,11 +2209,41 @@ function rcLoadJsQR(){if(window.jsQR)return Promise.resolve(window.jsQR);if(rcJs
  rcJsQR=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=()=>window.jsQR?ok(window.jsQR):no();s.onerror=()=>{rcJsQR=null;no()};document.head.appendChild(s)});return rcJsQR}
 async function rcDetector(){try{if('BarcodeDetector' in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code')){const d=new BarcodeDetector({formats:['qr_code']});return async src=>{const r=await d.detect(src);return r&&r[0]?r[0].rawValue:''}}}}catch(e){}
  const jq=await rcLoadJsQR();const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
- return async src=>{const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return'';const k=Math.min(1,1100/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cx.drawImage(src,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jq(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});return r?r.data:''}}
+ return async src=>{const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return'';const k=Math.min(1,1600/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cx.drawImage(src,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jq(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});return r?r.data:''}}
+/* --- Kamera: lampa, zum, fokus, višeprolazno čitanje --- */
+Object.assign(T.sr,{camTorch:'Lampa',camZoom:'Zum',camTip:'Držite telefon 10–20 cm od računa, mirno i ravno. Ako je mračno, uključite lampu; ako je kod sitan, probajte 2×.',camFocus:'Dodirnite sliku za fokus'});
+Object.assign(T.en,{camTorch:'Torch',camZoom:'Zoom',camTip:'Hold the phone 10–20 cm from the receipt, steady and flat. If it is dark, turn on the torch; if the code is small, try 2×.',camFocus:'Tap the image to focus'});
+IP.torch='M9 2h6l-1 6h-4z M10 8h4v13h-4z M12 12v3';
+function rcCrop(src,fx,fy,fw,fh,scale,enh){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h)return null;
+ const cw=Math.max(1,Math.round(w*fw)),ch=Math.max(1,Math.round(h*fh));let sc=scale;const mx=Math.max(cw,ch)*sc;if(mx>2200)sc=2200/Math.max(cw,ch);
+ const c=document.createElement('canvas');c.width=Math.round(cw*sc);c.height=Math.round(ch*sc);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(src,Math.round(w*fx),Math.round(h*fy),cw,ch,0,0,c.width,c.height);
+ if(enh){const d=x.getImageData(0,0,c.width,c.height),a=d.data;let mn=255,mxv=0;for(let i=0;i<a.length;i+=4){const g=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=g;if(g<mn)mn=g;if(g>mxv)mxv=g}const r=255/Math.max(1,mxv-mn);for(let i=0;i<a.length;i+=4){const g=Math.min(255,Math.max(0,(a[i]-mn)*r));a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0)}return c}
+const CAM_PASS=[[0,0,1,1,1,0],[.18,.18,.64,.64,1.7,0],[.28,.28,.44,.44,2.4,0],[.18,.18,.64,.64,1.7,1],[.1,.1,.8,.8,1.3,1]];
+async function camRead(det,src,pass){const p=CAM_PASS[pass%CAM_PASS.length];const c=p[4]===1&&!p[5]?src:rcCrop(src,...p);if(!c)return null;return det(c)}
+async function camReadPhoto(det,src){const tries=[[0,0,1,1,1,0],[0,0,1,1,1,1],[.15,.15,.7,.7,1.4,0],[.15,.15,.7,.7,1.4,1]];
+ for(const fy of [0,.25,.5])for(const fx of [0,.25,.5])tries.push([fx,fy,.5,.5,2,0],[fx,fy,.5,.5,2,1]);
+ for(const q of tries){try{const c=rcCrop(src,...q);if(!c)continue;const r=await det(c);if(r)return r}catch(e){}}return null}
+async function camStart(V,st,box){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;let stream;
+ const base={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}};
+ try{stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({},base,{advanced:[{focusMode:'continuous'}]}),audio:false})}catch(e){stream=await navigator.mediaDevices.getUserMedia({video:base,audio:false})}
+ const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
+ try{if(caps.focusMode&&caps.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ V.srcObject=stream;await V.play().catch(()=>{});
+ const ctl=document.createElement('div');ctl.className='camc';let html='';
+ if(caps.torch)html+=`<button type="button" class="cb" id="camT" aria-label="${t('camTorch')}">${icon('torch',20)}<span>${t('camTorch')}</span></button>`;
+ const zm=caps.zoom&&caps.zoom.max>1?caps.zoom:null;
+ if(zm){const zs=[1,2,3].filter(z=>z>=zm.min&&z<=zm.max);if(zm.max>=1.5&&!zs.includes(1.5))zs.splice(1,0,1.5);html+=`<div class="cz">${zs.map(z=>`<button type="button" data-cz="${z}" class="${z===1?'on':''}">${String(z).replace('.',',')}×</button>`).join('')}</div>`}
+ ctl.innerHTML=html;if(html)box.appendChild(ctl);
+ let torch=false;const tb=ctl.querySelector('#camT');if(tb)tb.onclick=async()=>{torch=!torch;try{await tr.applyConstraints({advanced:[{torch}]});tb.classList.toggle('on',torch)}catch(e){torch=!torch}};
+ ctl.querySelectorAll('[data-cz]').forEach(b=>b.onclick=async()=>{try{await tr.applyConstraints({advanced:[{zoom:+b.dataset.cz}]});ctl.querySelectorAll('[data-cz]').forEach(x=>x.classList.toggle('on',x===b))}catch(e){}});
+ V.onclick=async()=>{try{if(caps.focusMode&&caps.focusMode.includes('single-shot')){await tr.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(()=>tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}),1200)}}catch(e){}};
+ return stream}
+
 function rcIsUrl(s){try{const u=new URL(String(s).trim());return u.hostname==='suf.purs.gov.rs'&&!!u.searchParams.get('vl')}catch(e){return false}}
 function scanReceipt(){let stream=null,busy=false,done=false;
  modal(t('scanT'),`<div class="rcam" id="rcCam"><video id="rcV" playsinline muted autoplay></video><div class="rfr"><i></i><i></i><i></i><i></i></div><div class="rst" id="rcSt">${t('scanStart')}</div></div>
- <div class="hint" style="text-align:center">${t('scanHint')}</div>
+ <div class="hint" style="text-align:center">${t('scanHint')}<br>${t('camTip')}</div>
  <button type="button" class="btn sec full" style="margin-top:12px" id="rcPh">${icon('camera',18)} ${t('scanPhoto')}</button><input type="file" id="rcF" accept="image/*" capture="environment" style="display:none">
  <label style="margin-top:14px">${t('scanLink')}</label><input id="rcU" inputmode="url" autocomplete="off" placeholder="${t('scanLinkPh')}">`,()=>{const v=document.getElementById('rcU').value.trim();if(!v){toast(t('scanErrUrl'));return false}go(v);return false},t('scanLoad'));
  const V=document.getElementById('rcV'),st=document.getElementById('rcSt');
@@ -2218,10 +2253,10 @@ function scanReceipt(){let stream=null,busy=false,done=false;
  document.getElementById('rcPh').onclick=()=>document.getElementById('rcF').click();
  document.getElementById('rcF').onchange=async e=>{const f=e.target.files[0];if(!f)return;st.textContent=t('scanLook');
   try{const d=det||await rcDetector();let src;try{src=await createImageBitmap(f)}catch(er){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}
-   const r=await d(src);if(r)go(r);else{toast(t('scanNoQr'));st.textContent=t('scanNoQr')}}catch(er){toast(t('scanNoQr'))}};
- (async()=>{try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  if(!document.body.contains(V)){stop();return}V.srcObject=stream;await V.play().catch(()=>{});st.textContent=t('scanLook');
-  const tick=async()=>{if(!document.body.contains(V)||done){stop();return}if(det&&!busy&&V.readyState>=2){busy=true;try{const r=await det(V);if(r){go(r)}}catch(e){}busy=false}setTimeout(tick,220)};tick()}
+   const r=await camReadPhoto(d,src);if(r)go(r);else{toast(t('scanNoQr'));st.textContent=t('scanNoQr')}}catch(er){toast(t('scanNoQr'))}};
+ (async()=>{try{stream=await camStart(V,st,document.getElementById('rcCam'));
+  if(!document.body.contains(V)){stop();return}st.textContent=t('scanLook')+' · '+t('camFocus');let pass=0;
+  const tick=async()=>{if(!document.body.contains(V)||done){stop();return}if(det&&!busy&&V.readyState>=2){busy=true;try{const r=await camRead(det,V,pass++);if(r){go(r)}}catch(e){}busy=false}setTimeout(tick,120)};tick()}
   catch(e){document.getElementById('rcCam')&&document.getElementById('rcCam').classList.add('off');if(st)st.textContent=t('scanNoCam')}})()}
 async function rcLoad(url){const w=document.getElementById('modal');
  const busyM=()=>modal(t('scanT'),`<div style="text-align:center;padding:30px 8px"><div class="spin"></div><div style="margin-top:14px;color:var(--mut)">${t('scanLoading')}</div></div>`,()=>false,t('scanLoad'));
