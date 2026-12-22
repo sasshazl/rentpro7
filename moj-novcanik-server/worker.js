@@ -128,7 +128,7 @@ function rcBuild(data, journal) {
     ok: true, store: store, loc: loc, tin: (rq.taxId || p.head[1] || '').trim(), city: (rq.administrativeUnit || '').trim(),
     date: rcDateBG(rs.sdcTime) || rcFromKV(p), time: rs.sdcTime || '', no: rs.invoiceNumber || p.kv['ПФР број рачуна'] || '',
     total: total || p.items.reduce((s, x) => s + x.total, 0), pm: pays.length ? (RC_PM[pays[0].paymentType] || 'other') : (p.kv['Готовина'] ? 'cash' : p.kv['Платна картица'] ? 'card' : 'other'),
-    refund: refund, items: p.items.slice(0, 400)
+    refund: refund, items: p.items.slice(0, 400), journal: String(journal || '').replace(/\r\n?/g, '\n').replace(/<br\s*\/?>/gi, '\n').replace(/<img[^>]*>/gi, '[[QR]]').replace(/[ \t]+\n/g, '\n').slice(0, 20000)
   };
 }
 async function rcFetch(url) {

@@ -442,6 +442,11 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 .camc .cb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:22px;padding:8px 13px;background:rgba(0,0,0,.55);color:#fff;font:700 13px system-ui;backdrop-filter:blur(6px)}.camc .cb.on{background:#ffd43b;color:#111}
 .cz{display:flex;gap:4px;background:rgba(0,0,0,.55);border-radius:22px;padding:4px;margin-left:auto;backdrop-filter:blur(6px)}.cz button{border:0;background:0;color:#fff;font:700 12.5px system-ui;padding:6px 10px;border-radius:18px}.cz button.on{background:#fff;color:#111}
 .rcam video{cursor:crosshair}.rfr,.rst{pointer-events:none}.rfr{inset:14% 16%!important}.lcfr{inset:26% 8%!important}
+
+.rcarch{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 14px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.rcarch .qi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a1) 14%,transparent);color:var(--a1);flex:none;font-style:normal}.rcarch span{flex:1;min-width:0}.rcarch b{display:block;font-size:14.5px}.rcarch em{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}.rcarch>svg{color:var(--a1)}
+.rcmh{font-size:12.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 6px}
+.rcpaper{margin-top:10px;background:#fffef8;color:#1a1a1a;border-radius:6px;padding:14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow-x:auto;background-image:linear-gradient(#fffef8,#fffef8),radial-gradient(circle at 6px -2px,transparent 6px,#fffef8 6.5px);}
+.rcj{margin:0;font:12px/1.35 ui-monospace,Menlo,Consolas,"Courier New",monospace;white-space:pre;color:#111}.rcjq{text-align:center;padding:8px 0}.rcjq svg{width:150px;height:150px}
 </style>
 </head>
 <body>
@@ -2026,10 +2031,38 @@ function report0(per){const f=D,biz=isBiz(),rows=perTx(per),inc=sum(rows,'in'),o
  document.getElementById('pC').onclick=()=>csv(per)}
 
 /* --- pregled skeniranog računa --- */
-function rcView(x){const it=x.items||[];
- modal(t('rcvT'),`<div class="rch"><div class="rci">${icon('receipt',24)}</div><div class="grow"><div class="t1">${esc(x.rcs||x.note||'')}</div><div class="t2">${fmtDate(x.date)} · ${esc(pmLbl(x.pm).replace(/^\S+\s/,''))}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))}</div>${x.rcn?`<div class="t2">${t('rcNoT')}: ${esc(x.rcn)}</div>`:''}</div><div class="rct">${x.type==='in'?'+':''}${money(x.amount)}</div></div>
- <div class="rcvl">${it.map(i=>`<div><span class="grow"><b>${esc(i.n)}</b><em>${i.q!=null?String(i.q).replace('.',',')+' '+esc(i.u||'')+' × '+fmtC(i.p,'RSD'):esc(catLabel('out',i.c||x.cat,i.s||''))}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div>
- <div class="rcvt"><span>${t('total')} · ${it.length} ${t('rpItems')}</span><b>${money(x.amount)}</b></div>`,()=>{setTimeout(()=>txForm(x),0)},t('rcvEdit'))}
+/* ===== Arhiva računa (baza svih skeniranih računa) ===== */
+Object.assign(T.sr,{rcs:'Moji računi',rcsT:'Moji računi',rcsN:'{r} · ukupno {v}',rcsSearch:'Pretraži prodavnicu ili artikal…',rcsNone:'Još nema skeniranih računa. Skenirajte prvi QR kod sa računa.',rcsTabI:'Artikli',rcsTabO:'Original račun',rcsNoOrig:'Original nije sačuvan – ovaj račun je skeniran pre nego što je arhiva postojala.',rcsGetOrig:'Preuzmi original sa Poreske uprave',rcsOpen:'Proveri na sajtu Poreske uprave',rcsGot:'Original računa je sačuvan',rcsFull:'Memorija je skoro puna – sačuvan je račun bez originalnog teksta.',rcsMonth:'{m}: {r} · {v}',rcsArt:'{n} art.',rcsShare:'Podeli'});
+Object.assign(T.en,{rcs:'My receipts',rcsT:'My receipts',rcsN:'{r} · total {v}',rcsSearch:'Search store or item…',rcsNone:'No scanned receipts yet. Scan the first QR code from a receipt.',rcsTabI:'Items',rcsTabO:'Original receipt',rcsNoOrig:'The original was not saved – this receipt was scanned before the archive existed.',rcsGetOrig:'Download the original from the Tax Administration',rcsOpen:'Check on the Tax Administration website',rcsGot:'Original receipt saved',rcsFull:'Storage is almost full – the receipt was saved without the original text.',rcsMonth:'{m}: {r} · {v}',rcsArt:'{n} items',rcsShare:'Share'});
+function rcCnt(n){return S.lang==='sr'?n+(n%10===1&&n%100!==11?' račun':' računa'):n+(n===1?' receipt':' receipts')}
+function rcAll(){const g={},out=[];D.tx.forEach(x=>{if(!(x.rcn||x.items))return;const k=x.rcn||('id:'+x.id);(g[k]=g[k]||[]).push(x)});
+ Object.entries(g).forEach(([k,a])=>{if(a.length===1){out.push(a[0]);return}const f=a.find(z=>z.rcj||z.rcu)||a[0];
+  out.push({virt:1,id:'v:'+k,ids:a.map(z=>z.id),type:a[0].type,cat:a[0].cat,sub:'',date:a[0].date,pm:a[0].pm,rcn:a[0].rcn,rcs:a[0].rcs,rcu:f.rcu,rcj:f.rcj,amount:Math.round(a.reduce((s2,z)=>s2+z.amount,0)*100)/100,note:a[0].rcs,items:a.map(z=>({n:z.note,v:z.oc==='RSD'?z.oa:z.amount,c:z.cat,s:z.sub||''}))})});
+ return out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
+let rcQ='';
+function rRcs(){const all=rcAll(),q=rcNorm(rcQ),L=q?all.filter(x=>rcNorm((x.rcs||x.note||'')+' '+(x.items||[]).map(i=>i.n).join(' ')).includes(q)):all;
+ const tot=L.reduce((s2,x)=>s2+(x.type==='in'?-x.amount:x.amount),0);
+ let h=`<div class="lctop"><div class="t2">${t('rcsN',{r:rcCnt(L.length),v:money(tot)})}</div><button class="btn sm" data-qa="scan">${icon('qr',17)} ${t('scanQa')}</button></div>`;
+ if(all.length)h+=`<input id="rcq" class="srch" placeholder="${t('rcsSearch')}" value="${esc(rcQ)}" autocomplete="off">`;
+ if(!L.length)return h+`<div class="card empty" style="text-align:center;padding:30px 16px">${icon('receipt',34)}<p>${all.length?t('rpNone'):t('rcsNone')}</p></div>`;
+ const by={};L.forEach(x=>{(by[x.date.slice(0,7)]=by[x.date.slice(0,7)]||[]).push(x)});
+ Object.entries(by).forEach(([m,a])=>{const v=a.reduce((s2,x)=>s2+(x.type==='in'?-x.amount:x.amount),0);
+  h+=`<div class="rcmh">${t('rcsMonth',{m:MON[S.lang][+m.slice(5)-1]+' '+m.slice(0,4),r:rcCnt(a.length),v:money(v)})}</div><div class="card list">${a.map(x=>`<div class="row rcrow" data-rca="${esc(x.id)}"><div class="em" style="background:var(--a1);color:#fff">${icon('receipt',21)}</div><div class="grow"><div class="t1">${esc(x.rcs||x.note||'')}</div><div class="t2">${fmtDate(x.date)} · ${t('rcsArt',{n:(x.items||[]).length})}${x.rcj?' · 📄':''}</div></div><div class="amt ${x.type}">${x.type==='in'?'+':'−'}${money(x.amount)}</div></div>`).join('')}</div>`});
+ return h}
+function rcJHtml(j,url){const e=esc(String(j||'')).replace(/\[\[QR\]\]/g,'\u0000');let html=e.split('\u0000').join(url?`</pre><div class="rcjq">${bcSvg(url,'qr')}</div><pre class="rcj">`:'');return`<pre class="rcj">${html}</pre>`}
+function rcView(x,tabV){const it=x.items||[];const tv=tabV||'i';
+ const head=`<div class="rch"><div class="rci">${icon('receipt',24)}</div><div class="grow"><div class="t1">${esc(x.rcs||x.note||'')}</div><div class="t2">${fmtDate(x.date)} · ${esc(pmLbl(x.pm).replace(/^\S+\s/,''))}</div><div class="t2">${esc(catLabel(x.type,x.cat,x.sub))}</div>${x.rcn?`<div class="t2">${t('rcNoT')}: ${esc(x.rcn)}</div>`:''}</div><div class="rct">${x.type==='in'?'+':''}${money(x.amount)}</div></div>`;
+ const seg=`<div class="seg" style="margin:12px 0 4px"><button type="button" data-rvt="i" class="${tv==='i'?'on':''}">${icon('list',16)} ${t('rcsTabI')}</button><button type="button" data-rvt="o" class="${tv==='o'?'on':''}">${icon('receipt',16)} ${t('rcsTabO')}</button></div>`;
+ const items=`<div class="rcvl">${it.map(i=>`<div><span class="grow"><b>${esc(i.n)}</b><em>${i.q!=null?String(i.q).replace('.',',')+' '+esc(i.u||'')+' × '+fmtC(i.p,'RSD'):esc(catLabel('out',i.c||x.cat,i.s||''))}</em></span><b>${fmtC(i.v,'RSD')}</b></div>`).join('')}</div><div class="rcvt"><span>${t('total')} · ${it.length} ${t('rpItems')}</span><b>${money(x.amount)}</b></div>`;
+ const orig=x.rcj?`<div class="rcpaper">${rcJHtml(x.rcj,x.rcu)}</div>`:`<div class="hint" style="padding:14px 4px">${t('rcsNoOrig')}</div>${x.rcu?`<button type="button" class="btn full" id="rvGet">${icon('export',17)} ${t('rcsGetOrig')}</button>`:''}`;
+ const link=x.rcu?`<a class="btn sec full" style="margin-top:10px;text-decoration:none" href="${esc(x.rcu)}" target="_blank" rel="noopener">${icon('right',17)} ${t('rcsOpen')}</a>`:'';
+ modal(t('rcvT'),head+seg+(tv==='o'?orig:items)+link,()=>{if(x.virt)return;setTimeout(()=>txForm(D.tx.find(z=>z.id===x.id)||x),0)},x.virt?t('ok'):t('rcvEdit'));
+ document.querySelectorAll('[data-rvt]').forEach(b=>b.onclick=()=>rcView(x,b.dataset.rvt));
+ const g=document.getElementById('rvGet');if(g)g.onclick=async()=>{g.disabled=true;g.innerHTML='<span class="spin" style="width:18px;height:18px;border-width:3px;margin:0"></span>';
+  try{const r=await fetch(RC_API(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:x.rcu})});const j=await r.json();if(!j||!j.ok||!j.journal)throw 0;
+   const ids=x.virt?x.ids:[x.id];const tx0=D.tx.find(z=>z.id===ids[0]);if(tx0){tx0.rcj=j.journal;if(!save()){delete tx0.rcj;toast(t('rcsFull'));return}}x.rcj=j.journal;toast(t('rcsGot'));rcView(x,'o')}
+  catch(e){g.disabled=false;g.innerHTML=icon('export',17)+' '+t('rcsGetOrig');toast(t(navigator.onLine?'scanErrSuf':'scanErrNet'))}}}
+
 
 /* --- dugme Nazad (Android) --- */
 (function(){if(!window.history||!history.pushState)return;let armT=0;
@@ -2290,14 +2323,15 @@ function rcReview(r){const items=rcPrep(r.items,r.refund),store=(r.store||'').tr
   document.querySelectorAll('[data-rcc]').forEach(s=>s.onchange=()=>{const i=+s.dataset.rcc;items[i].cat=s.value;items[i].sub='';document.querySelector(`[data-rcs="${i}"]`).innerHTML=subOpts('out',s.value,'')});
   document.querySelectorAll('[data-rcs]').forEach(s=>s.onchange=()=>{items[+s.dataset.rcs].sub=s.value});
   const ac=document.getElementById('rcAC');ac.onchange=()=>{if(!ac.value)return;items.forEach(x=>{x.cat=ac.value;x.sub=''});const v=ac.value;document.getElementById('rcB').innerHTML=body();wire();document.getElementById('rcAC').value=v}};
- const doSave=()=>{const base={date,pm:r.pm||S.lastPm||'card',rcn:r.no||undefined,rcs:store||undefined};const fo=S.cur!=='RSD';
+ const doSave=()=>{const base={date,pm:r.pm||S.lastPm||'card',rcn:r.no||undefined,rcs:store||undefined,rcu:r.url||undefined};const fo=S.cur!=='RSD';
   const mk=(type,c,sb,v,note,extra)=>{const o=Object.assign({id:uid(),ts:Date.now(),type,cat:c,sub:sb||'',amount:fo?conv2(v):v,oa:fo?v:undefined,oc:fo?'RSD':undefined,note},base,extra||{});if(biz){o.ptn=store;o.inv=r.no||'';if(o.vat==null)o.vat=D.vatp?20:0}return o};
   let add=[];
   if(mode==='one'){const n=(document.getElementById('rcON').value||store).trim();const c=document.getElementById('rcOC').value,sb=document.getElementById('rcOS').value;
    add.push(mk(r.refund?'in':'out',c,sb,Math.round(tot*100)/100,n,{items:items.map(x=>({n:x.n,q:x.q,u:x.u,p:x.p,v:x.v,c:x.cat})).slice(0,300)}))}
   else{const s=items.filter(x=>x.on);if(!s.length){toast(t('rcNone'));return false}add=s.map(x=>mk('out',x.cat,x.sub,x.v,x.n,biz&&x.vat!=null?{vat:x.vat}:null))}
+  if(add[0]&&r.journal)add[0].rcj=String(r.journal).replace(/<br\s*\/?>/gi,'\n').replace(/<img[^>]*>/gi,'[[QR]]').slice(0,20000);
   add.forEach(o=>{Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);D.tx.push(o)});
-  cm=date.slice(0,7);save();render();toast(t('rcSaved',{n:add.length}))};
+  cm=date.slice(0,7);if(!save()&&add[0]&&add[0].rcj){delete add[0].rcj;save();toast(t('rcsFull'))}render();toast(t('rcSaved',{n:add.length}))};
  draw()}
 
 const IC=(n,z)=>icon(n,z);
@@ -2406,7 +2440,7 @@ const NI=[['home','home'],['tx','list'],['obl','calendar'],['rep','pie']],isOn=k
 const nb=([k,i])=>`<button class="${isOn(k)?'on':''}" data-tab="${k}">${icon(i,21)}<span>${k==='home'?t('pgHome'):t(k)}</span></button>`;
 document.getElementById('nav').innerHTML=nb(NI[0])+nb(NI[1])+`<button class="navadd" id="navAdd" aria-label="${t('newTx')}">${icon('plus',26)}</button>`+nb(NI[2])+nb(NI[3]);
 document.getElementById('tnav').innerHTML=NI.map(nb).join('');
-const main=document.getElementById('main');main.dataset.pg=tab;main.innerHTML=(tab==='subs'||tab==='loans'?oblSeg():'')+{home:rHome,tx:rTx,subs:rSubs,loans:rLoans,rep:rRep,cards:rCards}[tab]();
+const main=document.getElementById('main');main.dataset.pg=tab;main.innerHTML=(tab==='subs'||tab==='loans'?oblSeg():'')+{home:rHome,tx:rTx,subs:rSubs,loans:rLoans,rep:rRep,cards:rCards,rcs:rRcs}[tab]();
 const key=tab+'|'+cm+'|'+S.mode+'|'+S.lang,fresh=key!==render.k;render.k=key;main.classList.toggle('anim',fresh);
 if(fresh){[...main.children].forEach((c,i)=>c.style.animationDelay=Math.min(i,9)*45+'ms');countUp(main)}}
 const oblSeg=()=>`<div class="seg oseg"><button data-obl="subs" class="${tab==='subs'?'on':''}">${icon('repeat',17)} ${t('subs')}</button><button data-obl="loans" class="${tab==='loans'?'on':''}">${icon('bank',17)} ${t('loans')}</button></div>`;
@@ -2437,6 +2471,7 @@ ${inc&&!S.hide?`<div class="hbar"><i style="width:${Math.min(pct,100)}%;backgrou
 h+=donutCard(a,false);
 h+=`<div class="qa span h-qa"><button data-qa="out"><b class="p-rose">${icon('out',22)}</b>${t('qOut')}</button><button data-qa="in"><b class="p-mint">${icon('in',22)}</b>${t('qIn')}</button><button data-qa="sub"><b class="p-lav">${icon('repeat',22)}</b>${t('qSub')}</button>${isBiz()?`<button data-qa="rep"><b class="p-sand">${icon('print',22)}</b>${t('qRep')}</button>`:`<button data-qa="fx"><b class="p-sand">${icon('swap',22)}</b>${t('qConv')}</button>`}</div>`;
 h+=`<button type="button" class="scanc span h-scan" data-qa="scan"><i class="qi">${icon('qr',26)}</i><i style="font-style:normal"><b>${t('scanCardT')}</b><span>${t('scanCardS')}</span></i><i class="go">${icon('right',20)}</i></button>`;
+{const ra=rcAll();if(ra.length)h+=`<button type="button" class="rcarch span h-scan" data-rcall><i class="qi">${icon('receipt',20)}</i><span><b>${t('rcsT')}</b><em>${t('rcsN',{r:rcCnt(ra.length),v:money(ra.reduce((s2,x)=>s2+(x.type==='in'?-x.amount:x.amount),0))})}</em></span>${icon('right',18)}</button>`}
 if(!isBiz())h+=lcHome();
 const isCur=cm===today().slice(0,7),[yy,mo]=cm.split('-').map(Number),days=isCur?new Date().getDate():new Date(yy,mo,0).getDate();
 const fixed=D.subs.reduce((s,x)=>s+subMonthly(x),0)+D.loans.filter(loanActive).reduce((s,l)=>s+l.rate,0);
@@ -2838,12 +2873,17 @@ if(b=g('data-obl')){tab=lastObl=b.dataset.obl;return render()}
 if(b=g('data-rep'))return report(b.dataset.rep);
 if(b=g('data-csv'))return csv(b.dataset.csv);
 if(g('data-upsell'))return switcher();
+if(g('data-rcall')){tab='rcs';rcQ='';render();window.scrollTo(0,0);return}if(b=g('data-rca')){const x=rcAll().find(z=>z.id===b.dataset.rca);return x&&rcView(x)}
 if(b=g('data-lc'))return lcShow(b.dataset.lc);if(g('data-lcadd'))return lcForm();if(g('data-lcall')){tab='cards';render();window.scrollTo(0,0);return}
 if(b=g('data-qa')){const q=b.dataset.qa;return q==='scan'?scanReceipt():q==='rep'?report('m'):q==='fx'?converter():q==='sub'?subForm():txForm(null,{type:q})}
 if(b=g('data-go')){tab=b.dataset.go==='obl'?lastObl:b.dataset.go;render();window.scrollTo(0,0);return}
 if(b=g('data-gorc')){tab='rep';repCat=b.dataset.gorc;render();window.scrollTo(0,0);return}
 if(b=g('data-rc')){repCat=repCat===b.dataset.rc?'':b.dataset.rc;return render()}
 if(b=g('data-rcv'))return rcView(D.tx.find(z=>z.id===b.dataset.rcv));if(b=g('data-etx'))return txForm(D.tx.find(z=>z.id===b.dataset.etx))};
+
+document.addEventListener('input',e=>{const el=e.target;if(!el)return;
+ if(el.id==='rcq'){rcQ=el.value;const pos=el.selectionStart;render();const n=document.getElementById('rcq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(er){}}}
+ else if(el.id==='lcq'){const q=rcNorm(el.value);document.querySelectorAll('#lcg .lct').forEach(b=>{b.style.display=!q||rcNorm(b.textContent).includes(q)?'':'none'})}});
 function rcMerge(){if(S.rcMerged)return;let n=0;
  const books=[S].concat(S.firms||[]);
  books.forEach(bk=>{const g={};(bk.tx||[]).forEach(x=>{if(x.rcn&&!x.items&&x.type==='out')(g[x.rcn]=g[x.rcn]||[]).push(x)});
