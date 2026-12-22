@@ -494,6 +494,12 @@ header{background:linear-gradient(var(--card),var(--card)) 0 0/100% 64px no-repe
 .ntrw .ntin{background-image:linear-gradient(currentColor,currentColor)!important;background-repeat:no-repeat!important;background-position:0 52%!important;background-size:0% 1.6px!important;transition:background-size .35s ease,opacity .3s}
 .ntrw.d .ntin{text-decoration:none!important;background-size:100% 1.6px!important;opacity:.5}
 .chip.rec{background:#e5484d!important;color:#fff!important;animation:pls 1s infinite}@keyframes pls{50%{opacity:.7}}
+
+.dce{position:relative}.dcq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.dcq polygon{fill:rgba(51,224,184,.16);stroke:#33e0b8;stroke-width:5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.dch{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(51,224,184,.25);border:3px solid #33e0b8;box-shadow:0 0 0 2px rgba(0,0,0,.35);touch-action:none;cursor:grab;z-index:2}.dch::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#33e0b8}.dch.on{transform:scale(1.25);background:rgba(51,224,184,.45)}
+.dcw canvas.dcl{position:absolute;display:none;width:120px!important;height:120px!important;max-width:none;max-height:none;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:3;pointer-events:none}
+.dcbusy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-weight:700;border-radius:16px}.dcbusy.on{display:flex}
+.dce .dcw canvas#dcC{background:#fff}
 </style>
 </head>
 <body>
@@ -2138,32 +2144,127 @@ function rDocs(){const all=dcList(),q=rcNorm(dcQ);let L=all.filter(d=>(!dcFo||d.
 let dcDraft=null;
 function dcStartScan(addTo){dcDraft={pages:[],addTo:addTo||null};const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=e=>dcGotFiles([...e.target.files],true);c.click()}
 function dcPickFiles(){dcDraft={pages:[],addTo:null};const c=document.getElementById('dcFile');c.value='';c.onchange=e=>dcGotFiles([...e.target.files],false);c.click()}
+async function dcSavePdfFile(f){const id=uid(),pid='pg_'+uid();if(f.size>12e6){toast(t('full'));return}await IDB.put(pid,f);dcList().push({id,title:f.name.replace(/\.pdf$/i,''),folder:dcFo||'ostalo',date:today(),pages:[pid],kind:'pdf',size:f.size,ts:Date.now()});save();try{cloudPage(pid)}catch(e){}}
+
+/* ===== Obrada dokumenta: ivice, perspektiva, A4, uklanjanje senki ===== */
+function dcvGray(id){const a=id.data,n=id.width*id.height,g=new Float32Array(n);for(let i=0,j=0;j<n;i+=4,j++)g[j]=a[i]*.299+a[i+1]*.587+a[i+2]*.114;return g}
+function dcvBox(src,w,h,r){// brzi box blur (integralna slika)
+ const ii=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=src[y*w+x];ii[(y+1)*(w+1)+x+1]=ii[y*(w+1)+x+1]+s}}
+ const o=new Float32Array(w*h);for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1);o[y*w+x]=(ii[y1*(w+1)+x1]-ii[y0*(w+1)+x1]-ii[y1*(w+1)+x0]+ii[y0*(w+1)+x0])/((x1-x0)*(y1-y0))}}return o}
+function dcvMax(src,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,x-r);k<=Math.min(w-1,x+r);k++)if(src[y*w+k]>m)m=src[y*w+k];t[y*w+x]=m}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,y-r);k<=Math.min(h-1,y+r);k++)if(t[k*w+x]>m)m=t[k*w+x];o[y*w+x]=m}return o}
+function dcvOtsu(v,n){const h=new Uint32Array(256);for(let i=0;i<n;i++)h[Math.max(0,Math.min(255,v[i]|0))]++;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=-1,th=128;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;th=i}}return th}
+function dcvHull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(pts.length<3)return pts;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
+function dcvPolyArea(q){let a=0;for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length];a+=p[0]*r[1]-r[0]*p[1]}return Math.abs(a)/2}
+// najbolji četvorougao upisan u omotač (maksimalna površina)
+function dcvQuad(h){const n=h.length;if(n<4)return null;if(n>80){const st=n/80,s=[];for(let i=0;i<80;i++)s.push(h[Math.floor(i*st)]);h=s}const m=h.length;let best=0,bq=null;
+ const tri=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;
+ for(let i=0;i<m;i++)for(let k=i+2;k<m;k++){let b1=0,j1=-1;for(let j=i+1;j<k;j++){const t1=tri(h[i],h[j],h[k]);if(t1>b1){b1=t1;j1=j}}let b2=0,l1=-1;for(let l=k+1;l<m+i;l++){const L=l%m;const t2=tri(h[i],h[k],h[L]);if(t2>b2){b2=t2;l1=L}}
+  if(j1>=0&&l1>=0&&b1+b2>best){best=b1+b2;bq=[h[i],h[j1],h[k],h[l1]]}}return bq}
+function dcvOrder(q){const c=[q.reduce((s,p)=>s+p[0],0)/4,q.reduce((s,p)=>s+p[1],0)/4];const s=q.slice().sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));// TL,TR,BR,BL
+ let k=0,mn=1e18;s.forEach((p,i)=>{const v=p[0]+p[1];if(v<mn){mn=v;k=i}});return[0,1,2,3].map(i=>s[(k+i)%4])}
+function dcvDetect(cv){const W=Math.min(520,cv.width),sc=W/cv.width,H=Math.round(cv.height*sc);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,W,H);const id=x.getImageData(0,0,W,H),a=id.data,n=W*H;
+ const p=new Float32Array(n);for(let i=0,j=0;j<n;i+=4,j++){const r=a[i],g=a[i+1],b=a[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);p[j]=Math.max(0,(r*.299+g*.587+b*.114)-.9*(mx-mn))}
+ const bl=dcvBox(p,W,H,3),th=dcvOtsu(bl,n);const m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=bl[i]>th?1:0;
+ const cl=dcvBox(Float32Array.from(m),W,H,4);for(let i=0;i<n;i++)m[i]=cl[i]>.5?1:0;
+ // najveća povezana oblast (ne dira ivice slike previše)
+ const lab=new Int32Array(n);let best=0,bestL=0,L=0;const st=new Int32Array(n);
+ for(let s0=0;s0<n;s0++){if(!m[s0]||lab[s0])continue;L++;let top=0,cnt=0;st[top++]=s0;lab[s0]=L;while(top){const q=st[--top];cnt++;const qx=q%W,qy=(q/W)|0;
+   if(qx>0&&m[q-1]&&!lab[q-1]){lab[q-1]=L;st[top++]=q-1}if(qx<W-1&&m[q+1]&&!lab[q+1]){lab[q+1]=L;st[top++]=q+1}if(qy>0&&m[q-W]&&!lab[q-W]){lab[q-W]=L;st[top++]=q-W}if(qy<H-1&&m[q+W]&&!lab[q+W]){lab[q+W]=L;st[top++]=q+W}}
+  if(cnt>best){best=cnt;bestL=L}}
+ if(best<n*.12)return null;
+ const pts=[];for(let y=0;y<H;y++){let x0=-1,x1=-1;for(let x2=0;x2<W;x2++)if(lab[y*W+x2]===bestL){if(x0<0)x0=x2;x1=x2}if(x0>=0){pts.push([x0,y],[x1+1,y])}}
+ const hull=dcvHull(pts),q=dcvQuad(hull);if(!q)return null;const area=dcvPolyArea(q);if(area<n*.12)return null;
+ // ako četvorougao pokriva skoro ceo kadar, dokument verovatno nije odvojen od pozadine
+ const o=dcvOrder(q).map(p2=>[Math.max(0,Math.min(1,p2[0]/W)),Math.max(0,Math.min(1,p2[1]/H))]);if(area>n*.985)return null;return o}
+function dcvFullQuad(){return[[.02,.02],[.98,.02],[.98,.98],[.02,.98]]}
+function dcvHomo(q){// kvadrat (0..1) -> četvorougao
+ const[x0,y0]=q[0],[x1,y1]=q[1],[x2,y2]=q[2],[x3,y3]=q[3];const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;let a,b,c,d,e,f,g,h;
+ if(Math.abs(dx3)<1e-9&&Math.abs(dy3)<1e-9){a=x1-x0;b=x2-x1;c=x0;d=y1-y0;e=y2-y1;f=y0;g=0;h=0}else{const den=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/den;h=(dx1*dy3-dx3*dy1)/den;a=x1-x0+g*x1;b=x3-x0+h*x3;c=x0;d=y1-y0+g*y1;e=y3-y0+h*y3;f=y0}return[a,b,c,d,e,f,g,h]}
+function dcvSize(q,sw,sh,a4,maxW){const P=q.map(p=>[p[0]*sw,p[1]*sh]),dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);const wT=(dist(P[0],P[1])+dist(P[3],P[2]))/2,hT=(dist(P[0],P[3])+dist(P[1],P[2]))/2;const land=wT>hT,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),M=maxW||1654;let W,H;
+ if(a4){if(land){H=cl(Math.round(hT*1.15),600,M);W=Math.round(H*1.4142)}else{W=cl(Math.round(wT*1.15),600,M);H=Math.round(W*1.4142)}}else{W=cl(Math.round(wT*1.1),500,Math.round(M*1.2));H=Math.round(W*hT/Math.max(1,wT))}return{W,H,land}}
+function dcvWarp(cv,q,a4,maxW){const sw=cv.width,sh=cv.height;const sx=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh),s=sx.data;
+ const{W,H}=dcvSize(q,sw,sh,a4,maxW);const[a,b,c,d,e,f,g,h]=dcvHomo(q.map(p=>[p[0]*sw,p[1]*sh]));
+ const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');const od=ox.createImageData(W,H),D=od.data;
+ for(let y=0;y<H;y++){const v=(y+.5)/H;for(let x=0;x<W;x++){const u=(x+.5)/W,z=g*u+h*v+1,X=(a*u+b*v+c)/z-.5,Y=(d*u+e*v+f)/z-.5;const xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi,k=(y*W+x)*4;
+  if(xi<0||yi<0||xi>=sw-1||yi>=sh-1){D[k]=D[k+1]=D[k+2]=255;D[k+3]=255;continue}const p0=(yi*sw+xi)*4,p1=p0+4,p2=p0+sw*4,p3=p2+4,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+  D[k]=s[p0]*w0+s[p1]*w1+s[p2]*w2+s[p3]*w3;D[k+1]=s[p0+1]*w0+s[p1+1]*w1+s[p2+1]*w2+s[p3+1]*w3;D[k+2]=s[p0+2]*w0+s[p1+2]*w1+s[p2+2]*w2+s[p3+2]*w3;D[k+3]=255}}
+ ox.putImageData(od,0,0);return o}
+// pozadina papira (senke, pregibi) – max filter na umanjenoj slici pa zamućenje
+function dcvBg(ch,w,h){const f=Math.max(1,Math.round(Math.max(w,h)/160)),sw=Math.ceil(w/f),sh=Math.ceil(h/f),sm=new Float32Array(sw*sh);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let m=0;for(let yy=y*f;yy<Math.min(h,(y+1)*f);yy++)for(let xx=x*f;xx<Math.min(w,(x+1)*f);xx++){const v=ch[yy*w+xx];if(v>m)m=v}sm[y*sw+x]=m}
+ const mx=dcvMax(sm,sw,sh,3),bl=dcvBox(dcvBox(mx,sw,sh,4),sw,sh,4);
+ const o=new Float32Array(w*h);for(let y=0;y<h;y++){const Y=Math.min(sh-1.001,Math.max(0,(y+.5)/f-.5)),yi=Math.floor(Y),fy=Y-yi;for(let x=0;x<w;x++){const X=Math.min(sw-1.001,Math.max(0,(x+.5)/f-.5)),xi=Math.floor(X),fx=X-xi,p=yi*sw+xi;
+  o[y*w+x]=bl[p]*(1-fx)*(1-fy)+bl[p+1]*fx*(1-fy)+bl[p+sw]*(1-fx)*fy+bl[p+sw+1]*fx*fy}}return o}
+// pregibi: dugačke tamne linije preko celog lista – ispravka po redovima i kolonama (visoki percentil)
+function dcvFold(v,w,h){// vraca faktor po pikselu: profil redova u 6 traka (i kolona u 6 traka), sa interpolacijom
+ const K=6,pct=a=>{const b=Float32Array.from(a).sort();return b[Math.floor(b.length*.88)]};
+ const sm=(a,r)=>{const o=new Float32Array(a.length);for(let i=0;i<a.length;i++){let s2=0,c=0;for(let j=Math.max(0,i-r);j<=Math.min(a.length-1,i+r);j++){s2+=a[j];c++}o[i]=s2/c}return o};
+ const fac=a=>{const b=Float32Array.from(a).sort(),rf=b[Math.floor(b.length*.7)],o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]<rf*.985?Math.min(1.8,rf/Math.max(40,a[i])):1;return o};
+ const R=[],C=[];for(let k=0;k<K;k++){const x0=Math.floor(w*k/K),x1=Math.floor(w*(k+1)/K),row=new Float32Array(h),buf=new Float32Array(x1-x0);for(let y=0;y<h;y++){for(let x=x0;x<x1;x++)buf[x-x0]=v[y*w+x];row[y]=pct(buf)}R.push(fac(sm(row,2)))}
+ for(let k=0;k<K;k++){const y0=Math.floor(h*k/K),y1=Math.floor(h*(k+1)/K),col=new Float32Array(w),buf=new Float32Array(y1-y0);for(let x=0;x<w;x++){for(let y=y0;y<y1;y++)buf[y-y0]=v[y*w+x];col[x]=pct(buf)}C.push(fac(sm(col,2)))}
+ return(x,y)=>{const fx=Math.max(0,Math.min(K-1.0001,x/w*K-.5)),kx=Math.floor(fx),tx=fx-kx,fy=Math.max(0,Math.min(K-1.0001,y/h*K-.5)),ky=Math.floor(fy),ty=fy-ky;
+  return(R[kx][y]*(1-tx)+R[kx+1][y]*tx)*(C[ky][x]*(1-ty)+C[ky+1][x]*ty)}}
+function dcvEnhance(cv,mode){if(!mode||mode==='orig')return cv;const w=cv.width,h=cv.height,x=cv.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,w,h),a=id.data,n=w*h;
+ const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h),D=od.data;
+ const curve=v=>{v=(v-38)*255/(228-38);return v<0?0:v>255?255:v};
+ if(mode==='color'){const ch=[0,1,2].map(c=>{const z=new Float32Array(n);for(let i=0;i<n;i++)z[i]=a[i*4+c];return z});const bg=ch.map(z=>dcvBg(z,w,h));
+  const lum=new Float32Array(n);for(let i=0;i<n;i++){let l=0;for(let c=0;c<3;c++){const v=ch[c][i]/Math.max(30,bg[c][i])*255;ch[c][i]=v;l+=v}lum[i]=Math.min(255,l/3)}const F=dcvFold(lum,w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=F(x,y);for(let c=0;c<3;c++)D[i*4+c]=curve(ch[c][i]*k);D[i*4+3]=255}
+  // malo jače boje
+  for(let i=0;i<n;i++){const k=i*4,r=D[k],g=D[k+1],b=D[k+2],l=(r+g+b)/3;D[k]=Math.max(0,Math.min(255,l+(r-l)*1.25));D[k+1]=Math.max(0,Math.min(255,l+(g-l)*1.25));D[k+2]=Math.max(0,Math.min(255,l+(b-l)*1.25))}}
+ else{const g=dcvGray(id),bg=dcvBg(g,w,h),cor=new Float32Array(n);for(let i=0;i<n;i++)cor[i]=Math.min(255,g[i]/Math.max(30,bg[i])*255);{const F=dcvFold(cor,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;cor[i]=Math.min(255,cor[i]*F(x,y))}}
+  if(mode==='bw'){const r=Math.max(8,Math.round(Math.max(w,h)/90)),mean=dcvBox(cor,w,h,r);for(let i=0;i<n;i++){const v=cor[i]<mean[i]*.86&&cor[i]<215?0:255;D[i*4]=D[i*4+1]=D[i*4+2]=v;D[i*4+3]=255}}
+  else{// magic / gray: oštrina (unsharp) + kriva
+   const bl=dcvBox(cor,w,h,1);for(let i=0;i<n;i++){let v=cor[i]+(cor[i]-bl[i])*(mode==='gray'?.4:.8);v=mode==='gray'?Math.max(0,Math.min(255,(v-20)*255/(240-20))):curve(v);if(mode!=='gray'&&v>242)v=255;D[i*4]=D[i*4+1]=D[i*4+2]=v;D[i*4+3]=255}}}
+ {const mx=Math.round(w*.006)+1,my=Math.round(h*.006)+1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<mx||y<my||x>=w-mx||y>=h-my){const k=(y*w+x)*4;D[k]=D[k+1]=D[k+2]=255}}
+ ox.putImageData(od,0,0);return o}
+function dcvProcess(src,p,maxW){let c=p.quad?dcvWarp(src,p.quad,p.a4!==false,maxW):src;c=dcvEnhance(c,p.flt);if(p.rot)c=cvRotate(c,p.rot);return c}
+
+Object.assign(T.sr,{dvEdges:'Ivice',dvResult:'Rezultat',dvAuto:'Automatski',dvFull:'Ceo kadar',dvA4:'A4 format',dvMagic:'Magično',dvColor:'Boja',dvFound:'Dokument je pronađen i ispravljen ✔',dvNotFound:'Ivice nisu pronađene – povucite 4 ugla do ivica papira.',dvDragH:'Povucite plave uglove tačno na ivice papira.',dvWork:'Obrađujem…',dvTip:'Savet: slikajte na tamnoj podlozi, ceo papir u kadru, bez blica.'});
+Object.assign(T.en,{dvEdges:'Edges',dvResult:'Result',dvAuto:'Automatic',dvFull:'Whole frame',dvA4:'A4 format',dvMagic:'Magic',dvColor:'Colour',dvFound:'Document found and straightened ✔',dvNotFound:'Edges not found – drag the 4 corners to the paper edges.',dvDragH:'Drag the blue corners exactly onto the paper edges.',dvWork:'Processing…',dvTip:'Tip: shoot on a dark surface, whole sheet in frame, no flash.'});
 async function dcGotFiles(fs,cam){if(!fs.length)return;const pdfs=fs.filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)),imgs=fs.filter(f=>!pdfs.includes(f));
  for(const f of pdfs){await dcSavePdfFile(f)}
  if(!imgs.length){if(pdfs.length){render();toast(t('dcSaved'))}return}
- for(const f of imgs){try{const c=await fileToCanvas(f,2200);dcDraft.pages.push({src:c,rot:0,crop:{x:0,y:0,w:1,h:1},flt:cam?'doc':'orig'})}catch(e){toast(t('dcNoImg'))}}
- if(dcDraft.pages.length)dcEdit(dcDraft.pages.length-(cam?1:dcDraft.pages.length))}
-async function dcSavePdfFile(f){const id=uid(),pid='pg_'+uid();if(f.size>12e6){toast(t('full'));return}await IDB.put(pid,f);dcList().push({id,title:f.name.replace(/\.pdf$/i,''),folder:dcFo||'ostalo',date:today(),pages:[pid],kind:'pdf',size:f.size,ts:Date.now()});save();try{cloudPage(pid)}catch(e){}}
-function dcRender(p){let c=cvRotate(p.src,p.rot);return c}
-function dcEdit(i){const p=dcDraft.pages[i];if(!p)return;const n=dcDraft.pages.length;
- modal(t('dcEdT',{n:i+1}),`<div class="dce"><div class="dcw" id="dcW"><canvas id="dcC"></canvas><div class="dcr" id="dcR"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div></div>
- <div class="hint" style="text-align:center">${t('dcCropH')}</div>
- <div class="dctools"><button type="button" class="btn sec sm" id="dcRo">${icon('rotate',16)} ${t('dcRot')}</button>${['orig','doc','gray','bw'].map(f=>`<button type="button" class="chip ${p.flt===f?'on':''}" data-flt="${f}">${t('dcF_'+f)}</button>`).join('')}</div>
+ const first=dcDraft.pages.length;
+ for(const f of imgs){try{const c=await fileToCanvas(f,2600);const q=dcvDetect(c);dcDraft.pages.push({src:c,rot:0,quad:q||(cam?dcvFullQuad():null),found:!!q,flt:q||cam?'magic':'orig',a4:!!(q||cam)})}catch(e){toast(t('dcNoImg'))}}
+ if(dcDraft.pages.length>first)dcEdit(first,dcDraft.pages[first].found?'r':'e')}
+function dcSmall(c,m){const k=Math.min(1,m/Math.max(c.width,c.height));if(k>=1)return c;const r=document.createElement('canvas');r.width=Math.round(c.width*k);r.height=Math.round(c.height*k);r.getContext('2d').drawImage(c,0,0,r.width,r.height);return r}
+function dcEdit(i,view){const p=dcDraft.pages[i];if(!p)return;const n=dcDraft.pages.length;let v=view||'r';if(!p.small)p.small=dcSmall(p.src,1100);
+ const fl=[['magic',t('dvMagic')],['color',t('dvColor')],['gray',t('dcF_gray')],['bw',t('dcF_bw')],['orig',t('dcF_orig')]];
+ modal(t('dcEdT',{n:i+1})+(n>1?' / '+n:''),`<div class="seg" style="margin-bottom:10px"><button type="button" data-dv="e" class="${v==='e'?'on':''}">${icon('crop',16)} ${t('dvEdges')}</button><button type="button" data-dv="r" class="${v==='r'?'on':''}">${icon('doc',16)} ${t('dvResult')}</button></div>
+ <div class="dce" id="dcE"><div class="dcw" id="dcW"><canvas id="dcC"></canvas>${v==='e'?`<svg class="dcq" id="dcQ" viewBox="0 0 1000 1000" preserveAspectRatio="none"><polygon id="dcPoly"/></svg>${[0,1,2,3].map(k=>`<i class="dch" data-q="${k}"></i>`).join('')}<canvas class="dcl" id="dcL" width="120" height="120"></canvas>`:''}</div><div class="dcbusy" id="dcB">${t('dvWork')}</div></div>
+ <div class="hint" id="dcMsg" style="text-align:center">${v==='e'?(p.found?t('dvDragH'):t('dvNotFound')):(p.found?t('dvFound'):t('dvTip'))}</div>
+ ${v==='e'?`<div class="dctools"><button type="button" class="chip" id="dqA">✨ ${t('dvAuto')}</button><button type="button" class="chip" id="dqF">⬜ ${t('dvFull')}</button><button type="button" class="chip ${p.a4!==false&&p.quad?'on':''}" id="dqA4">📄 ${t('dvA4')}</button></div>`
+ :`<div class="dctools">${fl.map(f=>`<button type="button" class="chip ${p.flt===f[0]?'on':''}" data-flt="${f[0]}">${f[1]}</button>`).join('')}<button type="button" class="btn sec sm" id="dcRo">${icon('rotate',16)} ${t('dcRot')}</button></div>`}
  ${n>1?`<div class="dcthr">${dcDraft.pages.map((q,k)=>`<button type="button" data-pgo="${k}" class="${k===i?'on':''}">${k+1}</button>`).join('')}</div>`:''}
- <div class="two" style="margin-top:10px"><button type="button" class="btn sec" id="dcMo">${icon('camera',17)} ${t('dcMore')}</button>${n>1?`<button type="button" class="btn sec lcdel" id="dcRm">${icon('trash',16)} ${t('dcDelPage')}</button>`:''}</div>`,()=>{rdCrop();setTimeout(()=>dcDraft.addTo?dcFinish(null):dcInfo(),0)},dcDraft.addTo?t('save'):t('dcNext'));
- const C=document.getElementById('dcC'),R=document.getElementById('dcR'),W=document.getElementById('dcW');
- const show=()=>{const r=cvFilter(dcRender(p),p.flt==='bw'||p.flt==='doc'||p.flt==='gray'?p.flt:'orig');const k=Math.min(1,900/Math.max(r.width,r.height));C.width=Math.round(r.width*k);C.height=Math.round(r.height*k);C.getContext('2d').drawImage(r,0,0,C.width,C.height);place()};
- const place=()=>{const b=p.crop;R.style.left=b.x*100+'%';R.style.top=b.y*100+'%';R.style.width=b.w*100+'%';R.style.height=b.h*100+'%'};
- const rdCrop=()=>{};
- let drag=null;R.querySelectorAll('[data-h]').forEach(h=>{h.onpointerdown=e=>{e.preventDefault();drag={h:h.dataset.h};h.setPointerCapture(e.pointerId)};h.onpointermove=e=>{if(!drag)return;const r=C.getBoundingClientRect();let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));const b=p.crop,x2=b.x+b.w,y2=b.y+b.h,m=.08;
-  if(drag.h[1]==='l'){b.x=Math.min(x,x2-m);b.w=x2-b.x}else{b.w=Math.max(m,x-b.x)}if(drag.h[0]==='t'){b.y=Math.min(y,y2-m);b.h=y2-b.y}else{b.h=Math.max(m,y-b.y)}place()};h.onpointerup=()=>drag=null});
- document.getElementById('dcRo').onclick=()=>{p.rot=(p.rot+90)%360;const b=p.crop;p.crop={x:1-b.y-b.h,y:b.x,w:b.h,h:b.w};show()};
- document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{p.flt=b.dataset.flt;document.querySelectorAll('[data-flt]').forEach(x=>x.classList.toggle('on',x===b));show()});
- document.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>dcEdit(+b.dataset.pgo));
+ <div class="two" style="margin-top:10px"><button type="button" class="btn sec" id="dcMo">${icon('camera',17)} ${t('dcMore')}</button>${n>1?`<button type="button" class="btn sec lcdel" id="dcRm">${icon('trash',16)} ${t('dcDelPage')}</button>`:''}</div>`,()=>{setTimeout(()=>dcDraft.addTo?dcFinish(null):dcInfo(),0)},dcDraft.addTo?t('save'):t('dcNext'));
+ const C=document.getElementById('dcC'),busy=document.getElementById('dcB');
+ const draw=async()=>{busy.classList.add('on');await new Promise(r=>setTimeout(r,20));let c;
+  if(v==='e')c=p.small;else c=dcvProcess(p.small,{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot},760);
+  const k=Math.min(1,900/Math.max(c.width,c.height));C.width=Math.round(c.width*k);C.height=Math.round(c.height*k);C.getContext('2d').drawImage(c,0,0,C.width,C.height);busy.classList.remove('on');if(v==='e')place()};
+ const Q=()=>p.quad||(p.quad=dcvFullQuad());
+ const place=()=>{const q=Q(),poly=document.getElementById('dcPoly');if(!poly)return;poly.setAttribute('points',q.map(a=>(a[0]*1000)+','+(a[1]*1000)).join(' '));document.querySelectorAll('.dch').forEach(h=>{const a=q[+h.dataset.q];h.style.left=a[0]*100+'%';h.style.top=a[1]*100+'%'})};
+ if(v==='e'){const L=document.getElementById('dcL'),lx=L.getContext('2d');let dg=-1;
+  document.querySelectorAll('.dch').forEach(h=>{h.onpointerdown=e=>{e.preventDefault();dg=+h.dataset.q;h.setPointerCapture(e.pointerId);h.classList.add('on')};
+   h.onpointermove=e=>{if(dg<0)return;const r=C.getBoundingClientRect();let x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));Q()[dg]=[x,y];p.found=true;place();
+    // lupa
+    const sx=x*p.small.width,sy=y*p.small.height,z=34;lx.fillStyle='#000';lx.fillRect(0,0,120,120);lx.drawImage(p.small,sx-z,sy-z,2*z,2*z,0,0,120,120);lx.strokeStyle='#33e0b8';lx.lineWidth=2;lx.beginPath();lx.moveTo(60,46);lx.lineTo(60,74);lx.moveTo(46,60);lx.lineTo(74,60);lx.stroke();
+    L.style.display='block';L.style.left=Math.min(r.width-124,Math.max(0,x*r.width-60))+'px';L.style.top=Math.max(0,y*r.height-150)+'px'};
+   h.onpointerup=h.onpointercancel=()=>{dg=-1;h.classList.remove('on');L.style.display='none'}});
+  document.getElementById('dqA').onclick=()=>{const q=dcvDetect(p.src);if(q){p.quad=q;p.found=true;p.a4=true;if(p.flt==='orig')p.flt='magic';place();document.getElementById('dcMsg').textContent=t('dvDragH')}else{toast(t('dvNotFound'))}};
+  document.getElementById('dqF').onclick=()=>{p.quad=[[0,0],[1,0],[1,1],[0,1]];place()};
+  document.getElementById('dqA4').onclick=e=>{p.a4=p.a4===false;e.currentTarget.classList.toggle('on',p.a4!==false)}}
+ else{document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{p.flt=b.dataset.flt;document.querySelectorAll('[data-flt]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  document.getElementById('dcRo').onclick=()=>{p.rot=(p.rot+90)%360;draw()}}
+ document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dcEdit(i,b.dataset.dv));
+ document.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>dcEdit(+b.dataset.pgo,v));
  document.getElementById('dcMo').onclick=()=>{const c=document.getElementById('dcCam')||Object.assign(document.createElement('input'),{type:'file',accept:'image/*',capture:'environment',id:'dcCam',style:'display:none'});if(!c.isConnected)document.body.appendChild(c);c.value='';c.onchange=e=>dcGotFiles([...e.target.files],true);c.click()};
- const rm=document.getElementById('dcRm');if(rm)rm.onclick=()=>{dcDraft.pages.splice(i,1);dcEdit(Math.max(0,i-1))};
- show()}
-async function dcBuildPages(){const out=[];for(const p of dcDraft.pages){let c=cvRotate(p.src,p.rot);const b=p.crop;if(b.x>0.001||b.y>0.001||b.w<.999||b.h<.999)c=cvCrop(c,b);c=cvFilter(c,p.flt);const j=await cvJpeg(c,1100000);out.push({c,j})}return out}
+ const rm=document.getElementById('dcRm');if(rm)rm.onclick=()=>{dcDraft.pages.splice(i,1);dcEdit(Math.max(0,i-1),v)};
+ draw()}
+async function dcBuildPages(){const out=[];for(const p of dcDraft.pages){const c=dcvProcess(p.src,{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot});const j=await cvJpeg(c,1100000);out.push({c,j})}return out}
+
 function dcInfo(d0){const ed=!!d0,d=Object.assign({title:'',folder:dcFo||'racuni',date:today(),exp:'',note:'',amount:''},d0||{});
  modal(ed?t('dcEditInfo'):t('dcInfoT'),`${!ed&&dcDraft&&dcDraft.pages[0]?`<div class="dcprev"><canvas id="dcPv"></canvas><span>${t('dcPages',{n:dcDraft.pages.length})}</span></div>`:''}
  <label>${t('dcTitle')}</label><input id="diT" value="${esc(d.title)}" placeholder="${t('dcTitlePh')}" maxlength="80">
@@ -2174,7 +2275,7 @@ function dcInfo(d0){const ed=!!d0,d=Object.assign({title:'',folder:dcFo||'racuni
   if(ed){const L=dcList(),i=L.findIndex(x=>x.id===d.id);if(i>=0)L[i]=d;save();render();toast(t('dcSaved'));return}
   setTimeout(()=>dcFinish(d),0)},t('save'));
  document.querySelectorAll('[data-dfo]').forEach(b=>b.onclick=()=>{d.folder=b.dataset.dfo;document.querySelectorAll('[data-dfo]').forEach(x=>x.classList.toggle('on',x===b))});
- const pv=document.getElementById('dcPv');if(pv){const p=dcDraft.pages[0];let c=cvRotate(p.src,p.rot);c=cvFilter(cvCrop(c,p.crop),p.flt);const k=Math.min(1,140/Math.max(c.width,c.height));pv.width=Math.round(c.width*k);pv.height=Math.round(c.height*k);pv.getContext('2d').drawImage(c,0,0,pv.width,pv.height)}}
+ const pv=document.getElementById('dcPv');if(pv){const p=dcDraft.pages[0];let c=dcvProcess(dcSmall(p.src,500),{quad:p.quad,flt:p.flt,a4:p.a4!==false,rot:p.rot},300);const k=Math.min(1,140/Math.max(c.width,c.height));pv.width=Math.round(c.width*k);pv.height=Math.round(c.height*k);pv.getContext('2d').drawImage(c,0,0,pv.width,pv.height)}}
 async function dcFinish(d){modal(t('docs'),`<div style="text-align:center;padding:30px 8px"><div class="spin"></div><div style="margin-top:14px;color:var(--mut)">${t('dcMaking').replace('PDF','')}</div></div>`,()=>false,t('ok'));
  try{const built=await dcBuildPages(),ids=[];for(const b of built){const pid='pg_'+uid();await IDB.put(pid,b.j.blob);ids.push({pid,w:b.j.w,h:b.j.h,s:b.j.blob.size})}
   if(dcDraft.addTo){const x=dcList().find(z=>z.id===dcDraft.addTo);if(x){x.pages=x.pages.concat(ids.map(i=>i.pid));x.dims=Object.assign(x.dims||{},Object.fromEntries(ids.map(i=>[i.pid,[i.w,i.h]])));x.size=(x.size||0)+ids.reduce((s2,i)=>s2+i.s,0)}}
