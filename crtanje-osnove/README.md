@@ -8,6 +8,7 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Soba**: prevucite od ugla do ugla ili upišite mere. **Zid**: tačka po tačka; na računaru može i kucanje dužine u cm + Enter.
 - **Uglovi i kontrola u merenju**: „∠ Ugao“ (u stepenima ili metrom, preko tri mere), „Stub“, „Niša“, „Plafon“, „Kontrola“ (prava mera do početka). Na nacrtanom zidu: „+ Ugao“, „+ Stub“, „+ Niša“. Uglovi koji nisu 90° ispisani su na planu.
 - **Tačne mere otvora**: razmak do ugla i do susednog prozora ili vrata, visina, parapet; „Upiši mere redom“ vodi kroz sve mere. Isto za utičnice i ostale priključke (visina se meri do sredine).
+- **Izgled otvora**: štok, pervajz, kvaka, šarke, ram, krilo, dihtung i ručka crtaju se iz `opParts` i za 3D i za izgled zida. U „Više opcija“ biraju se boja i vrsta krila.
 - **Vidi u 3D**: pogled izbliza na izabrani otvor ili priključak; ostali nameštaj je tada providan.
 - **Vrata / Prozor**: izaberite vrstu pa dodirnite plan; otvor ide na najbliži zid, na slobodno mesto (suzi se ako je zid kratak). Ili dodirnite zid pa „+ Vrata“ / „+ Prozor“. Širina, smer otvaranja, pomeranje po 1 cm, materijal, oznaka i oprema su u osobinama; poslednja mera se pamti po vrsti.
 - **Nameštaj**: izaberite pa dodirnite plan. Uz zid se sam okreće; pri pomeranju se vide rastojanja do zidova.
