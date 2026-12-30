@@ -6,7 +6,7 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Tačne mere**: dodirnite kotu izabranog otvora, nameštaja ili sobe i upišite broj.
 - **Kosa soba**: četiri strane i dijagonala (alat Soba).
 - **Soba**: prevucite od ugla do ugla ili upišite mere. **Zid**: tačka po tačka; na računaru može i kucanje dužine u cm + Enter.
-- **Vrata / Prozor**: izaberite tip pa dodirnite zid. Pomeraju se prevlačenjem.
+- **Vrata / Prozor**: izaberite vrstu pa dodirnite plan; otvor ide na najbliži zid, na slobodno mesto (suzi se ako je zid kratak). Ili dodirnite zid pa „+ Vrata“ / „+ Prozor“. Širina, smer otvaranja, pomeranje po 1 cm, materijal, oznaka i oprema su u osobinama; poslednja mera se pamti po vrsti.
 - **Nameštaj**: izaberite pa dodirnite plan. Uz zid se sam okreće; pri pomeranju se vide rastojanja do zidova.
 - **Listovi**: Nameštaj, Čista osnova, Struja, Voda i grejanje. Zidovi, vrata i prozori su zajednički; izmena zida važi na svim listovima. Predmeti, vodovi i ručne kote pripadaju svom listu.
 - **Visine**: svaki komad ima visinu i odstojanje od poda. **Izgled zida** prikazuje zid iz sobe, sa kotama koje se menjaju dodirom.
