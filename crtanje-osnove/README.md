@@ -13,6 +13,12 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Bez preklapanja**: proverava se i tlocrt i visina (viseći element može iznad donjeg). Tepisi, oznake i priključci su izuzeti.
 - **Po meri**: kategorija kataloga; „Od zida do zida“ širi komad do prve prepreke.
 - **Kabl / Cev**: trasa tačku po tačku; spisak sabira dužine sa spuštanjem do priključaka.
+- **Foto**: oznaka na planu sa slikama i beleškom. Slike su u IndexedDB (najviše 1600 px) i ulaze u fajl plana.
+- **Predmer i cena**: podovi, pločice, lepak, krečenje, rušenje, otvori, instalacije, svoje stavke; otpad i cene; CSV i štampa. Bez upisanog plafona računa se 260 cm.
+- **Krojna lista**: delovi u mm za nameštaj „Po meri“ (korpusi, police, vrata, fioke, sokla), table, kant i okov. Pre sečenja je proverava stolar.
+- **Staro i novo stanje**: zid se deli i označava „Ruši se“ (žuto) ili „Novi zid“ (crveno); otvor „Novi otvor“ ili „Zazidava se“. Prikaz se bira u Slojevima.
+- **3D**: WebGL, bez spoljnih biblioteka.
+- **Laser**: Web Bluetooth (Chrome na Androidu i računaru). Bosch GLM 50 C po objavljenom protokolu, Leica DISTO po pretpostavci; nije isprobano na uređaju.
 - Površina svake prostorije se računa sama (unutrašnje mere).
 - Prečice: Ctrl+Z / Ctrl+Y, R (okreni), Ctrl+D (kopiraj), Delete, strelice (1 cm, sa Shift 10 cm), Esc.
 - Planovi se čuvaju u pregledaču na tom uređaju; za prenos koristite Planovi → Sačuvaj fajl / Otvori fajl.
