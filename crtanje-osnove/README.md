@@ -2,6 +2,9 @@
 
 Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez instalacije i bez servera: otvorite `index.html` u pregledaču.
 
+- **Merenje** (za teren): upišite dužinu pa smer (strelica), redom oko sobe, unutrašnje mere. Vrata i prozori se unose kao komadi istog zida. „Zatvori sobu“ računa poslednji zid i raspoređuje grešku do 15 cm. Jedinica: cm, m ili mm.
+- **Tačne mere**: dodirnite kotu izabranog otvora, nameštaja ili sobe i upišite broj.
+- **Kosa soba**: četiri strane i dijagonala (alat Soba).
 - **Soba**: prevucite od ugla do ugla ili upišite mere. **Zid**: tačka po tačka; na računaru može i kucanje dužine u cm + Enter.
 - **Vrata / Prozor**: izaberite tip pa dodirnite zid. Pomeraju se prevlačenjem.
 - **Nameštaj**: izaberite pa dodirnite plan. Uz zid se sam okreće; pri pomeranju se vide rastojanja do zidova.
