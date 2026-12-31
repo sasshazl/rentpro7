@@ -7,7 +7,7 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Kosa soba**: četiri strane i dijagonala (alat Soba).
 - **Soba**: prevucite od ugla do ugla ili upišite mere. **Zid**: tačka po tačka; na računaru može i kucanje dužine u cm + Enter.
 - **Uglovi i kontrola u merenju**: „∠ Ugao“ (u stepenima ili metrom, preko tri mere), „Stub“, „Niša“, „Plafon“, „Kontrola“ (prava mera do početka). Na nacrtanom zidu: „+ Ugao“, „+ Stub“, „+ Niša“. Uglovi koji nisu 90° ispisani su na planu.
-- **Tačne mere otvora**: razmak do ugla i do susednog prozora ili vrata, visina, parapet; „Upiši mere redom“ vodi kroz sve mere. Isto za utičnice i ostale priključke (visina se meri do sredine).
+- **Tačne mere otvora**: razmak do ugla i do susednog prozora ili vrata, visina, parapet; prozor „Tačne mere“ (`mer`) otvara se čim se nešto postavi: crtež zida, izbor vrste sa slikama, polja, tastatura i „Potvrdi“. Isto za utičnice i ostale priključke (visina se meri do sredine).
 - **Izgled otvora**: štok, pervajz, kvaka, šarke, ram, krilo, dihtung i ručka crtaju se iz `opParts` i za 3D i za izgled zida. U „Više opcija“ biraju se boja i vrsta krila.
 - **Zavese** (`cuD`): garnišna plafonska ili zidna = otvor + 20 cm sa obe strane (najviše do ugla); platno bele i drapera = 2,5 × garnišna; visina = čista visina − 1,5 cm; draper iz 2 dela, bela iz 2 dela kad je garnišna duža od 2 m. „Spisak zavesa“: ekran, CSV i štampa.
 - **Vidi u 3D**: pogled izbliza na izabrani otvor ili priključak; ostali nameštaj je tada providan.
@@ -22,7 +22,9 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Predmer i cena**: podovi, pločice, lepak, krečenje, rušenje, otvori, instalacije, svoje stavke; otpad i cene; CSV i štampa. Bez upisanog plafona računa se 260 cm.
 - **Krojna lista**: delovi u mm za nameštaj „Po meri“ (korpusi, police, vrata, fioke, sokla), table, kant i okov. Pre sečenja je proverava stolar.
 - **Staro i novo stanje**: zid se deli i označava „Ruši se“ (žuto) ili „Novi zid“ (crveno); otvor „Novi otvor“ ili „Zazidava se“. Prikaz se bira u Slojevima.
-- **3D**: WebGL, bez spoljnih biblioteka.
+- **3D**: WebGL, bez spoljnih biblioteka. „+ Postavi u 3D“: priključci, vrata, prozori, kablovi i cevi dodirom na zid (`tap3`, `pick3`). Dodir na prazan zid slika zid (`wallCam`); sledeći dodir otvara sliku.
+- **Otvori na nameštaju** (`cutH`): za „Po meri“ računa izreze na leđima za priključke i prozore iza komada; vidi se u merama, izgledu zida i krojnoj listi.
+- **FURNEX**: uvoz `.furnex` (novi plan ili izmerena soba) i izvoz sobe. Vrata, prozori i izrezi se ne prenose, jer za njih u FURNEX-u nije nađeno polje. Izvezen fajl nije isproban u samom FURNEX-u.
 - **Laser**: Web Bluetooth (Chrome na Androidu i računaru). Bosch GLM 50 C po objavljenom protokolu, Leica DISTO po pretpostavci; nije isprobano na uređaju.
 - Površina svake prostorije se računa sama (unutrašnje mere).
 - Prečice: Ctrl+Z / Ctrl+Y, R (okreni), Ctrl+D (kopiraj), Delete, strelice (1 cm, sa Shift 10 cm), Esc.
