@@ -24,6 +24,8 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Staro i novo stanje**: zid se deli i označava „Ruši se“ (žuto) ili „Novi zid“ (crveno); otvor „Novi otvor“ ili „Zazidava se“. Prikaz se bira u Slojevima.
 - **3D**: WebGL, bez spoljnih biblioteka. „+ Postavi u 3D“: priključci, vrata, prozori, kablovi i cevi dodirom na zid (`tap3`, `pick3`). Dodir na prazan zid slika zid (`wallCam`); sledeći dodir otvara sliku.
 - **Otvori na nameštaju** (`cutH`): za „Po meri“ računa izreze na leđima za priključke i prozore iza komada; vidi se u merama, izgledu zida i krojnoj listi.
+- **Rasveta** (`LT`): visilica, šipka, linijska, luster, šina i red spotova (broj 1–12), spotovi, plafonjera, panel. Mere do sredine lampe, dužina kabla od plafona, visina iznad stola, naziv. Kote kabla (`lnSel`, `lnSet`) menjaju se dodirom.
+- **Kamera** (`camOpen`): `getUserMedia` u aplikaciji; bez nje se otvara kamera telefona ili galerija. Slika zida ima oznaku fotoaparata u 3D i na planu i svoj podsetnik (`t`).
 - **FURNEX**: uvoz `.furnex` (novi plan ili izmerena soba) i izvoz sobe. Vrata, prozori i izrezi se ne prenose, jer za njih u FURNEX-u nije nađeno polje. Izvezen fajl nije isproban u samom FURNEX-u.
 - **Laser**: Web Bluetooth (Chrome na Androidu i računaru). Bosch GLM 50 C po objavljenom protokolu, Leica DISTO po pretpostavci; nije isprobano na uređaju.
 - Površina svake prostorije se računa sama (unutrašnje mere).
