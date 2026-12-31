@@ -37,3 +37,8 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - Izvoz: PNG slika i štampa/PDF na A4 u tačnoj razmeri.
 
 Objavljivanje: Cloudflare Pages projekat `crtanje-osnove`, root folder `crtanje-osnove/`, bez build komande. Pri svakoj izmeni povećati `CACHE` u `sw.js`.
+- **Još** (list Mere): zub i niša na zidu (`zubForm`, `bump`, `unBump`), kosina, krovni prozor, stepenište, ograda, radijator, stub, dimnjak, greda, otvor u ploči. Svaki unos ide kroz isti prozor sa crtežom i tastaturom (`frm`).
+- **Kosine** (`meta.ks`): zid, visina uz zid i nagib. Od njih zavise visina plafona u svakoj tački (`hAt`), površine zidova, 3D, izgled zida, upozorenja za nameštaj i strana „Presek kosine“ u PDF-u.
+- **Stepenište** (`stP`, `stT`): broj visina, gazište, krak, podest ili kose stepenice, ograde; proverava visinu stepenika i pravilo 2 visine + gazište.
+- **Brisanje kabla i priključka**: dodir bira najbliže prstu (`pickInst`), kanta na planu briše, „Obriši samo ovaj deo“ deli kabl.
+- **Izvoz za FURNEX**: svi zidovi, zubovi, niše i stubovi idu kao zidovi; otvori i radijatori kao okvir, kosina kao tačkice (priključci sa oznakom `osn`, pri uvozu se preskaču).
