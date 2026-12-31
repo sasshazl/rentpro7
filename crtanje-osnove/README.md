@@ -46,3 +46,4 @@ Objavljivanje: Cloudflare Pages projekat `crtanje-osnove`, root folder `crtanje-
 - **Slab signal** (`sw.js`): ako mreža ne odgovori za 2,5 s, otvara se sačuvana verzija.
 - **Visine plafona po zonama** (`meta.vp`, `plafForm`): uglovi i bilo koja mesta u sobi; na izmerenoj tački važi tačno ta mera, između njih se računa (`vpH`). Komad po meri dobija najniži plafon iznad sebe (`ovH`) i dugme „Visina do plafona“. Ide na plan, izgled zida, u 3D i u PDF; u FURNEX ide najniža visina sobe.
 - **Otvori bez vrata**: prolaz, lučni prolaz i portal (obložen štokom, bez krila), sa širinom, visinom i „Do plafona“; oznake O1, O2… u PDF-u.
+- **Uspravni zidovi** (`wallPg`, `elKot`): PDF „Zidovi“, svaki zid na svojoj strani sa kotama otvora, nameštaja, priključaka, radijatora, kablova i cevi, malim planom i tabelom; po sobi ili sve. Na izgledu zida dugme „+ Visina plafona“ dodaje meru na dodirnutom mestu.
