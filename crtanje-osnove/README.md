@@ -44,3 +44,5 @@ Objavljivanje: Cloudflare Pages projekat `crtanje-osnove`, root folder `crtanje-
 - **Izvoz za FURNEX**: svi zidovi, zubovi, niše i stubovi idu kao zidovi; otvori i radijatori kao okvir, kosina kao tačkice (priključci sa oznakom `osn`, pri uvozu se preskaču).
 - **Beleške** (`doc.notes`): dugme „Beleške“ levo iznad plana, i usred merenja. Za sve ili za jednog majstora, mogu da se zakače na plan i označe kao završene; nezavršene idu na stranu „Beleške“ u PDF-u. Tekst se čuva dok se kuca.
 - **Slab signal** (`sw.js`): ako mreža ne odgovori za 2,5 s, otvara se sačuvana verzija.
+- **Visine plafona po zonama** (`meta.vp`, `plafForm`): uglovi i bilo koja mesta u sobi; na izmerenoj tački važi tačno ta mera, između njih se računa (`vpH`). Komad po meri dobija najniži plafon iznad sebe (`ovH`) i dugme „Visina do plafona“. Ide na plan, izgled zida, u 3D i u PDF; u FURNEX ide najniža visina sobe.
+- **Otvori bez vrata**: prolaz, lučni prolaz i portal (obložen štokom, bez krila), sa širinom, visinom i „Do plafona“; oznake O1, O2… u PDF-u.
