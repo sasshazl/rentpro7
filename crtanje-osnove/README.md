@@ -42,3 +42,5 @@ Objavljivanje: Cloudflare Pages projekat `crtanje-osnove`, root folder `crtanje-
 - **Stepenište** (`stP`, `stT`): broj visina, gazište, krak, podest ili kose stepenice, ograde; proverava visinu stepenika i pravilo 2 visine + gazište.
 - **Brisanje kabla i priključka**: dodir bira najbliže prstu (`pickInst`), kanta na planu briše, „Obriši samo ovaj deo“ deli kabl.
 - **Izvoz za FURNEX**: svi zidovi, zubovi, niše i stubovi idu kao zidovi; otvori i radijatori kao okvir, kosina kao tačkice (priključci sa oznakom `osn`, pri uvozu se preskaču).
+- **Beleške** (`doc.notes`): dugme „Beleške“ levo iznad plana, i usred merenja. Za sve ili za jednog majstora, mogu da se zakače na plan i označe kao završene; nezavršene idu na stranu „Beleške“ u PDF-u. Tekst se čuva dok se kuca.
+- **Slab signal** (`sw.js`): ako mreža ne odgovori za 2,5 s, otvara se sačuvana verzija.
