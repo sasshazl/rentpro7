@@ -13,13 +13,14 @@ Samostalna aplikacija za crtanje osnove stana (odvojena od RENT PRO 7). Bez inst
 - **Vidi u 3D**: pogled izbliza na izabrani otvor ili priključak; ostali nameštaj je tada providan.
 - **Vrata / Prozor**: izaberite vrstu pa dodirnite plan; otvor ide na najbliži zid, na slobodno mesto (suzi se ako je zid kratak). Ili dodirnite zid pa „+ Vrata“ / „+ Prozor“. Širina, smer otvaranja, pomeranje po 1 cm, materijal, oznaka i oprema su u osobinama; poslednja mera se pamti po vrsti.
 - **Nameštaj**: izaberite pa dodirnite plan. Uz zid se sam okreće; pri pomeranju se vide rastojanja do zidova.
-- **Listovi**: Nameštaj, Čista osnova, Struja, Voda i grejanje. Zidovi, vrata i prozori su zajednički; izmena zida važi na svim listovima. Predmeti, vodovi i ručne kote pripadaju svom listu.
+- **Listovi**: Mere, Nameštaj, Struja, Voda i grejanje. Svaki prikazuje samo svoje; na Struji i Vodi priključci imaju brojeve, a mere se vide za izabrani komad. Zidovi, vrata i prozori su zajednički; izmena zida važi na svim listovima. Predmeti, vodovi i ručne kote pripadaju svom listu.
 - **Visine**: svaki komad ima visinu i odstojanje od poda. **Izgled zida** prikazuje zid iz sobe, sa kotama koje se menjaju dodirom.
 - **Bez preklapanja**: proverava se i tlocrt i visina (viseći element može iznad donjeg). Tepisi, oznake i priključci su izuzeti.
 - **Po meri**: kategorija kataloga; „Od zida do zida“ širi komad do prve prepreke.
 - **Kabl / Cev**: trasa tačku po tačku; spisak sabira dužine sa spuštanjem do priključaka.
 - **Foto**: oznaka na planu sa slikama i beleškom. Slike su u IndexedDB (najviše 1600 px) i ulaze u fajl plana.
 - **Predmer i cena**: podovi, pločice, lepak, krečenje, rušenje, otvori, instalacije, svoje stavke; otpad i cene; CSV i štampa. Bez upisanog plafona računa se 260 cm.
+- **PDF za majstore** (`pages`, `pgSvg`, `mkPdf`): poseban PDF po listu ili sve zajedno, A4 položeno. Struja i voda: cela osnova sa legendom, pa svaka soba sa kotama i tabelom. Strane su slike 200 dpi, bez biblioteka.
 - **Krojna lista**: delovi u mm za nameštaj „Po meri“ (korpusi, police, vrata, fioke, sokla), table, kant i okov. Pre sečenja je proverava stolar.
 - **Staro i novo stanje**: zid se deli i označava „Ruši se“ (žuto) ili „Novi zid“ (crveno); otvor „Novi otvor“ ili „Zazidava se“. Prikaz se bira u Slojevima.
 - **3D**: WebGL, bez spoljnih biblioteka. „+ Postavi u 3D“: priključci, vrata, prozori, kablovi i cevi dodirom na zid (`tap3`, `pick3`). Dodir na prazan zid slika zid (`wallCam`); sledeći dodir otvara sliku.
